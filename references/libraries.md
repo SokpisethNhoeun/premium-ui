@@ -1,6 +1,14 @@
 # Library selection catalog
 
-Choose by role, not quantity. Check installed versions, current upstream docs, compatibility, licensing and accessibility; preserve the existing stack where it works. Prefer the first compatible family that suits the task, then use specialized complementary libraries.
+Choose automatically by role, not quantity.
+
+## Automatic selection
+1. Inspect the existing framework, dependencies, supported browsers, workflow and accessibility requirements. Preserve a compatible existing stack.
+2. Map the task to needed capabilities, then compare only relevant maintained candidates: functional fit, framework/runtime compatibility, accessibility, theming/composability, performance and bundle cost, licensing and maintenance. Choose one owner per capability; do not rank every library or require manual selection.
+3. Check primary docs for current version and APIs. Select the smallest interoperable set and explain the decisions when delivering. Obtain input only for material unresolved architecture, cost, privacy or workflow choices; respect explicit user-selected technologies.
+4. Verify actual rendered interaction, accessibility, theme and performance; replace a component only if evidence warrants it.
+
+## Candidates Check installed versions, current upstream docs, compatibility, licensing and accessibility; preserve the existing stack where it works. Prefer the first compatible family that suits the task, then use specialized complementary libraries.
 
 | Role | Preferred candidates |
 |---|---|

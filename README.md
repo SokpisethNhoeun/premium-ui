@@ -4,7 +4,7 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-171717)](SKILL.md)
 
-Skill name: `chatgpt-style-ui`
+Skill name: `premium-ui`
 
 A library-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps.
 
@@ -13,7 +13,7 @@ This is an independent open-source skill inspired by ChatGPT's visual language, 
 ## What it does
 
 - Converts product requirements into coherent flows, design tokens, and reusable components.
-- Prioritizes maintained libraries including OpenAI Apps SDK UI, shadcn/ui, Radix, HeroUI, Lucide, Motion, Recharts, assistant-ui and the Vercel AI SDK, selected to fit the task.
+- Automatically selects suitable maintained libraries including OpenAI Apps SDK UI, shadcn/ui, Radix, HeroUI, Lucide, Motion, Recharts, assistant-ui and the Vercel AI SDK, selected to fit the task.
 - Guides AI and interactive UI: choice pickers, cards, forms, charts, tables, date ranges, action feedback and more.
 - Checks mobile and desktop interactions, dark/light themes, accessible focus, layout stability, loading/error states, and reduced motion.
 - Provides a research-backed catalog of 20 advanced UX techniques, including optimistic updates, undo, interruptible motion, and safe retry semantics.
@@ -22,9 +22,9 @@ This is an independent open-source skill inspired by ChatGPT's visual language, 
 
 Copy or clone this directory into the skills directory configured by your agent's host, or import it as a personal skill in a compatible application. Keep `SKILL.md` alongside its `references/` directory. The skill doesn't require installing every recommended library.
 
-For Codex or compatible agents, invoke `$chatgpt-style-ui` followed by a description of the website and the important workflows. For example:
+For Codex or compatible agents, invoke `$premium-ui` followed by a description of the website and the important workflows. For example:
 
-> Use chatgpt-style-ui to build an admin dashboard with an AI assistant, order list, payment review and responsive navigation. Use fictional fixtures and verify real interactions in light and dark mode.
+> Use premium-ui to build an admin dashboard with an AI assistant, order list, payment review and responsive navigation. Use fictional fixtures and verify real interactions in light and dark mode.
 
 For an existing app, provide the source and ask the agent to preserve existing business behavior and improve the interaction quality. The skill does not grant authorization to deploy, connect live backends or modify production.
 
@@ -76,6 +76,7 @@ flowchart TD
 | --- | --- |
 | Initial release | Library-first workflow, design review, generative UI and interaction-quality gates; 20 advanced UX patterns |
 | Documentation | Added a visual build flow and explicit quality gates |
+| Premium UI | Renamed skill and added automatic library selection based on task fit, compatibility, accessibility, cost and maintenance |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
