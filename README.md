@@ -176,6 +176,8 @@ flowchart TD
 
 | Responsive scope and cancelled selection integrity | Independent collection and editorial desks passed 63/64 loaded mobile widths; one retained scope keyboard focus and rechecked current evidence, the other hid the mobile scope selector and left its displayed selection inconsistent after cancelled navigation. Two isolated browser cases verified compact scope access and immediate restore of committed choice. Optional scope-identity checker correctly separates failures and passes; 49 helper tests pass. Fresh transfer pending. |
 
+| Dirty-scope guard transfer | 64/64 loaded mobile widths; both independent apps preserved visible scope selection and local table scrolling. The media in-app guard retained committed selection and dirty caption on cancel, then changed scope only after explicit discard. An independent native-confirm flow still showed the wrong scope after cancellation. Strengthened the pre-reuse dirty-scope guard criterion; 49 helper tests pass. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
