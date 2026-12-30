@@ -54,3 +54,17 @@ class Observations(unittest.TestCase):
         self.assertFalse(self.check("focus-path",want,{"steps":[{"role":"button","name":"Retry","exposed":True,"visible":False}]}))
         with self.assertRaises(KeyError):
             self.check("focus-path",want,{"steps":[{"role":"button","name":"Retry","exposed":True}]})
+
+    def test_action_fields_status_only(self):
+        before={"title":"Original","reviewed":False,"version":1}
+        expect={"changes":{"reviewed":True,"version":2}}
+        after=dict(before,reviewed=True,version=2)
+        self.assertTrue(self.check("action-fields",expect,{"before":before,"after":after}))
+        self.assertFalse(self.check("action-fields",expect,{"before":before,"after":dict(after,title="Unsaved draft")}))
+        self.assertFalse(self.check("action-fields",expect,{"before":before,"after":before}))
+    def test_action_fields_independent_snapshot_and_exact_types(self):
+        before={"value":0,"status":"open"}
+        expect={"changes":{"status":"closed"}}
+        self.assertFalse(self.check("action-fields",expect,{"before":before,"after":{"value":False,"status":"closed"}}))
+        with self.assertRaises(ValueError):
+            self.check("action-fields",expect,{"before":before,"after":{"status":"closed"}})

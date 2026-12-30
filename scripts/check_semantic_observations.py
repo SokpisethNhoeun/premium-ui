@@ -8,6 +8,7 @@ target-message: expected {target,operation}; observed {message}
 focus: both {name}, observed {exposed:true}
 focus-path: both {steps:[{role,name}]}, observed each {exposed,visible} booleans
 draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
+action-fields: expected {changes:{field:value}}, observed {before:{field:value},after:{field:value}}; exact field delta, event count separate
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -42,6 +43,15 @@ def evaluate(case):
             if any(type(obj[key]) is not bool for key in ("marked_unsaved", "retry_visible")):
                 raise ValueError("draft-state visibility flags must be booleans")
         ok = all(expected[key] == observed[key] for key in keys)
+    elif kind == "action-fields":
+        changes, before, after = expected["changes"], observed["before"], observed["after"]
+        if not all(isinstance(x, dict) and x for x in (changes, before, after)):
+            raise ValueError("action-fields requires nonempty field maps")
+        if not set(changes) <= set(before) or set(before) != set(after):
+            raise ValueError("action-fields requires matching independent before/after field keys")
+        enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
+        expected_after = dict(before, **changes)
+        ok = enc(expected_after) == enc(after) and any(enc(before[k]) != enc(v) for k,v in changes.items())
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:

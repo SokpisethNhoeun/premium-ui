@@ -164,6 +164,8 @@ flowchart TD
 
 | Focus-path observations and mobile transfer | 64/64 loaded mobile widths across two independent HTTP-backed synthetic workspaces; scoped delayed read/write behavior held. Existing native selector and inline navigation tab-order/retry-focus defects recurred. Optional focus-path checker validates actual ordered role/name and visibility observations; 37 helper tests pass. |
 
+| Adjacent mutation draft ownership | 68/68 loaded mobile widths across two independent ecosystems. Actual separate receipt/review actions exposed revision-keyed draft loss and unintended text submission. Added stable draft identity/base-version reconciliation and operation-owned fields; action-fields checker catches unintended confirmed-field changes. 39 helper tests pass; fresh transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
