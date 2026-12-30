@@ -68,3 +68,17 @@ class Observations(unittest.TestCase):
         self.assertFalse(self.check("action-fields",expect,{"before":before,"after":{"value":False,"status":"closed"}}))
         with self.assertRaises(ValueError):
             self.check("action-fields",expect,{"before":before,"after":{"status":"closed"}})
+
+    def test_semantic_noop_record_and_events(self):
+        record={"title":"Original","reviewed":True,"revision":2}
+        expected={"event_delta":0}
+        actual={"before":record,"after":dict(record),"events_before":4,"events_after":4}
+        self.assertTrue(self.check("no-op",expected,actual))
+        self.assertFalse(self.check("no-op",expected,dict(actual,events_after=5)))
+        self.assertFalse(self.check("no-op",expected,dict(actual,after=dict(record,reviewed=False))))
+        self.assertFalse(self.check("no-op",expected,dict(actual,after=dict(record,revision=3))))
+    def test_semantic_noop_requires_actual_observations(self):
+        with self.assertRaises(KeyError):
+            self.check("no-op",{"event_delta":0},{"before":{"x":1},"after":{"x":1},"events_before":0})
+        with self.assertRaises(ValueError):
+            self.check("no-op",{"event_delta":0},{"before":{"x":1},"after":{"x":1},"events_before":False,"events_after":0})

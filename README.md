@@ -168,6 +168,8 @@ flowchart TD
 
 | Current-revision evidence and action grouping | 64/64 loaded mobile widths and independent content/status workflows preserved drafts and operation-owned fields. A new revision still reused stale individual checklist evidence; concrete negative test added. Two projects had 0px gap between separate stacked actions; isolated rendered group achieved 8px, aligned width, and 44px controls. 41 helper tests pass; fresh checklist and action-group transfer pending. |
 
+| Semantic no-op protection | 64/64 loaded mobile widths on independent readiness and editorial desks. Current-revision checks invalidated correctly after real edits. An unchanged Save nevertheless reopened review and added an event; added contract-specific dirty/no-op guards and optional observation check. 43 helper tests pass; fresh no-op transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

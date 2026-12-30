@@ -9,6 +9,7 @@ focus: both {name}, observed {exposed:true}
 focus-path: both {steps:[{role,name}]}, observed each {exposed,visible} booleans
 draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
 action-fields: expected {changes:{field:value}}, observed {before:{field:value},after:{field:value}}; exact field delta, event count separate
+no-op: expected {event_delta:0}, observed {before,after,events_before,events_after}; confirmed fields unchanged and zero business events
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -52,6 +53,16 @@ def evaluate(case):
         enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
         expected_after = dict(before, **changes)
         ok = enc(expected_after) == enc(after) and any(enc(before[k]) != enc(v) for k,v in changes.items())
+    elif kind == "no-op":
+        delta = expected["event_delta"]
+        before, after = observed["before"], observed["after"]
+        eb, ea = observed["events_before"], observed["events_after"]
+        if type(delta) is not int or delta != 0 or any(type(n) is not int or n < 0 for n in (eb, ea)):
+            raise ValueError("no-op requires zero expected business event delta and actual nonnegative integer event counts")
+        if not isinstance(before, dict) or not before or not isinstance(after, dict) or not after:
+            raise ValueError("no-op requires independent nonempty confirmed record snapshots")
+        enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
+        ok = enc(before) == enc(after) and ea == eb
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:
