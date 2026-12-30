@@ -154,3 +154,18 @@ class Observations(unittest.TestCase):
         hit={"action":"Keep editing","hit_action":"Keep editing","visible":True,"enabled":True}
         with self.assertRaises(ValueError):
             self.check("overlay-hit",{"actions":["Keep editing"]},{"hits":[hit,hit]})
+
+    def test_clean_scope_editor_matches_actual_fields(self):
+        expected={"scope":"South","record_id":"SR-104","confirmed":{"title":"South title"}}
+        observed={"selected_scope":"South","confirmed_scope":"South","record_id":"SR-104","confirmed":{"title":"South title"},"draft":{"title":"South title"},"dirty":False,"event_delta":0}
+        self.assertTrue(self.check("clean-scope-editor",expected,observed))
+        for field,value in (("draft",{"title":"North title"}),("selected_scope","North"),("confirmed_scope","North"),("dirty",True),("event_delta",1),("record_id","Other")):
+            self.assertFalse(self.check("clean-scope-editor",expected,dict(observed,**{field:value})))
+
+    def test_clean_scope_editor_rejects_incomplete_or_bool_count(self):
+        expected={"scope":"South","record_id":"SR-104","confirmed":{"title":"South title"}}
+        observed={"selected_scope":"South","confirmed_scope":"South","record_id":"SR-104","confirmed":{"title":"South title"},"draft":{"title":"South title"},"dirty":False,"event_delta":False}
+        with self.assertRaises(ValueError):
+            self.check("clean-scope-editor",expected,observed)
+        with self.assertRaises(ValueError):
+            self.check("clean-scope-editor",expected,dict(observed,event_delta=0,draft={}))

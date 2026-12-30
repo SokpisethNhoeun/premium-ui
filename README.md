@@ -188,6 +188,8 @@ flowchart TD
 
 | Active overlay hit-test gate | Independent archive review exposed a dirty confirmation obscured by a navigation drawer, so the intended Cancel button hit an underlying menu item. Require coordinated overlay ownership and actual pointer hit/Cancel/Confirm tests. Separate top-layer candidate passed 8/8 hit checks and four-width Cancel/Confirm/focus outcomes. New semantic helper detects occlusion; 56 tests pass. Frozen first-pass regression preserved. |
 
+| Clean scope-switch draft binding | A rendered synthetic service editor reused North content after a clean switch to South with the same record ID/revision and accepted a wrong-scope save. Require loaded-snapshot/draft ownership checks, matching identity at dispatch and clean scope-switch negative tests. Isolated candidate prevented foreign draft/late response and preserved separately parked drafts. Added clean-scope-editor checker; 58 tests pass. Fresh independent transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

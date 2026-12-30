@@ -14,6 +14,7 @@ review-invalidation: expected {target,field,old_value,new_value,affected:[names]
 scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,heading_scope,record_scope,role,name,exposed,visible[,draft]}; required visible scope control and consistent confirmed context
 motion-feedback: expected {property,duration_min_ms,duration_max_ms,normal_final_state,rapid_final_state}; observed {property,duration_ms,normal_transition_observed,normal_final_state,rapid_final_state,reduced_final_state,reduced_spatial_motion,reduced_feedback}; actual visual transition, latest intent, reduced-mode outcome
 overlay-hit: expected {actions:[names]}, observed {hits:[{action,hit_action,visible,enabled}]}; actual center-point hit must resolve to the intended enabled action (including descendants), not an underlying layer.
+clean-scope-editor: expected {scope,record_id,confirmed:{field:value}}; observed {selected_scope,confirmed_scope,record_id,confirmed,draft,dirty,event_delta}; actual clean scope switch to independently known target values, no mutation.
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -143,6 +144,18 @@ def evaluate(case):
         ok = (observed["normal_transition_observed"] and rendered_prop is not None and norm(rendered_prop)==prop
               and lo <= actual <= hi and got==want and gotrapid==rapid and gotreduced==want
               and not observed["reduced_spatial_motion"] and observed["reduced_feedback"])
+    elif kind == "clean-scope-editor":
+        scope, record = norm(expected["scope"]), norm(expected["record_id"])
+        fields, confirmed, draft = expected["confirmed"], observed["confirmed"], observed["draft"]
+        if not all(isinstance(v,dict) and v for v in (fields,confirmed,draft)) or not set(fields)==set(confirmed)==set(draft):
+            raise ValueError("clean-scope-editor requires matching nonempty known and actual field maps")
+        delta = observed["event_delta"]
+        if type(observed["dirty"]) is not bool or type(delta) is not int or delta < 0:
+            raise ValueError("clean-scope-editor requires actual dirty state and event delta")
+        enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
+        ok = (scope==norm(observed["selected_scope"])==norm(observed["confirmed_scope"])
+              and record==norm(observed["record_id"]) and enc(fields)==enc(confirmed)==enc(draft)
+              and not observed["dirty"] and delta==0)
     elif kind == "overlay-hit":
         wanted, hits = expected["actions"], observed["hits"]
         if not isinstance(wanted,list) or not wanted or not isinstance(hits,list):
