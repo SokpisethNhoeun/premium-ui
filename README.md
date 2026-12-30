@@ -142,6 +142,8 @@ flowchart TD
 
 | Retry state ownership and media semantics | Matched board: 28/28 loaded phone route widths; matched exhibit: 32/32 measured narrower mobile views. Informative image names followed saved alt text in preview and gallery; scoped media regression verified. Newer draft loss and mobile overlay Escape recurred; added pre-build state ownership matrix and modal navigation classification. |
 
+| Cross-record recovery and inverse-surface action | 64/64 loaded mobile route-width checks across two independent ecosystems. Exact retry preserved newer drafts, two-record saves and scoped Undo passed; remaining cross-record feedback failed to identify the original target. A blank inverse-panel CTA measured 1:1 foreground/fill at desktop and phone. Isolated corrected normal/hover pairs measured 15.54:1 and 13.11:1; fresh transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
