@@ -186,6 +186,8 @@ flowchart TD
 
 | Rendered overlay, normal motion and secondary accent validation | Two independent demos passed 64 route/width measurements. Actual menu and selection intermediate transitions plus secondary accent contrast passed scoped checks. Focus escaped the modal drawer and a controlled dialog returned focus to the body; require composed trigger/close-focus ownership and closed-menu exclusion before reuse. Reduced-motion and rapid interruption coverage remain open. |
 
+| Active overlay hit-test gate | Independent archive review exposed a dirty confirmation obscured by a navigation drawer, so the intended Cancel button hit an underlying menu item. Require coordinated overlay ownership and actual pointer hit/Cancel/Confirm tests. Separate top-layer candidate passed 8/8 hit checks and four-width Cancel/Confirm/focus outcomes. New semantic helper detects occlusion; 56 tests pass. Frozen first-pass regression preserved. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

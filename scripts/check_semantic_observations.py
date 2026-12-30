@@ -13,6 +13,7 @@ no-op: expected {event_delta:0}, observed {before,after,events_before,events_aft
 review-invalidation: expected {target,field,old_value,new_value,affected:[names],retained:[names]}; observed {before:{target,confirmed,checks},after:{target,confirmed,checks,clearance_enabled}}; check changed field, stale evidence and rendered eligibility
 scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,heading_scope,record_scope,role,name,exposed,visible[,draft]}; required visible scope control and consistent confirmed context
 motion-feedback: expected {property,duration_min_ms,duration_max_ms,normal_final_state,rapid_final_state}; observed {property,duration_ms,normal_transition_observed,normal_final_state,rapid_final_state,reduced_final_state,reduced_spatial_motion,reduced_feedback}; actual visual transition, latest intent, reduced-mode outcome
+overlay-hit: expected {actions:[names]}, observed {hits:[{action,hit_action,visible,enabled}]}; actual center-point hit must resolve to the intended enabled action (including descendants), not an underlying layer.
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -142,6 +143,21 @@ def evaluate(case):
         ok = (observed["normal_transition_observed"] and rendered_prop is not None and norm(rendered_prop)==prop
               and lo <= actual <= hi and got==want and gotrapid==rapid and gotreduced==want
               and not observed["reduced_spatial_motion"] and observed["reduced_feedback"])
+    elif kind == "overlay-hit":
+        wanted, hits = expected["actions"], observed["hits"]
+        if not isinstance(wanted,list) or not wanted or not isinstance(hits,list):
+            raise ValueError("overlay-hit requires declared action names and actual observations")
+        names = [norm(x) for x in wanted]
+        if len(set(names)) != len(names):
+            raise ValueError("overlay-hit requires unique declared actions")
+        actual = {}
+        for item in hits:
+            action = norm(item["action"])
+            if action in actual or any(type(item[k]) is not bool for k in ("visible","enabled")):
+                raise ValueError("overlay-hit requires unique actual actions and explicit visibility/enabled flags")
+            hit = item["hit_action"]
+            actual[action] = item["visible"] and item["enabled"] and hit is not None and norm(hit) == action
+        ok = set(names) == set(actual) and all(actual.values())
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:

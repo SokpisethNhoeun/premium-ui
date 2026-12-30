@@ -134,3 +134,23 @@ class Observations(unittest.TestCase):
                  rapid_final_state="closed",reduced_final_state="open",reduced_spatial_motion=False,reduced_feedback=True)
         with self.assertRaises(ValueError):
             self.check("motion-feedback",want,got)
+
+    def test_overlay_hit_both_actions(self):
+        expected={"actions":["Keep editing","Discard changes"]}
+        observed={"hits":[{"action":n,"hit_action":n,"visible":True,"enabled":True} for n in expected["actions"]]}
+        self.assertTrue(self.check("overlay-hit",expected,observed))
+        observed["hits"][0]["hit_action"]="Review checklist"
+        self.assertFalse(self.check("overlay-hit",expected,observed))
+
+    def test_overlay_hit_missing_hidden_and_disabled(self):
+        expected={"actions":["Keep editing","Discard changes"]}
+        for field,value in (("visible",False),("enabled",False),("hit_action",None)):
+            observed={"hits":[{"action":n,"hit_action":n,"visible":True,"enabled":True} for n in expected["actions"]]}
+            observed["hits"][0][field]=value
+            self.assertFalse(self.check("overlay-hit",expected,observed))
+        self.assertFalse(self.check("overlay-hit",expected,{"hits":[]}))
+
+    def test_overlay_hit_invalid_duplicate(self):
+        hit={"action":"Keep editing","hit_action":"Keep editing","visible":True,"enabled":True}
+        with self.assertRaises(ValueError):
+            self.check("overlay-hit",{"actions":["Keep editing"]},{"hits":[hit,hit]})
