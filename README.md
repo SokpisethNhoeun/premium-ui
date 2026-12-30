@@ -75,6 +75,7 @@ flowchart TD
 | Design | Coherent tokens, typography, spacing and a product-specific layout |
 | Interaction | Real controls; loading, empty, error, confirmation and recovery states |
 | Stability | Neighboring control geometry stays stable during selection and loading |
+| Consistency | Per-product token and variant alignment, mixed-height row centerlines, icon/label grouping and stable feedback |
 | Accessibility | Keyboard, focus, reduced motion, contrast and touch targets |
 | Responsive | The same primary workflow works on phone and desktop |
 
@@ -110,6 +111,7 @@ flowchart TD
 | Filter recovery | Preserve zero-count selection, distinct no-match state, direct reset, result announcements and keyboard focus fallback |
 | Project modes | Auto-detect fresh/maintenance/redesign, authorized rendered baseline, cross-framework library fit, contract-preserving migration and regression |
 | Form reliability | Preserve raw text; distinguish missing from zero; accessible error/focus, validation and cancel/save regression checks |
+| Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
