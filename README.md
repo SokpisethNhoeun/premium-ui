@@ -190,6 +190,8 @@ flowchart TD
 
 | Clean scope-switch draft binding | A rendered synthetic service editor reused North content after a clean switch to South with the same record ID/revision and accepted a wrong-scope save. Require loaded-snapshot/draft ownership checks, matching identity at dispatch and clean scope-switch negative tests. Isolated candidate prevented foreign draft/late response and preserved separately parked drafts. Added clean-scope-editor checker; 58 tests pass. Fresh independent transfer pending. |
 
+| Wide-table containment preflight and current independent transfer | Two isolated current-pin projects verified clean scope draft binding and nested confirmation pointer interactions. A wide-table build still leaked absolute hidden header/action labels: 20 width failures. Separate one-line local positioned-wrapper experiment restored all 20 and preserved keyboard access to far-side actions. Require explicit containing-block preflight on every wide table, not card-only coverage. 58 helper tests pass; fresh unmodified table retest pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
