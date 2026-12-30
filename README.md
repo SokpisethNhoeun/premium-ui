@@ -1,0 +1,45 @@
+# ChatGPT-style UI
+
+A library-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps.
+
+This is an independent open-source skill inspired by ChatGPT's visual language, not an official OpenAI product, a ChatGPT source-code release, or a promise to reproduce its private UI.
+
+## What it does
+
+- Converts product requirements into coherent flows, design tokens, and reusable components.
+- Prioritizes maintained libraries including OpenAI Apps SDK UI, shadcn/ui, Radix, HeroUI, Lucide, Motion, Recharts, assistant-ui and the Vercel AI SDK, selected to fit the task.
+- Guides AI and interactive UI: choice pickers, cards, forms, charts, tables, date ranges, action feedback and more.
+- Checks mobile and desktop interactions, dark/light themes, accessible focus, layout stability, loading/error states, and reduced motion.
+- Provides a research-backed catalog of 20 advanced UX techniques, including optimistic updates, undo, interruptible motion, and safe retry semantics.
+
+## Use
+
+Copy or clone this directory into the skills directory configured by your agent's host, or import it as a personal skill in a compatible application. Keep `SKILL.md` alongside its `references/` directory. The skill doesn't require installing every recommended library.
+
+For Codex or compatible agents, invoke `$chatgpt-style-ui` followed by a description of the website and the important workflows. For example:
+
+> Use chatgpt-style-ui to build an admin dashboard with an AI assistant, order list, payment review and responsive navigation. Use fictional fixtures and verify real interactions in light and dark mode.
+
+For an existing app, provide the source and ask the agent to preserve existing business behavior and improve the interaction quality. The skill does not grant authorization to deploy, connect live backends or modify production.
+
+## Workflow
+
+1. Understand users, workflows and missing UX.
+2. Choose a compatible library stack and coherent visual language.
+3. Implement accessible component behavior and tests.
+4. Exercise the rendered app on phone and desktop, including edge states.
+5. Refine using observed defects and report what was actually verified.
+
+## Reference files
+
+- [Library catalog](references/libraries.md)
+- [Generative UI](references/generative-ui.md)
+- [Interaction quality and layout stability](references/interaction-quality.md)
+- [Design review and repeatability](references/design-review.md)
+- [20 advanced UX patterns](references/advanced-ux-patterns.md)
+
+## License and credits
+
+MIT license for the original skill text. References are independently synthesized; linked third-party materials retain their respective licenses. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
+
+Contributions with reproducible UI failures, concrete before/after evidence, and improvements to the acceptance criteria are welcome.
