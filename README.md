@@ -115,9 +115,10 @@ flowchart TD
 | Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
 | Independent identity | Premium UI product language, with official libraries identified by their actual package names |
 | Action hierarchy | Global conversation commands in the header; compact completed choice, stable action row and logical focus |
-| Regression learning catalog | 19 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
+| Regression learning catalog | 20 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
 | Neutral default palette | Monochrome product chrome and tables, scoped semantic/brand color and visual parity checks |
 | Pre-build acceptance contracts | Define visual, action, choice, responsive and recovery release gates before implementation; distinguish build from rendered QA |
+| Radio geometry recovery | Verify real indicator aspect ratio and icon slots, document local choice/Undo/price tests separately from first-pass results |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
