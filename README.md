@@ -152,6 +152,8 @@ flowchart TD
 
 | Concise acceptance routing | 64/64 loaded mobile widths across two independent apps. Replaced repetitive operative bullets with six decision-and-test gates linked to owner references; strengthened rejected-draft preservation on record switches. All existing helper tests pass; fresh independent transfer pending. |
 
+| Scoped review transfer and history recovery | 64/64 loaded mobile route-width checks. Independent review/checklist scopes and linked counts passed; pending editor history reset and rejected-write focus recurred. Added explicit draft re-entry and focus rules plus consistent fixture clock chronology after a rendered date-order defect. Fresh transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
