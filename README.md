@@ -180,6 +180,8 @@ flowchart TD
 
 | Mobile overlay and observable interaction motion | Direct review feedback identified normal-flow mobile menu displacement and missing animation on two independent first passes. Source corroborated both. Required top-anchored global menu overlay, shared normal-motion tokens and reduced-motion equivalent feedback, with optional overlay-stability and motion-feedback observation checks. 53 helper tests pass; fresh rendered validation remains pending. |
 
+| Neutral foundation + purposeful secondary accent | Refined the visual direction following review feedback: preserve neutral core chrome and dominant primary actions, allow one coordinated accent ink/tint for secondary actions, selection, key information and data, independent semantic colors, explicit state contrast and non-hue signals. Sample opaque color pairs 5/5 numeric checks pass; rendered fresh transfer remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
