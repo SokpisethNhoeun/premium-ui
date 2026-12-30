@@ -117,7 +117,7 @@ flowchart TD
 | Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
 | Independent identity | Premium UI product language, with official libraries identified by their actual package names |
 | Action hierarchy | Global conversation commands in the header; compact completed choice, stable action row and logical focus |
-| Regression learning catalog | 47 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
+| Regression learning catalog | 49 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
 | Neutral default palette | Monochrome product chrome and tables, scoped semantic/brand color and visual parity checks |
 | Pre-build acceptance contracts | Define visual, action, choice, responsive and recovery release gates before implementation; distinguish build from rendered QA |
 | Radio geometry recovery | Verify real indicator aspect ratio and icon slots, document local choice/Undo/price tests separately from first-pass results |
@@ -138,6 +138,7 @@ flowchart TD
 | Rendered event and research retest | Event routes 32/32 measured widths passed; research 29/29 measured widths overflowed, 3 unmeasured. Isolated positioned table wrapper passed 6/6 measured widths, 2 unmeasured. Semantic choice transfer passed; invariant, draft, focus and contrast regressions remain open. |
 | Early component gate and receipt reconciliation | Independent grant and asset builds: 62/64 measured phone width checks passed. Two-tab historical replay was correct in one app and stale in another; changed-payload idempotency mismatch was not rejected in the asset fixture. Added early reusable component acceptance and exact receipt/current-state checks. |
 | Matched replay and responsive retest | Two fresh matched-domain builds passed 64/64 measured phone widths. Two-tab replay kept latest canonical record on both, same-key mismatch rejected, and linked prerequisite conflict reconciled. Mobile overlay focus/Escape remained incomplete, so strengthened modal/nonmodal distinction. |
+| Board and exhibit interaction QA | 60/60 measured mobile route widths. Board dirty-close Keep editing unexpectedly saved a draft (isolated prevention probe passed click/keyboard); exhibit reviewed alternative text did not reach actual image semantics. Both documented as open fresh-transfer gates. |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
