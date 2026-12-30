@@ -202,6 +202,8 @@ flowchart TD
 
 - **Independent revision-bound release test:** a previously unaccepted stale approval was rejected by a real rendered workflow; fresh review accepted exactly once. Two independent model suites agree. Mobile navigation still needs a visibly reachable scrolled opener, and compensation must be evaluated against actual body/content landmarks.
 
+- **Named scroll surfaces:** geometry and far-action success do not establish semantic grouping. Added an appropriate named region/group gate, grounded in WAI-ARIA and confirmed with an isolated browser comparison; independent composed transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
