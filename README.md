@@ -30,6 +30,11 @@ For an existing app, provide the source and ask the agent to preserve existing b
 
 ## Build workflow
 
+![Premium UI workflow: discover, select, build, verify, deliver and refine](assets/workflow.svg)
+
+<details>
+<summary>View the editable decision flow</summary>
+
 ```mermaid
 flowchart TD
     A[Product brief and user goals] --> B[Research and map workflows]
@@ -44,6 +49,8 @@ flowchart TD
     I --> J[Improve skill and references]
     J --> B
 ```
+
+</details>
 
 ### Quality gates
 
@@ -77,6 +84,7 @@ flowchart TD
 | Initial release | Library-first workflow, design review, generative UI and interaction-quality gates; 20 advanced UX patterns |
 | Documentation | Added a visual build flow and explicit quality gates |
 | Premium UI | Renamed skill and added automatic library selection based on task fit, compatibility, accessibility, cost and maintenance |
+| Workflow canvas | Added a responsive, illustrated workflow with subtle animated connectors and a reduced-motion fallback |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 

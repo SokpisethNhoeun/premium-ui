@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 922" width="760" height="922" role="img" aria-labelledby="title desc">
+<title id="title">Premium UI — the quality-first build workflow</title>
+<desc id="desc">Discover the product, select libraries, build interactive UI, test mobile and desktop, ship verified results, and refine the skill. Failed checks return to building and retesting.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111827"/><stop offset=".55" stop-color="#0b1324"/><stop offset="1" stop-color="#111c2e"/></linearGradient>
+  <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#afe7ff"/><stop offset=".55" stop-color="#8ddbc2"/><stop offset="1" stop-color="#b9a7fc"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#36c5ee" stop-opacity=".19"/><stop offset="1" stop-color="#36c5ee" stop-opacity="0"/></radialGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6ee7c7"/></marker>
+  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9bb5d5" stroke-opacity=".07"/></pattern>
+</defs>
+<style>
+  text {font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;}
+  .flow {stroke-dasharray:8 15;animation:travel 2.6s linear infinite;}
+  .repeat {stroke-dasharray:5 13;animation:travel 3.8s linear infinite;}
+  @keyframes travel {to {stroke-dashoffset:-46;}}
+  @media(prefers-reduced-motion:reduce){.flow,.repeat{animation:none;}}
+</style>
+<rect x="1" y="1" width="758" height="920" rx="28" fill="url(#bg)" stroke="#344157" stroke-width="2"/>
+<rect x="2" y="2" width="756" height="918" rx="26" fill="url(#grid)"/>
+<ellipse cx="180" cy="60" rx="260" ry="180" fill="url(#halo)"/>
+<rect x="44" y="34" width="128" height="30" rx="15" fill="#163342" stroke="#3b788b"/>
+<circle cx="59" cy="49" r="4.5" fill="#6ee7c7"/>
+<text x="70" y="54" font-size="14" font-weight="700" fill="#a6f3e1" letter-spacing="1.4">WORKFLOW</text>
+<text x="44" y="110" font-size="42" font-weight="750" fill="url(#brand)" letter-spacing="-1.5">Premium UI</text>
+<text x="44" y="142" font-size="21" fill="#afbdd3">From an idea to a verified product.</text>
+<!-- Iteration path and vertical connectors -->
+<path d="M638 807 H694 Q710 807 710 791 V210 Q710 194 694 194 H645" fill="none" stroke="#6ee7c7" stroke-opacity=".30" stroke-width="2.8" marker-end="url(#arrow)"/>
+<path class="repeat" d="M638 807 H694 Q710 807 710 791 V210 Q710 194 694 194 H645" fill="none" stroke="#6ee7c7" stroke-width="2.8" stroke-linecap="round" opacity=".9"/>
+<text x="728" y="506" font-size="14" font-weight="700" fill="#9bead9" letter-spacing="1.6" transform="rotate(-90 728 506)" text-anchor="middle">CONTINUOUS IMPROVEMENT</text>
+
+<path d="M365 260V280" stroke="#6ee7c7" stroke-opacity=".48" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path class="flow" d="M365 260V280" stroke="#6ee7c7" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g>
+<rect x="44" y="164" width="594" height="96" rx="18" fill="#142236" stroke="#8dd9ff" stroke-opacity=".43"/>
+<rect x="44" y="182" width="5" height="60" rx="2.5" fill="#8dd9ff"/>
+<rect x="65" y="185" width="53" height="53" rx="14" fill="#8dd9ff" fill-opacity=".15" stroke="#8dd9ff" stroke-opacity=".55"/>
+<text x="91.5" y="219" text-anchor="middle" font-size="25" font-weight="700" fill="#8dd9ff">01</text>
+<text x="137" y="189" font-size="13.5" font-weight="750" fill="#8dd9ff" letter-spacing="1.65">DISCOVER</text>
+<text x="137" y="220" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Understand the product</text>
+<text x="137" y="245" font-size="18.5" font-weight="450" fill="#b7c5d9">Users · goals · workflows</text>
+</g>
+<path d="M365 376V396" stroke="#6ee7c7" stroke-opacity=".48" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path class="flow" d="M365 376V396" stroke="#6ee7c7" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g>
+<rect x="44" y="280" width="594" height="96" rx="18" fill="#142236" stroke="#b9a7fc" stroke-opacity=".43"/>
+<rect x="44" y="298" width="5" height="60" rx="2.5" fill="#b9a7fc"/>
+<rect x="65" y="301" width="53" height="53" rx="14" fill="#b9a7fc" fill-opacity=".15" stroke="#b9a7fc" stroke-opacity=".55"/>
+<text x="91.5" y="335" text-anchor="middle" font-size="25" font-weight="700" fill="#b9a7fc">02</text>
+<text x="137" y="305" font-size="13.5" font-weight="750" fill="#b9a7fc" letter-spacing="1.65">SELECT</text>
+<text x="137" y="336" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Choose the right stack</text>
+<text x="137" y="361" font-size="18.5" font-weight="450" fill="#b7c5d9">AI selects compatible libraries</text>
+</g>
+<path d="M365 492V512" stroke="#6ee7c7" stroke-opacity=".48" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path class="flow" d="M365 492V512" stroke="#6ee7c7" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g>
+<rect x="44" y="396" width="594" height="96" rx="18" fill="#142236" stroke="#80dfb9" stroke-opacity=".43"/>
+<rect x="44" y="414" width="5" height="60" rx="2.5" fill="#80dfb9"/>
+<rect x="65" y="417" width="53" height="53" rx="14" fill="#80dfb9" fill-opacity=".15" stroke="#80dfb9" stroke-opacity=".55"/>
+<text x="91.5" y="451" text-anchor="middle" font-size="25" font-weight="700" fill="#80dfb9">03</text>
+<text x="137" y="421" font-size="13.5" font-weight="750" fill="#80dfb9" letter-spacing="1.65">BUILD</text>
+<text x="137" y="452" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Build the experience</text>
+<text x="137" y="477" font-size="18.5" font-weight="450" fill="#b7c5d9">Responsive components · real state</text>
+</g>
+<path d="M365 608V628" stroke="#6ee7c7" stroke-opacity=".48" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path class="flow" d="M365 608V628" stroke="#6ee7c7" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g>
+<rect x="44" y="512" width="594" height="96" rx="18" fill="#142236" stroke="#f7ca7e" stroke-opacity=".43"/>
+<rect x="44" y="530" width="5" height="60" rx="2.5" fill="#f7ca7e"/>
+<rect x="65" y="533" width="53" height="53" rx="14" fill="#f7ca7e" fill-opacity=".15" stroke="#f7ca7e" stroke-opacity=".55"/>
+<text x="91.5" y="567" text-anchor="middle" font-size="25" font-weight="700" fill="#f7ca7e">04</text>
+<text x="137" y="537" font-size="13.5" font-weight="750" fill="#f7ca7e" letter-spacing="1.65">VERIFY</text>
+<text x="137" y="568" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Test real interactions</text>
+<text x="137" y="593" font-size="18.5" font-weight="450" fill="#b7c5d9">Phone · desktop · accessibility</text>
+</g>
+<path d="M365 724V744" stroke="#6ee7c7" stroke-opacity=".48" stroke-width="3" fill="none" marker-end="url(#arrow)"/><path class="flow" d="M365 724V744" stroke="#6ee7c7" stroke-width="3" stroke-linecap="round" fill="none"/>
+<g>
+<rect x="44" y="628" width="594" height="96" rx="18" fill="#142236" stroke="#88c9ff" stroke-opacity=".43"/>
+<rect x="44" y="646" width="5" height="60" rx="2.5" fill="#88c9ff"/>
+<rect x="65" y="649" width="53" height="53" rx="14" fill="#88c9ff" fill-opacity=".15" stroke="#88c9ff" stroke-opacity=".55"/>
+<text x="91.5" y="683" text-anchor="middle" font-size="25" font-weight="700" fill="#88c9ff">05</text>
+<text x="137" y="653" font-size="13.5" font-weight="750" fill="#88c9ff" letter-spacing="1.65">DELIVER</text>
+<text x="137" y="684" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Ship verified results</text>
+<text x="137" y="709" font-size="18.5" font-weight="450" fill="#b7c5d9">Fix issues and retest before release</text>
+</g>
+<g>
+<rect x="44" y="744" width="594" height="96" rx="18" fill="#142236" stroke="#b9a7fc" stroke-opacity=".43"/>
+<rect x="44" y="762" width="5" height="60" rx="2.5" fill="#b9a7fc"/>
+<rect x="65" y="765" width="53" height="53" rx="14" fill="#b9a7fc" fill-opacity=".15" stroke="#b9a7fc" stroke-opacity=".55"/>
+<text x="91.5" y="799" text-anchor="middle" font-size="25" font-weight="700" fill="#b9a7fc">06</text>
+<text x="137" y="769" font-size="13.5" font-weight="750" fill="#b9a7fc" letter-spacing="1.65">REFINE</text>
+<text x="137" y="800" font-size="27" font-weight="700" fill="#f4f7fc" letter-spacing="-.6">Improve the skill</text>
+<text x="137" y="825" font-size="18.5" font-weight="450" fill="#b7c5d9">Capture evidence · update guidance</text>
+</g>
+<line x1="44" x2="638" y1="866" y2="866" stroke="#314358" stroke-width="1"/>
+<circle cx="53" cy="891" r="5" fill="#6ee7c7"/><text x="68" y="897" font-size="17" font-weight="600" fill="#c6d5e8">Library-first • Evidence-driven • Accessible</text>
+</svg>
