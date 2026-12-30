@@ -32,7 +32,14 @@ def evaluate(case):
     kind = case["kind"]
     expected, observed = case["expected"], case["observed"]
     if kind == "named-role":
-        ok = observed.get("exposed") is True and norm(expected["role"]) == norm(observed["role"]) and norm(expected["name"]) == norm(observed["name"])
+        want_role, want_name = norm(expected["role"]), norm(expected["name"])
+        actual_role = norm(observed["role"])
+        actual_name = observed["name"]
+        if actual_name is not None and not isinstance(actual_name,str):
+            raise ValueError("named-role observation name must be a string or explicit null")
+        # An actually exposed but unnamed element is negative evidence, not a malformed record.
+        ok = (observed.get("exposed") is True and want_role==actual_role and
+              isinstance(actual_name,str) and bool(actual_name.strip()) and want_name==norm(actual_name))
     elif kind == "count":
         a, b = expected["value"], observed["value"]
         if type(a) is not int or type(b) is not int or min(a, b) < 0:

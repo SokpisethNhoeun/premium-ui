@@ -169,3 +169,11 @@ class Observations(unittest.TestCase):
             self.check("clean-scope-editor",expected,observed)
         with self.assertRaises(ValueError):
             self.check("clean-scope-editor",expected,dict(observed,event_delta=0,draft={}))
+
+    def test_named_role_explicit_missing_accessible_name(self):
+        expected={"role":"dialog","name":"Discard unsaved changes?"}
+        for value in (None,""," "):
+            self.assertFalse(self.check("named-role",expected,{"role":"dialog","name":value,"exposed":True}))
+        self.assertTrue(self.check("named-role",expected,{"role":"dialog","name":"Discard unsaved changes?","exposed":True}))
+        with self.assertRaises(ValueError):
+            self.check("named-role",expected,{"role":"dialog","name":9,"exposed":True})

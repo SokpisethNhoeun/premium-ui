@@ -192,6 +192,8 @@ flowchart TD
 
 | Wide-table containment preflight and current independent transfer | Two isolated current-pin projects verified clean scope draft binding and nested confirmation pointer interactions. A wide-table build still leaked absolute hidden header/action labels: 20 width failures. Separate one-line local positioned-wrapper experiment restored all 20 and preserved keyboard access to far-side actions. Require explicit containing-block preflight on every wide table, not card-only coverage. 58 helper tests pass; fresh unmodified table retest pending. |
 
+| Computed modal accessible names | The newest two independent wide-table builds passed targeted rendered containment and far-side keyboard actions. A native menu and nested confirmation in one build remained unnamed in the accessibility tree despite visible text. Require actual computed modal role/name on every composed entry point. Isolated three-dialog example exposes distinct names; semantic helper treats explicit absence as negative. 59 tests pass; fresh naming transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
