@@ -194,6 +194,8 @@ flowchart TD
 
 | Computed modal accessible names | The newest two independent wide-table builds passed targeted rendered containment and far-side keyboard actions. A native menu and nested confirmation in one build remained unnamed in the accessibility tree despite visible text. Require actual computed modal role/name on every composed entry point. Isolated three-dialog example exposes distinct names; semantic helper treats explicit absence as negative. 59 tests pass; fresh naming transfer pending. |
 
+| Actual focus cycle and scrolled top-overlay acceptance | Two current independent builds exposed all six expected modal names. Native reverse Tab still reached body and one global menu defaulted to centered geometry. Isolated top-anchored callback with scoped first/last cycling preserved the actual background scroll at four widths and returned focus; keyboard testing used the focused opener without programmatic refocus. Fresh unmodified scrolled/wrap transfer remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
