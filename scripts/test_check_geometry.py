@@ -35,6 +35,15 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(self.cases(dict(name="touch",kind="overlap",a=box(0,0,24,24),b=box(24,0,48,24)),
                                     dict(name="overlap",kind="overlap",a=box(0,0,24,24),b=box(22,0,46,24))), [True,False])
 
+    def test_gap_for_independent_actions_and_joined_exception(self):
+        self.assertEqual(self.cases(dict(name="touching",kind="gap",end=44,next_start=44,minimum=8),
+                                    dict(name="explicit row gap",kind="gap",end=44,next_start=52,minimum=8),
+                                    dict(name="intentional joined",kind="gap",end=44,next_start=44,minimum=0),
+                                    dict(name="overlap",kind="gap",end=44,next_start=42,minimum=0)),[False,True,True,False])
+    def test_gap_missing_or_invalid_measurement(self):
+        with self.assertRaises(ValueError):
+            checks([dict(name="bad",kind="gap",end=44,next_start=48,minimum=-1)])
+
     def test_negative_position_and_containment(self):
         self.assertEqual(self.cases(dict(name="negative viewport coordinates",kind="containment",outer=box(-30,-20,100,80),inner=box(-10,-5,90,70))), [True])
 

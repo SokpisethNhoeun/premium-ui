@@ -54,6 +54,7 @@ def checks(cases):
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
             "overlap": ({"a", "b"}, {"tolerance"}),
+            "gap": ({"end", "next_start", "minimum"}, set()),
         }
         if not isinstance(kind, str) or kind not in allowed:
             raise ValueError(f"{name}: unrecognized kind")
@@ -88,6 +89,12 @@ def checks(cases):
             w,h = r-l,b-t
             passed = min(w,h) >= minimum
             detail = f"{w:g}×{h:g}px box (chosen minimum {minimum:g}px each axis)"
+        elif kind == "gap":
+            end = number(case["end"], f"{name}.end")
+            start = number(case["next_start"], f"{name}.next_start")
+            minimum = number(case["minimum"], f"{name}.minimum", 0)
+            gap = start-end
+            passed, detail = gap >= minimum, f"edge separation {gap:g}px (chosen minimum {minimum:g}px)"
         else:
             l,t,r,b = rect(case["a"], f"{name}.a")
             al,at,ar,ab = rect(case["b"], f"{name}.b")
@@ -101,7 +108,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
-        "overlap(a,b[,tolerance]). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
+        "overlap(a,b[,tolerance]), gap(end,next_start,minimum). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")

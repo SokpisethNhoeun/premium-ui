@@ -166,6 +166,8 @@ flowchart TD
 
 | Adjacent mutation draft ownership | 68/68 loaded mobile widths across two independent ecosystems. Actual separate receipt/review actions exposed revision-keyed draft loss and unintended text submission. Added stable draft identity/base-version reconciliation and operation-owned fields; action-fields checker catches unintended confirmed-field changes. 39 helper tests pass; fresh transfer pending. |
 
+| Current-revision evidence and action grouping | 64/64 loaded mobile widths and independent content/status workflows preserved drafts and operation-owned fields. A new revision still reused stale individual checklist evidence; concrete negative test added. Two projects had 0px gap between separate stacked actions; isolated rendered group achieved 8px, aligned width, and 44px controls. 41 helper tests pass; fresh checklist and action-group transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
