@@ -178,6 +178,8 @@ flowchart TD
 
 | Dirty-scope guard transfer | 64/64 loaded mobile widths; both independent apps preserved visible scope selection and local table scrolling. The media in-app guard retained committed selection and dirty caption on cancel, then changed scope only after explicit discard. An independent native-confirm flow still showed the wrong scope after cancellation. Strengthened the pre-reuse dirty-scope guard criterion; 49 helper tests pass. |
 
+| Mobile overlay and observable interaction motion | Direct review feedback identified normal-flow mobile menu displacement and missing animation on two independent first passes. Source corroborated both. Required top-anchored global menu overlay, shared normal-motion tokens and reduced-motion equivalent feedback, with optional overlay-stability and motion-feedback observation checks. 53 helper tests pass; fresh rendered validation remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

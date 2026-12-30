@@ -50,6 +50,7 @@ def checks(cases):
         fields = {"name", "kind"}
         allowed = {
             "width": ({"client", "scroll"}, {"tolerance"}),
+            "overlay-stability": ({"viewport", "overlay", "background_before", "background_open", "background_after", "anchor_max_top", "scroll_before", "scroll_after"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
@@ -70,6 +71,22 @@ def checks(cases):
                 raise ValueError(f"{name}: widths must be positive")
             excess = max(0.0, scroll-client)
             passed, detail = excess <= tol, f"overflow {excess:g}px (allowed {tol:g}px)"
+        elif kind == "overlay-stability":
+            vl,vt,vr,vb = rect(case["viewport"], f"{name}.viewport")
+            ol,ot,orr,ob = rect(case["overlay"], f"{name}.overlay")
+            before = rect(case["background_before"], f"{name}.background_before")
+            opened = rect(case["background_open"], f"{name}.background_open")
+            after = rect(case["background_after"], f"{name}.background_after")
+            max_top = number(case["anchor_max_top"], f"{name}.anchor_max_top")
+            sb = number(case["scroll_before"], f"{name}.scroll_before", 0)
+            sa = number(case["scroll_after"], f"{name}.scroll_after", 0)
+            if not vt <= max_top <= vb:
+                raise ValueError(f"{name}: anchor_max_top must be a declared viewport coordinate")
+            escape = max(0.0, vl-ol, vt-ot, orr-vr, ob-vb, ot-max_top)
+            shift = max(abs(x-y) for r in (opened,after) for x,y in zip(before,r))
+            drift = abs(sa-sb)
+            passed = max(escape,shift,drift) <= tol
+            detail = f"overlay/anchor escape {escape:g}px; background shift {shift:g}px; final scroll drift {drift:g}px (allowed {tol:g}px)"
         elif kind == "scroll-boundary":
             # Selected, deliberately wide LTR region, initially at its left edge.
             sizes = tuple(number(case[k], f"{name}.{k}", 1) for k in
@@ -126,7 +143,7 @@ def main(argv=None):
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
-        "scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
+        "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")
     args = parser.parse_args(argv)

@@ -23,6 +23,8 @@ Sources: [TanStack Query optimistic updates](https://tanstack.com/query/latest/d
 Sources: [shadcn Command](https://ui.shadcn.com/docs/components/command), [Radix Toast](https://www.radix-ui.com/primitives/docs/components/toast), [MDN OTP](https://developer.mozilla.org/en-US/docs/Web/Security/Authentication/OTP), [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum), [Floating UI useHover](https://floating-ui.com/docs/usehover).
 
 ## Motion and mobile navigation
+**Baseline before advanced patterns:** normal-mode press/selection/reveal/feedback motion and top-layer global mobile menu are required by the [interaction-quality gates](interaction-quality.md); these advanced patterns are optional and never replace reduced-motion or responsive acceptance.
+
 13. **View transitions**: use native View Transition API or existing motion library with reduced-motion and unsupported-browser fallback; animate navigation, not every state change. Preserve focus/history and do not delay interaction.
 14. **Swipe-to-dismiss sheets**: use a maintained sheet/gesture primitive; preserve scroll, visible close, keyboard Escape, focus restore, and unsaved changes confirmation. Cancel a short/incomplete swipe, do not conflict with content scrolling.
 15. **Interruptible animations**: latest interaction wins; animations can reverse or retarget from current state. Test rapid open→close→open, navigation during exit, and reduced motion; avoid input-blocking state or duplicate overlays.

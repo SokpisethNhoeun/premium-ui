@@ -12,10 +12,12 @@ action-fields: expected {changes:{field:value}}, observed {before:{field:value},
 no-op: expected {event_delta:0}, observed {before,after,events_before,events_after}; confirmed fields unchanged and zero business events
 review-invalidation: expected {target,field,old_value,new_value,affected:[names],retained:[names]}; observed {before:{target,confirmed,checks},after:{target,confirmed,checks,clearance_enabled}}; check changed field, stale evidence and rendered eligibility
 scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,heading_scope,record_scope,role,name,exposed,visible[,draft]}; required visible scope control and consistent confirmed context
+motion-feedback: expected {property,duration_min_ms,duration_max_ms,normal_final_state,rapid_final_state}; observed {property,duration_ms,normal_transition_observed,normal_final_state,rapid_final_state,reduced_final_state,reduced_spatial_motion,reduced_feedback}; actual visual transition, latest intent, reduced-mode outcome
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
 import json
+import math
 import sys
 
 def norm(value):
@@ -114,6 +116,32 @@ def evaluate(case):
               all(observed[k] is not None for k in selected_fields) and
               norm(observed["selected_scope"]) == header == record == scope and
               norm(observed["role"]) == role and norm(observed["name"]) == name and draft_ok)
+    elif kind == "motion-feedback":
+        def ms(v):
+            if isinstance(v,bool) or not isinstance(v,(int,float)):
+                raise ValueError("motion-feedback duration must be finite nonnegative milliseconds")
+            try:
+                finite = math.isfinite(v)
+            except OverflowError:
+                finite = False
+            if not finite or v < 0:
+                raise ValueError("motion-feedback duration must be finite nonnegative milliseconds")
+            return v
+        lo,hi,actual = (ms(expected["duration_min_ms"]),ms(expected["duration_max_ms"]),ms(observed["duration_ms"]))
+        if not 0 < lo <= hi:
+            raise ValueError("motion-feedback must declare a positive normal motion interval")
+        flags=("normal_transition_observed","reduced_spatial_motion","reduced_feedback")
+        if any(type(observed[k]) is not bool for k in flags):
+            raise ValueError("motion-feedback requires explicit observed booleans")
+        prop = norm(expected["property"])
+        rendered_prop = observed["property"]
+        if rendered_prop is not None:
+            norm(rendered_prop)
+        want,rapid = norm(expected["normal_final_state"]), norm(expected["rapid_final_state"])
+        got,gotrapid,gotreduced = (norm(observed[k]) for k in ("normal_final_state","rapid_final_state","reduced_final_state"))
+        ok = (observed["normal_transition_observed"] and rendered_prop is not None and norm(rendered_prop)==prop
+              and lo <= actual <= hi and got==want and gotrapid==rapid and gotreduced==want
+              and not observed["reduced_spatial_motion"] and observed["reduced_feedback"])
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:

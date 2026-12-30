@@ -74,6 +74,20 @@ class GeometryTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 checks(invalid)
 
+    def test_overlay_stability_distinguishes_push_from_top_overlay(self):
+        base = dict(name="top overlay",kind="overlay-stability",viewport=box(0,0,320,700),
+                    overlay=box(8,56,312,500),background_before=box(10,100,310,400),
+                    background_open=box(10,100,310,400),background_after=box(10,100,310,400),
+                    anchor_max_top=64,scroll_before=120,scroll_after=120,tolerance=1)
+        self.assertEqual(self.cases(base,
+                    dict(base,name="push",background_open=box(10,460,310,760)),
+                    dict(base,name="wrong position",overlay=box(8,180,312,600)),
+                    dict(base,name="offscreen",overlay=box(8,56,330,500)),
+                    dict(base,name="lost scroll",scroll_after=0)),[True,False,False,False,False])
+    def test_overlay_stability_requires_complete_positive_rects(self):
+        with self.assertRaises(ValueError):
+            checks([dict(name="incomplete",kind="overlay-stability",viewport=box(0,0,320,700))])
+
     def test_duplicate_names_invalid(self):
         c=dict(name="same",kind="width",client=1,scroll=1)
         with self.assertRaises(ValueError):

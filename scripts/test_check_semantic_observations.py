@@ -117,3 +117,20 @@ class Observations(unittest.TestCase):
     def test_scope_identity_requires_explicit_observations(self):
         with self.assertRaises(KeyError):
             self.check("scope-identity",dict(scope="A",role="combobox",name="Collection"),dict(exposed=False))
+
+    def test_motion_feedback_requires_actual_transition_and_equivalent_reduced_state(self):
+        want=dict(property="opacity",duration_min_ms=120,duration_max_ms=240,
+                  normal_final_state="open",rapid_final_state="closed")
+        got=dict(property="opacity",duration_ms=180,normal_transition_observed=True,normal_final_state="open",
+                 rapid_final_state="closed",reduced_final_state="open",reduced_spatial_motion=False,reduced_feedback=True)
+        self.assertTrue(self.check("motion-feedback",want,got))
+        for wrong in (dict(got,normal_transition_observed=False),dict(got,property=None,duration_ms=0),
+                      dict(got,duration_ms=800),dict(got,rapid_final_state="open"),dict(got,reduced_spatial_motion=True),
+                      dict(got,reduced_feedback=False),dict(got,reduced_final_state="closed")):
+            self.assertFalse(self.check("motion-feedback",want,wrong))
+    def test_motion_feedback_requires_measured_duration(self):
+        want=dict(property="opacity",duration_min_ms=100,duration_max_ms=240,normal_final_state="open",rapid_final_state="closed")
+        got=dict(property="opacity",duration_ms=True,normal_transition_observed=True,normal_final_state="open",
+                 rapid_final_state="closed",reduced_final_state="open",reduced_spatial_motion=False,reduced_feedback=True)
+        with self.assertRaises(ValueError):
+            self.check("motion-feedback",want,got)
