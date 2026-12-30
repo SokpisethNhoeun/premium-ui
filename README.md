@@ -87,6 +87,7 @@ flowchart TD
 | Workflow canvas | Added a responsive, illustrated workflow with subtle animated connectors and a reduced-motion fallback |
 | Visual refinement | Adopted a consistent charcoal-and-mint palette and versioned the image to ensure reliable rendered updates |
 | Generative UI reliability | Preserve conversation, draft, and selected actions across navigation; cancel stale replies on reset; validate prompt routes |
+| State consistency | Explicit linked record IDs, single-source derived counts, and cross-screen regression checks |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
