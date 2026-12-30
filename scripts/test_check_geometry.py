@@ -40,6 +40,22 @@ class GeometryTests(unittest.TestCase):
                                     dict(name="explicit row gap",kind="gap",end=44,next_start=52,minimum=8),
                                     dict(name="intentional joined",kind="gap",end=44,next_start=44,minimum=0),
                                     dict(name="overlap",kind="gap",end=44,next_start=42,minimum=0)),[False,True,True,False])
+    def test_scroll_boundary_requires_page_reflow_and_real_inner_action(self):
+        base = dict(name="candidate", kind="scroll-boundary", page_client=320, page_scroll=320,
+                    container_client=270, container_scroll=690, page_offset_before=0, page_offset_after=0,
+                    inner_offset_before=0, inner_offset_after=420, expected_target="Open AC-001",
+                    focused_target="Open AC-001", expected_result="Opened AC-001", observed_result="Opened AC-001")
+        self.assertEqual(self.cases(base, dict(base, name="escaped", page_scroll=654),
+                                    dict(base, name="clipped", container_scroll=270, inner_offset_after=0),
+                                    dict(base, name="page shifted", page_offset_after=10),
+                                    dict(base, name="wrong focus", focused_target="BODY"),
+                                    dict(base, name="wrong result", observed_result="Opened AC-002")),
+                         [True, False, False, False, False, False])
+
+    def test_scroll_boundary_rejects_missing_or_fabricated_shape(self):
+        with self.assertRaises(ValueError):
+            checks([dict(name="partial", kind="scroll-boundary", page_client=320, page_scroll=320)])
+
     def test_gap_missing_or_invalid_measurement(self):
         with self.assertRaises(ValueError):
             checks([dict(name="bad",kind="gap",end=44,next_start=48,minimum=-1)])

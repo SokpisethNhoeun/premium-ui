@@ -55,6 +55,7 @@ def checks(cases):
             "target": ({"rect", "minimum"}, set()),
             "overlap": ({"a", "b"}, {"tolerance"}),
             "gap": ({"end", "next_start", "minimum"}, set()),
+            "scroll-boundary": ({"page_client", "page_scroll", "container_client", "container_scroll", "page_offset_before", "page_offset_after", "inner_offset_before", "inner_offset_after", "expected_target", "focused_target", "expected_result", "observed_result"}, set()),
         }
         if not isinstance(kind, str) or kind not in allowed:
             raise ValueError(f"{name}: unrecognized kind")
@@ -69,6 +70,22 @@ def checks(cases):
                 raise ValueError(f"{name}: widths must be positive")
             excess = max(0.0, scroll-client)
             passed, detail = excess <= tol, f"overflow {excess:g}px (allowed {tol:g}px)"
+        elif kind == "scroll-boundary":
+            # Selected, deliberately wide LTR region, initially at its left edge.
+            sizes = tuple(number(case[k], f"{name}.{k}", 1) for k in
+                          ("page_client", "page_scroll", "container_client", "container_scroll"))
+            pc, ps, cc, cs = sizes
+            pb, pa, ib, ia = (number(case[k], f"{name}.{k}", 0) for k in
+                               ("page_offset_before", "page_offset_after",
+                                "inner_offset_before", "inner_offset_after"))
+            if any(not isinstance(case[k], str) or not case[k].strip() for k in
+                   ("expected_target", "focused_target", "expected_result", "observed_result")):
+                raise ValueError(f"{name}: supply actual nonempty focus and action-result evidence")
+            passed = (pc == ps and cc <= pc and cs > cc and pb == pa == ib == 0
+                      and 0 < ia <= cs-cc and case["expected_target"] == case["focused_target"]
+                      and case["expected_result"] == case["observed_result"])
+            detail = (f"page {pc:g}/{ps:g}px, region {cc:g}/{cs:g}px, page offset {pb:g}→{pa:g}, "
+                      f"inner offset {ib:g}→{ia:g}; actual named focus and action result must match")
         elif kind == "containment":
             l,t,r,b = rect(case["outer"], f"{name}.outer")
             il,it,ir,ib = rect(case["inner"], f"{name}.inner")
@@ -109,7 +126,7 @@ def main(argv=None):
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
-        "Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
+        "scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")
     args = parser.parse_args(argv)

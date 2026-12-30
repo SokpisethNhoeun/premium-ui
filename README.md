@@ -170,6 +170,8 @@ flowchart TD
 
 | Semantic no-op protection | 64/64 loaded mobile widths on independent readiness and editorial desks. Current-revision checks invalidated correctly after real edits. An unchanged Save nevertheless reopened review and added an event; added contract-specific dirty/no-op guards and optional observation check. 43 helper tests pass; fresh no-op transfer pending. |
 
+| Scroll boundary and no-op transfer | Independent bilingual and archive desks passed 52/64 loaded mobile widths; archive table pages reproduced document overflow despite an inner scroll wrapper. An isolated real browser experiment restored 320/320 page width, kept 690px table width, and verified keyboard activation through local scrolling. Two no-op save workflows preserved readiness and history. Added the optional scroll-boundary observation check; 45 helper tests pass. Fresh table containment transfer remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
