@@ -113,6 +113,7 @@ flowchart TD
 | Form reliability | Preserve raw text; distinguish missing from zero; accessible error/focus, validation and cancel/save regression checks |
 | Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
 | Independent identity | Premium UI product language, with official libraries identified by their actual package names |
+| Action hierarchy | Global conversation commands in the header; compact completed choice, stable action row and logical focus |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
