@@ -160,6 +160,8 @@ flowchart TD
 
 | Negative intent-replay contract gate | Independent local fixtures yielded mixed results: exact replay succeeded once; a direct route-handler check found changed field or target incorrectly returned the original success. Required separate negative assertions and authoritative record/event reads, plus scope checks for delayed mutation-triggered refresh. Browser and transport acceptance remain separate. |
 
+| Optional replay observation checker | Nine focused helper tests passed. Independently observed synthetic route handlers yielded 3/3 and 1/3 replay gates, respectively; the checker detects false success, missing negative cases and unexpected state/event changes. This is an isolated edit oracle, not a network or browser test. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
