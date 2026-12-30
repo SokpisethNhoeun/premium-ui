@@ -30,7 +30,7 @@ For an existing app, provide the source and ask the agent to preserve existing b
 
 ## Build workflow
 
-![Premium UI workflow: discover, select, build, verify, deliver and refine](assets/workflow.svg)
+![Premium UI workflow: discover, select, build, verify, deliver and refine](assets/workflow-mint.svg)
 
 <details>
 <summary>View the editable decision flow</summary>
@@ -85,6 +85,7 @@ flowchart TD
 | Documentation | Added a visual build flow and explicit quality gates |
 | Premium UI | Renamed skill and added automatic library selection based on task fit, compatibility, accessibility, cost and maintenance |
 | Workflow canvas | Added a responsive, illustrated workflow with subtle animated connectors and a reduced-motion fallback |
+| Visual refinement | Adopted a consistent charcoal-and-mint palette and versioned the image to ensure reliable rendered updates |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
