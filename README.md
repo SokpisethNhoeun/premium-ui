@@ -146,6 +146,8 @@ flowchart TD
 
 | Matched recovery and semantic review | 64/64 loaded mobile route widths. Fresh target-named cross-record retry and inverse CTA contrast transfer passed; actual visitor artwork was still hidden from assistive technology despite metadata, unlabeled switch and inline navigation order/focus defects observed. Strengthened media, switch and navigation gates; fresh transfer pending. |
 
+| Semantic observation gate | 64/64 loaded mobile route widths and keyboard in-app choice transfer. Recurrent hidden informative artwork, stale navigation badge, ambiguous cross-module retry and dependent eligibility were documented. Added an optional dependency-free checker for actual named-role, count, target-message and focus observations, with 7 helper tests. Not a comprehensive accessibility audit. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
