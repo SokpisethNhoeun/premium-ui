@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Check explicitly selected CSS-pixel measurements from a rendered UI.
+
+This is not a browser, DOM scanner, pointer hit test, or accessibility audit.
+See --help for case schema. Measurements must share a coordinate space.
+"""
+import argparse
+import json
+import math
+import sys
+
+
+def number(value, label, minimum=None):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be a finite number")
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError(f"{label} must be a finite number")
+    value = float(value)
+    if minimum is not None and value < minimum:
+        raise ValueError(f"{label} must be >= {minimum}")
+    return value
+
+
+def rect(value, label):
+    if not isinstance(value, dict) or set(value) != {"left", "top", "right", "bottom"}:
+        raise ValueError(f"{label} must have left, top, right, bottom edges")
+    l, t, r, b = (number(value[k], f"{label}.{k}") for k in ("left", "top", "right", "bottom"))
+    if r <= l or b <= t:
+        raise ValueError(f"{label} must have positive width and height; do not measure hidden elements")
+    return l, t, r, b
+
+
+def checks(cases):
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("input must be a nonempty array of cases")
+    seen = set()
+    results = []
+    for i, case in enumerate(cases):
+        if not isinstance(case, dict):
+            raise ValueError(f"case {i} must be an object")
+        name = case.get("name")
+        if not isinstance(name, str) or not name.strip() or name in seen:
+            raise ValueError(f"case {i} must have a distinct nonempty name")
+        seen.add(name)
+        kind = case.get("kind")
+        fields = {"name", "kind"}
+        allowed = {
+            "width": ({"client", "scroll"}, {"tolerance"}),
+            "containment": ({"outer", "inner"}, {"tolerance"}),
+            "alignment": ({"positions", "tolerance"}, set()),
+            "target": ({"rect", "minimum"}, set()),
+            "overlap": ({"a", "b"}, {"tolerance"}),
+        }
+        if not isinstance(kind, str) or kind not in allowed:
+            raise ValueError(f"{name}: unrecognized kind")
+        required, optional = allowed[kind]
+        if not required <= case.keys() or set(case) - fields - required - optional:
+            raise ValueError(f"{name}: unexpected or missing fields for {kind}")
+        tol = number(case.get("tolerance", 0), f"{name}.tolerance", 0)
+        if kind == "width":
+            client = number(case["client"], f"{name}.client", 0)
+            scroll = number(case["scroll"], f"{name}.scroll", 0)
+            if client == 0 or scroll == 0:
+                raise ValueError(f"{name}: widths must be positive")
+            excess = max(0.0, scroll-client)
+            passed, detail = excess <= tol, f"overflow {excess:g}px (allowed {tol:g}px)"
+        elif kind == "containment":
+            l,t,r,b = rect(case["outer"], f"{name}.outer")
+            il,it,ir,ib = rect(case["inner"], f"{name}.inner")
+            excess = max(0.0, l-il, t-it, ir-r, ib-b)
+            passed, detail = excess <= tol, f"max edge escape {excess:g}px (allowed {tol:g}px)"
+        elif kind == "alignment":
+            positions = case["positions"]
+            if not isinstance(positions, list) or len(positions) < 2:
+                raise ValueError(f"{name}: need at least two comparable landmarks")
+            positions = [number(v, f"{name}.position") for v in positions]
+            spread = max(positions)-min(positions)
+            passed, detail = spread <= tol, f"landmark spread {spread:g}px (allowed {tol:g}px)"
+        elif kind == "target":
+            l,t,r,b = rect(case["rect"], f"{name}.rect")
+            minimum = number(case["minimum"], f"{name}.minimum", 0)
+            if minimum == 0:
+                raise ValueError(f"{name}: minimum must be positive")
+            w,h = r-l,b-t
+            passed = min(w,h) >= minimum
+            detail = f"{w:g}×{h:g}px box (chosen minimum {minimum:g}px each axis)"
+        else:
+            l,t,r,b = rect(case["a"], f"{name}.a")
+            al,at,ar,ab = rect(case["b"], f"{name}.b")
+            w,h = max(0.0,min(r,ar)-max(l,al)),max(0.0,min(b,ab)-max(t,at))
+            passed, detail = w <= tol or h <= tol, f"intersection {w:g}×{h:g}px (edge tolerance {tol:g}px)"
+        results.append((name, passed, detail))
+    return results
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
+        "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
+        "overlap(a,b[,tolerance]). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
+        "Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
+        "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
+    parser.add_argument("input", help="JSON measurement file")
+    args = parser.parse_args(argv)
+    try:
+        with open(args.input, encoding="utf-8") as fh:
+            results = checks(json.load(fh))
+    except (OSError, ValueError, TypeError) as exc:
+        print(f"Invalid measurements: {exc}", file=sys.stderr)
+        return 2
+    for name, passed, detail in results:
+        print(f"{'PASS' if passed else 'FAIL'} {name}: {detail}")
+    count = sum(passed for _,passed,_ in results)
+    print(f"{count}/{len(results)} selected geometry checks passed. Not a comprehensive accessibility audit.")
+    return 0 if count == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
