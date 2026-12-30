@@ -1,4 +1,10 @@
-# ChatGPT-style UI
+# Premium UI
+
+**A design-and-build skill for premium, ChatGPT-inspired web interfaces.**
+
+[![MIT License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-171717)](SKILL.md)
+
+Skill name: `chatgpt-style-ui`
 
 A library-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps.
 
@@ -22,7 +28,33 @@ For Codex or compatible agents, invoke `$chatgpt-style-ui` followed by a descrip
 
 For an existing app, provide the source and ask the agent to preserve existing business behavior and improve the interaction quality. The skill does not grant authorization to deploy, connect live backends or modify production.
 
-## Workflow
+## Build workflow
+
+```mermaid
+flowchart TD
+    A[Product brief and user goals] --> B[Research and map workflows]
+    B --> C[Choose design tokens and libraries]
+    C --> D[Build accessible interactive UI]
+    D --> E[Browser QA: mobile and desktop]
+    E --> F{Acceptance checks pass?}
+    F -->|No| G[Reproduce and fix the defect]
+    G --> E
+    F -->|Yes| H[Deliver verified result]
+    H --> I[Record reusable lessons]
+    I --> J[Improve skill and references]
+    J --> B
+```
+
+### Quality gates
+
+| Gate | Evidence |
+| --- | --- |
+| Design | Coherent tokens, typography, spacing and a product-specific layout |
+| Interaction | Real controls; loading, empty, error, confirmation and recovery states |
+| Stability | Neighboring control geometry stays stable during selection and loading |
+| Accessibility | Keyboard, focus, reduced motion, contrast and touch targets |
+| Responsive | The same primary workflow works on phone and desktop |
+
 
 1. Understand users, workflows and missing UX.
 2. Choose a compatible library stack and coherent visual language.
@@ -37,6 +69,15 @@ For an existing app, provide the source and ask the agent to preserve existing b
 - [Interaction quality and layout stability](references/interaction-quality.md)
 - [Design review and repeatability](references/design-review.md)
 - [20 advanced UX patterns](references/advanced-ux-patterns.md)
+
+## Update log
+
+| Version | Changes |
+| --- | --- |
+| Initial release | Library-first workflow, design review, generative UI and interaction-quality gates; 20 advanced UX patterns |
+| Documentation | Added a visual build flow and explicit quality gates |
+
+The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
 
