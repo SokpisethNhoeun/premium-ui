@@ -26,7 +26,17 @@ For Codex or compatible agents, invoke `$premium-ui` followed by a description o
 
 > Use premium-ui to build an admin dashboard with an AI assistant, order list, payment review and responsive navigation. Use fictional fixtures and verify real interactions in light and dark mode.
 
-For an existing app, provide the source and ask the agent to preserve existing business behavior and improve the interaction quality. The skill does not grant authorization to deploy, connect live backends or modify production.
+For an existing app, provide the source and, when available, an authorized preview/test URL. Ask for a focused UI upgrade or an explicitly scoped full presentation-layer redesign. The agent selects the routine mode automatically and asks before broad replacement unless you already authorized that exact scope. The skill does not grant authorization to deploy, connect live backends or modify production.
+
+## Automatic project modes
+
+| Mode | Start with | Main approach | Acceptance |
+| --- | --- | --- | --- |
+| Fresh build | Product brief and user jobs | Choose compatible stack, tokens, components and workflows | Rendered usability and complete task paths |
+| UI maintenance | Existing source + authorized rendered baseline | Retain working stack and contracts, fix or restyle affected components | Original behavior and targeted regression pass |
+| Full UI redesign | Existing source + baseline + explicit agreed replacement scope | Choose compatible UI stack, map old/new components, migrate in isolated or incremental slices | Verify preserved backend/API/data/permissions, intentional UI differences and rollback readiness |
+
+The agent chooses the approach and libraries automatically; material scope or stack migrations require user agreement. See [existing-project workflow](references/existing-projects.md). React, Vue, Svelte, Angular and other frameworks can use their compatible component systems under the same quality gates.
 
 ## Build workflow
 
@@ -37,8 +47,14 @@ For an existing app, provide the source and ask the agent to preserve existing b
 
 ```mermaid
 flowchart TD
-    A[Product brief and user goals] --> B[Research and map workflows]
-    B --> C[Choose design tokens and libraries]
+    A[Product brief and user goals] --> M{Existing implementation?}
+    M -->|No| B[Research and map workflows]
+    M -->|Yes| X[Audit source + authorized browser baseline]
+    X --> Y{Broad UI replacement requested or justified?}
+    Y -->|No| C[Choose design tokens and libraries]
+    Y -->|Yes| Z[Agree replacement scope and migration plan]
+    Z --> C
+    B --> C
     C --> D[Build accessible interactive UI]
     D --> E[Browser QA: mobile and desktop]
     E --> F{Acceptance checks pass?}
@@ -47,7 +63,7 @@ flowchart TD
     F -->|Yes| H[Deliver verified result]
     H --> I[Record reusable lessons]
     I --> J[Improve skill and references]
-    J --> B
+    J --> A
 ```
 
 </details>
@@ -72,6 +88,7 @@ flowchart TD
 ## Reference files
 
 - [Library catalog](references/libraries.md)
+- [Existing project audit, maintenance and redesign](references/existing-projects.md)
 - [Generative UI](references/generative-ui.md)
 - [Interaction quality and layout stability](references/interaction-quality.md)
 - [Design review and repeatability](references/design-review.md)
@@ -91,6 +108,7 @@ flowchart TD
 | Safe Undo | Targeted status deltas, stale-conflict guard, persistent accessible alternative, stable controls and keyboard/touch regression |
 | Async workflow prevention | Confirmed-state preservation, repeat-submit guard, cancel/stale callback suppression, accessible retry, stable loading/error geometry, portable product-wide regression gates |
 | Filter recovery | Preserve zero-count selection, distinct no-match state, direct reset, result announcements and keyboard focus fallback |
+| Project modes | Auto-detect fresh/maintenance/redesign, authorized rendered baseline, cross-framework library fit, contract-preserving migration and regression |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
