@@ -200,6 +200,8 @@ flowchart TD
 
 - **Measurement correction:** stable gutter can preserve the rendered layout even as document clientWidth changes. Measure the same actual layout box and background landmark while open; fresh candidate passed all four widths, frozen original failed all four. Independent transfer pending.
 
+- **Independent revision-bound release test:** a previously unaccepted stale approval was rejected by a real rendered workflow; fresh review accepted exactly once. Two independent model suites agree. Mobile navigation still needs a visibly reachable scrolled opener, and compensation must be evaluated against actual body/content landmarks.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
