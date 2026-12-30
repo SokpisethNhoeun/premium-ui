@@ -126,6 +126,7 @@ flowchart TD
 | Date context, confirmation and contrast | Multi-date list labels, accessible in-app confirmation and ordinary selection defaults, measured WCAG contrast; documented three new first-pass failures and a recurrence |
 | Controlled dialogue focus | Documented lost-opener focus and explicit controlled-modal restoration; independently observed aligned metrics and accessible styled choice menus |
 | Reopened responsive and focus regressions | Verified isolated table containing-block fix across 12 failing route/width combinations; documented invalid field association, hidden drawer tab order, safe reset and removed-opener focus |
+| Existing-project parity | Independent presentation-only maintenance and redesign preserved mock model/test hashes and replayed functional workflows; former mobile overflow and focus failures verified corrected on the maintenance copy |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
