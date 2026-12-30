@@ -158,6 +158,8 @@ flowchart TD
 
 | Shell and form action geometry | 56/64 measured loaded width checks; narrow header overflow and stretched primary form action found. Isolated rendered component probes restored 305/305 header width and 44px action height. Also verified scoped cache race and read-only prefetch in a controlled fixture; fresh app transfer pending. |
 
+| Negative intent-replay contract gate | Independent local fixtures yielded mixed results: exact replay succeeded once; a direct route-handler check found changed field or target incorrectly returned the original success. Required separate negative assertions and authoritative record/event reads, plus scope checks for delayed mutation-triggered refresh. Browser and transport acceptance remain separate. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
