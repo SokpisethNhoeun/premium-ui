@@ -144,6 +144,8 @@ flowchart TD
 
 | Cross-record recovery and inverse-surface action | 64/64 loaded mobile route-width checks across two independent ecosystems. Exact retry preserved newer drafts, two-record saves and scoped Undo passed; remaining cross-record feedback failed to identify the original target. A blank inverse-panel CTA measured 1:1 foreground/fill at desktop and phone. Isolated corrected normal/hover pairs measured 15.54:1 and 13.11:1; fresh transfer pending. |
 
+| Matched recovery and semantic review | 64/64 loaded mobile route widths. Fresh target-named cross-record retry and inverse CTA contrast transfer passed; actual visitor artwork was still hidden from assistive technology despite metadata, unlabeled switch and inline navigation order/focus defects observed. Strengthened media, switch and navigation gates; fresh transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
