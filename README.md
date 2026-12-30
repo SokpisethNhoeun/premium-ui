@@ -88,6 +88,7 @@ flowchart TD
 | Visual refinement | Adopted a consistent charcoal-and-mint palette and versioned the image to ensure reliable rendered updates |
 | Generative UI reliability | Preserve conversation, draft, and selected actions across navigation; cancel stale replies on reset; validate prompt routes |
 | State consistency | Explicit linked record IDs, single-source derived counts, and cross-screen regression checks |
+| Safe Undo | Targeted status deltas, stale-conflict guard, persistent accessible alternative, stable controls and keyboard/touch regression |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
