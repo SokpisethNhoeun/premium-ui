@@ -184,6 +184,8 @@ flowchart TD
 
 | Revision-bound approval intent | Independent synthetic models exposed an important negative case: a review captured before a competing content edit must not attest to a later unseen revision. Enforce the observed revision at the authoritative mutation boundary, reject stale never-accepted approval without changing state or history, and require new review of the current revision. Model-level defect and guarded candidate verified; rendered/HTTP transfer still pending. |
 
+| Rendered overlay, normal motion and secondary accent validation | Two independent demos passed 64 route/width measurements. Actual menu and selection intermediate transitions plus secondary accent contrast passed scoped checks. Focus escaped the modal drawer and a controlled dialog returned focus to the body; require composed trigger/close-focus ownership and closed-menu exclusion before reuse. Reduced-motion and rapid interruption coverage remain open. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
