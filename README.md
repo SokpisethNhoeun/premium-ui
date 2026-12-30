@@ -172,6 +172,8 @@ flowchart TD
 
 | Scroll boundary and no-op transfer | Independent bilingual and archive desks passed 52/64 loaded mobile widths; archive table pages reproduced document overflow despite an inner scroll wrapper. An isolated real browser experiment restored 320/320 page width, kept 690px table width, and verified keyboard activation through local scrolling. Two no-op save workflows preserved readiness and history. Added the optional scroll-boundary observation check; 45 helper tests pass. Fresh table containment transfer remains pending. |
 
+| Same-view choice focus and current review evidence | Two independent apps passed 56/64 loaded mobile widths; one far-column table action reached by local keyboard scrolling, the other reproduced hidden-header overflow. A scope radio focus-loss defect reproduced and isolated correction preserved consecutive arrows and Tab/Shift+Tab. A changed amount still reused stale budget checks; the optional review-invalidation checker correctly rejected that observed case and passed the independent workshop review. 47 helper tests pass; fresh after-rule transfer remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

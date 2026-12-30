@@ -82,3 +82,25 @@ class Observations(unittest.TestCase):
             self.check("no-op",{"event_delta":0},{"before":{"x":1},"after":{"x":1},"events_before":0})
         with self.assertRaises(ValueError):
             self.check("no-op",{"event_delta":0},{"before":{"x":1},"after":{"x":1},"events_before":False,"events_after":0})
+
+
+    def test_review_invalidation_requires_affected_evidence_and_blocked_clearance(self):
+        expected=dict(target="North/PR-1048",field="amount",old_value=4850,new_value=5500,
+                      affected=["Budget"],retained=["Purpose"])
+        before=dict(target="North/PR-1048",confirmed={"amount":4850},checks={"Budget":True,"Purpose":True})
+        after=dict(target="North/PR-1048",confirmed={"amount":5500},checks={"Budget":False,"Purpose":True},clearance_enabled=False)
+        self.assertTrue(self.check("review-invalidation",expected,{"before":before,"after":after}))
+        for wrong in (dict(after,checks={"Budget":True,"Purpose":True}),
+                      dict(after,clearance_enabled=True),dict(after,checks={"Budget":False,"Purpose":False}),
+                      dict(after,target="South/PR-1048"),dict(after,confirmed={"amount":4850})):
+            self.assertFalse(self.check("review-invalidation",expected,{"before":before,"after":wrong}))
+    def test_review_invalidation_rejects_partial_or_ambiguous_observation(self):
+        want=dict(target="A",field="x",old_value=1,new_value=2,affected=["Evidence"],retained=[])
+        before=dict(target="A",confirmed={"x":1},checks={"Evidence":True})
+        after=dict(target="A",confirmed={"x":2},checks={"Evidence":False},clearance_enabled=False)
+        with self.assertRaises(ValueError):
+            self.check("review-invalidation",dict(want,retained=[" Evidence "]),{"before":before,"after":after})
+        with self.assertRaises(ValueError):
+            self.check("review-invalidation",want,{"before":before,"after":dict(after,checks={})})
+        with self.assertRaises(ValueError):
+            self.check("review-invalidation",want,{"before":before,"after":dict(after,clearance_enabled=0)})

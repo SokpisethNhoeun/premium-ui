@@ -10,6 +10,7 @@ focus-path: both {steps:[{role,name}]}, observed each {exposed,visible} booleans
 draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
 action-fields: expected {changes:{field:value}}, observed {before:{field:value},after:{field:value}}; exact field delta, event count separate
 no-op: expected {event_delta:0}, observed {before,after,events_before,events_after}; confirmed fields unchanged and zero business events
+review-invalidation: expected {target,field,old_value,new_value,affected:[names],retained:[names]}; observed {before:{target,confirmed,checks},after:{target,confirmed,checks,clearance_enabled}}; check changed field, stale evidence and rendered eligibility
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -63,6 +64,35 @@ def evaluate(case):
             raise ValueError("no-op requires independent nonempty confirmed record snapshots")
         enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
         ok = enc(before) == enc(after) and ea == eb
+    elif kind == "review-invalidation":
+        target, field = expected["target"], expected["field"]
+        norm(target)
+        norm(field)
+        affected, retained = expected["affected"], expected["retained"]
+        if not isinstance(affected, list) or not affected or not isinstance(retained, list):
+            raise ValueError("review-invalidation requires declared affected and retained criteria")
+        names = affected + retained
+        if len({norm(n) for n in names}) != len(names):
+            raise ValueError("review-invalidation requires distinct criteria")
+        before, after = observed["before"], observed["after"]
+        enc = lambda x: json.dumps(x,sort_keys=True,separators=(",",":"))
+        if enc(expected["old_value"]) == enc(expected["new_value"]):
+            raise ValueError("review-invalidation requires a genuinely changed field")
+        for obj in (before, after):
+            norm(obj["target"])
+            if not isinstance(obj["confirmed"], dict) or field not in obj["confirmed"]:
+                raise ValueError("review-invalidation requires exact confirmed field observations")
+            flags = obj["checks"]
+            if not isinstance(flags, dict) or set(flags) != set(names) or any(type(v) is not bool for v in flags.values()):
+                raise ValueError("review-invalidation requires explicit boolean evidence for all declared criteria")
+        if type(after["clearance_enabled"]) is not bool:
+            raise ValueError("review-invalidation requires actual clearance eligibility")
+        ok = (before["target"] == after["target"] == target
+              and enc(before["confirmed"][field]) == enc(expected["old_value"])
+              and enc(after["confirmed"][field]) == enc(expected["new_value"])
+              and all(before["checks"][n] and not after["checks"][n] for n in affected)
+              and all(before["checks"][n] == after["checks"][n] for n in retained)
+              and not after["clearance_enabled"])
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:
