@@ -12,7 +12,7 @@ Premium UI is an independent open-source skill with its own quality standards, d
 
 ## What it does
 
-- Converts product requirements into coherent flows, design tokens, and reusable components.
+- Converts product requirements and known backend/API contracts into coherent flows, design tokens, and reusable components.
 - Automatically selects suitable maintained libraries including OpenAI Apps SDK UI, shadcn/ui, Radix, HeroUI, Lucide, Motion, Recharts, assistant-ui and the Vercel AI SDK, selected to fit the task.
 - Guides AI and interactive UI: choice pickers, cards, forms, charts, tables, date ranges, action feedback and more.
 - Checks mobile and desktop interactions, dark/light themes, accessible focus, layout stability, loading/error states, and reduced motion.
@@ -48,10 +48,10 @@ The agent chooses the approach and libraries automatically; material scope or st
 ```mermaid
 flowchart TD
     A[Product brief and user goals] --> M{Existing implementation?}
-    M -->|No| B[Research and map workflows]
+    M -->|No| B[Discover API and map workflows]
     M -->|Yes| X[Audit source + authorized browser baseline]
     X --> Y{Broad UI replacement requested or justified?}
-    Y -->|No| C[Choose design tokens and libraries]
+    Y -->|No| C[Agree palette and choose tokens/libraries]
     Y -->|Yes| Z[Agree replacement scope and migration plan]
     Z --> C
     B --> C
@@ -72,12 +72,13 @@ flowchart TD
 
 | Gate | Evidence |
 | --- | --- |
-| Design | Coherent tokens, typography, spacing and a product-specific layout |
+| Design | Coherent tokens, typography, spacing and a product-specific layout; rendered visual hard stops |
+| API contract | Confirmed request/response schemas, roles, validation and edge states; explicit mock scope when no backend exists |
 | Interaction | Real controls; loading, empty, error, confirmation and recovery states |
 | Stability | Neighboring control geometry stays stable during selection and loading |
 | Consistency | Per-product token and variant alignment, mixed-height row centerlines, icon/label grouping and stable feedback |
 | Accessibility | Keyboard, focus, reduced motion, contrast and touch targets |
-| Responsive | The same primary workflow works on phone and desktop |
+| Responsive | Verify at 320/360/390/430 CSS px and desktop; contain intentional table scroll |
 
 
 1. Understand users, workflows and missing UX.
@@ -90,6 +91,7 @@ flowchart TD
 
 - [Library catalog](references/libraries.md)
 - [Existing project audit, maintenance and redesign](references/existing-projects.md)
+- [Backend and API discovery](references/api-discovery.md)
 - [Generative UI](references/generative-ui.md)
 - [Interaction quality and layout stability](references/interaction-quality.md)
 - [Regression and Learning Catalog](references/regression-catalog.md) — first-pass failures, evidence, prevention and verification status
@@ -119,6 +121,7 @@ flowchart TD
 | Neutral default palette | Monochrome product chrome and tables, scoped semantic/brand color and visual parity checks |
 | Pre-build acceptance contracts | Define visual, action, choice, responsive and recovery release gates before implementation; distinguish build from rendered QA |
 | Radio geometry recovery | Verify real indicator aspect ratio and icon slots, document local choice/Undo/price tests separately from first-pass results |
+| Contract-first quality | Backend/API discovery, agreed theme tokens, explicit rule precedence, 320px reflow and rendered visual release gate; independent verification remains ongoing |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
