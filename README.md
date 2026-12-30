@@ -109,6 +109,7 @@ flowchart TD
 | Async workflow prevention | Confirmed-state preservation, repeat-submit guard, cancel/stale callback suppression, accessible retry, stable loading/error geometry, portable product-wide regression gates |
 | Filter recovery | Preserve zero-count selection, distinct no-match state, direct reset, result announcements and keyboard focus fallback |
 | Project modes | Auto-detect fresh/maintenance/redesign, authorized rendered baseline, cross-framework library fit, contract-preserving migration and regression |
+| Form reliability | Preserve raw text; distinguish missing from zero; accessible error/focus, validation and cancel/save regression checks |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
