@@ -136,6 +136,7 @@ flowchart TD
 | Programmatic choice state and durable acceptance | Two independent HTTP-backed editorial/workshop evaluations passed 60/60 route-width checks, safe retry and scoped Undo; selected-hover contrast improved. Actual mobile semantics, draft acknowledgement and focus gaps remain; new stable evidence gate. |
 | Replay receipt and domain-invariant acceptance | Independent local event fixture exposed an impossible linked state after a simulated competing write, plus a historical replay receipt/current-record distinction. Added two portable checks. Browser verification and fresh transfer remain pending. |
 | Rendered event and research retest | Event routes 32/32 measured widths passed; research 29/29 measured widths overflowed, 3 unmeasured. Isolated positioned table wrapper passed 6/6 measured widths, 2 unmeasured. Semantic choice transfer passed; invariant, draft, focus and contrast regressions remain open. |
+| Early component gate and receipt reconciliation | Independent grant and asset builds: 62/64 measured phone width checks passed. Two-tab historical replay was correct in one app and stale in another; changed-payload idempotency mismatch was not rejected in the asset fixture. Added early reusable component acceptance and exact receipt/current-state checks. |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
