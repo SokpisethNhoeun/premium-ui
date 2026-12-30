@@ -150,6 +150,8 @@ flowchart TD
 
 | Entity-scoped review and media semantics | Independent rendered apps confirmed meaningful equivalent media descriptions; changing the selected record revealed stale review completion across records. Added entity- and revision-scoped review acceptance. Fresh review-state transfer remains pending. |
 
+| Concise acceptance routing | 64/64 loaded mobile widths across two independent apps. Replaced repetitive operative bullets with six decision-and-test gates linked to owner references; strengthened rejected-draft preservation on record switches. All existing helper tests pass; fresh independent transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
