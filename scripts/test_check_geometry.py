@@ -88,6 +88,24 @@ class GeometryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             checks([dict(name="incomplete",kind="overlay-stability",viewport=box(0,0,320,700))])
 
+    def test_overlay_scroll_requires_open_geometry_not_just_restored_close(self):
+        base = dict(name="stable",kind="overlay-scroll",scroll_before=612,
+                    scroll_open=612,scroll_after=612,client_before=305,
+                    client_open=305,client_after=305,tolerance=1)
+        self.assertEqual(self.cases(base,
+            dict(base,name="temporary drift",scroll_open=593),
+            dict(base,name="temporary width",client_open=320),
+            dict(base,name="final drift",scroll_after=590),
+            dict(base,name="rounding",scroll_open=611)), [True,False,False,False,True])
+    def test_overlay_scroll_rejects_unscrolled_and_missing_open_measurement(self):
+        base = dict(name="stable",kind="overlay-scroll",scroll_before=612,
+                    scroll_open=612,scroll_after=612,client_before=305,
+                    client_open=305,client_after=305)
+        for case in (dict(base,scroll_before=0),dict(base,client_open=0),
+                     {k:v for k,v in base.items() if k!="scroll_open"}):
+            with self.assertRaises(ValueError):
+                checks([case])
+
     def test_duplicate_names_invalid(self):
         c=dict(name="same",kind="width",client=1,scroll=1)
         with self.assertRaises(ValueError):

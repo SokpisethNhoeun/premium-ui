@@ -51,6 +51,7 @@ def checks(cases):
         allowed = {
             "width": ({"client", "scroll"}, {"tolerance"}),
             "overlay-stability": ({"viewport", "overlay", "background_before", "background_open", "background_after", "anchor_max_top", "scroll_before", "scroll_after"}, {"tolerance"}),
+            "overlay-scroll": ({"scroll_before", "scroll_open", "scroll_after", "client_before", "client_open", "client_after"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
@@ -87,6 +88,20 @@ def checks(cases):
             drift = abs(sa-sb)
             passed = max(escape,shift,drift) <= tol
             detail = f"overlay/anchor escape {escape:g}px; background shift {shift:g}px; final scroll drift {drift:g}px (allowed {tol:g}px)"
+        elif kind == "overlay-scroll":
+            # Genuine input from a visible opener while the actual background is scrolled.
+            sb, so, sa = (number(case[k], f"{name}.{k}", 0) for k in
+                          ("scroll_before", "scroll_open", "scroll_after"))
+            cb, co, ca = (number(case[k], f"{name}.{k}", 1) for k in
+                          ("client_before", "client_open", "client_after"))
+            if sb <= 0:
+                raise ValueError(f"{name}: scrolled overlay requires a nonzero initial background offset")
+            scroll_drift = max(abs(so-sb), abs(sa-sb))
+            width_drift = max(abs(co-cb), abs(ca-cb))
+            passed = max(scroll_drift, width_drift) <= tol
+            detail = (f"background scroll {sb:g}→{so:g}→{sa:g}px; "
+                      f"root client {cb:g}→{co:g}→{ca:g}px; "
+                      f"max drift {max(scroll_drift,width_drift):g}px (allowed {tol:g}px)")
         elif kind == "scroll-boundary":
             # Selected, deliberately wide LTR region, initially at its left edge.
             sizes = tuple(number(case[k], f"{name}.{k}", 1) for k in
@@ -143,7 +158,7 @@ def main(argv=None):
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
-        "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
+        "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,client_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")
     args = parser.parse_args(argv)

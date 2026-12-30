@@ -196,6 +196,8 @@ flowchart TD
 
 | Actual focus cycle and scrolled top-overlay acceptance | Two current independent builds exposed all six expected modal names. Native reverse Tab still reached body and one global menu defaulted to centered geometry. Isolated top-anchored callback with scoped first/last cycling preserved the actual background scroll at four widths and returned focus; keyboard testing used the focused opener without programmatic refocus. Fresh unmodified scrolled/wrap transfer remains pending. |
 
+- **Scrolled overlay stability:** independent React/Next tests exposed complementary geometry/focus gaps; require stable scroll and root width while open, not only after dismissal, and actual focus wrapping in the same implementation. Added `overlay-scroll` geometry check with 61 helper tests passing.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
