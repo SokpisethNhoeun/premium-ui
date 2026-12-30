@@ -86,6 +86,7 @@ flowchart TD
 | Premium UI | Renamed skill and added automatic library selection based on task fit, compatibility, accessibility, cost and maintenance |
 | Workflow canvas | Added a responsive, illustrated workflow with subtle animated connectors and a reduced-motion fallback |
 | Visual refinement | Adopted a consistent charcoal-and-mint palette and versioned the image to ensure reliable rendered updates |
+| Generative UI reliability | Preserve conversation, draft, and selected actions across navigation; cancel stale replies on reset; validate prompt routes |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
