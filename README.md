@@ -140,6 +140,8 @@ flowchart TD
 | Matched replay and responsive retest | Two fresh matched-domain builds passed 64/64 measured phone widths. Two-tab replay kept latest canonical record on both, same-key mismatch rejected, and linked prerequisite conflict reconciled. Mobile overlay focus/Escape remained incomplete, so strengthened modal/nonmodal distinction. |
 | Board and exhibit interaction QA | 60/60 measured mobile route widths. Board dirty-close Keep editing unexpectedly saved a draft (isolated prevention probe passed click/keyboard); exhibit reviewed alternative text did not reach actual image semantics. Both documented as open fresh-transfer gates. |
 
+| Retry state ownership and media semantics | Matched board: 28/28 loaded phone route widths; matched exhibit: 32/32 measured narrower mobile views. Informative image names followed saved alt text in preview and gallery; scoped media regression verified. Newer draft loss and mobile overlay Escape recurred; added pre-build state ownership matrix and modal navigation classification. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
