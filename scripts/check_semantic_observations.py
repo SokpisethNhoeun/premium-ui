@@ -11,6 +11,7 @@ draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact v
 action-fields: expected {changes:{field:value}}, observed {before:{field:value},after:{field:value}}; exact field delta, event count separate
 no-op: expected {event_delta:0}, observed {before,after,events_before,events_after}; confirmed fields unchanged and zero business events
 review-invalidation: expected {target,field,old_value,new_value,affected:[names],retained:[names]}; observed {before:{target,confirmed,checks},after:{target,confirmed,checks,clearance_enabled}}; check changed field, stale evidence and rendered eligibility
+scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,heading_scope,record_scope,role,name,exposed,visible[,draft]}; required visible scope control and consistent confirmed context
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -93,6 +94,26 @@ def evaluate(case):
               and all(before["checks"][n] and not after["checks"][n] for n in affected)
               and all(before["checks"][n] == after["checks"][n] for n in retained)
               and not after["clearance_enabled"])
+    elif kind == "scope-identity":
+        scope, role, name = (norm(expected[k]) for k in ("scope", "role", "name"))
+        if any(type(observed[k]) is not bool for k in ("exposed", "visible")):
+            raise ValueError("scope-identity requires actual exposure and visibility")
+        # A hidden or absent control must be a failure, not rejected as malformed
+        # simply because its observable selected name and role do not exist.
+        selected_fields=("selected_scope","role","name")
+        for k in selected_fields:
+            if observed[k] is not None:
+                norm(observed[k])
+        header, record = (norm(observed[k]) for k in ("heading_scope", "record_scope"))
+        draft_ok = True
+        if "draft" in expected:
+            if not isinstance(expected["draft"],str) or not isinstance(observed["draft"],str):
+                raise ValueError("scope-identity draft must be the exact observed string")
+            draft_ok = expected["draft"] == observed["draft"]
+        ok = (observed["exposed"] and observed["visible"] and
+              all(observed[k] is not None for k in selected_fields) and
+              norm(observed["selected_scope"]) == header == record == scope and
+              norm(observed["role"]) == role and norm(observed["name"]) == name and draft_ok)
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:

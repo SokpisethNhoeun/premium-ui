@@ -174,6 +174,8 @@ flowchart TD
 
 | Same-view choice focus and current review evidence | Two independent apps passed 56/64 loaded mobile widths; one far-column table action reached by local keyboard scrolling, the other reproduced hidden-header overflow. A scope radio focus-loss defect reproduced and isolated correction preserved consecutive arrows and Tab/Shift+Tab. A changed amount still reused stale budget checks; the optional review-invalidation checker correctly rejected that observed case and passed the independent workshop review. 47 helper tests pass; fresh after-rule transfer remains pending. |
 
+| Responsive scope and cancelled selection integrity | Independent collection and editorial desks passed 63/64 loaded mobile widths; one retained scope keyboard focus and rechecked current evidence, the other hid the mobile scope selector and left its displayed selection inconsistent after cancelled navigation. Two isolated browser cases verified compact scope access and immediate restore of committed choice. Optional scope-identity checker correctly separates failures and passes; 49 helper tests pass. Fresh transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

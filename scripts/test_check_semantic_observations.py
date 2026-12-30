@@ -104,3 +104,16 @@ class Observations(unittest.TestCase):
             self.check("review-invalidation",want,{"before":before,"after":dict(after,checks={})})
         with self.assertRaises(ValueError):
             self.check("review-invalidation",want,{"before":before,"after":dict(after,clearance_enabled=0)})
+
+    def test_scope_identity_rejects_hidden_mismatched_or_lost_draft(self):
+        expected=dict(scope="Northstar Guides", role="combobox", name="Collection", draft="North draft")
+        actual=dict(selected_scope="Northstar Guides",heading_scope="Northstar Guides",record_scope="Northstar Guides",
+                    role="combobox",name="Collection",exposed=True,visible=True,draft="North draft")
+        self.assertTrue(self.check("scope-identity",expected,actual))
+        for wrong in (dict(actual,visible=False),dict(actual,exposed=False,role=None,name=None,selected_scope=None),
+                      dict(actual,selected_scope="Studio Handbook"),dict(actual,record_scope="Studio Handbook"),
+                      dict(actual,draft=""),dict(actual,name="Choose")):
+            self.assertFalse(self.check("scope-identity",expected,wrong))
+    def test_scope_identity_requires_explicit_observations(self):
+        with self.assertRaises(KeyError):
+            self.check("scope-identity",dict(scope="A",role="combobox",name="Collection"),dict(exposed=False))
