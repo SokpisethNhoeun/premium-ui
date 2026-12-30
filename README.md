@@ -182,6 +182,8 @@ flowchart TD
 
 | Neutral foundation + purposeful secondary accent | Refined the visual direction following review feedback: preserve neutral core chrome and dominant primary actions, allow one coordinated accent ink/tint for secondary actions, selection, key information and data, independent semantic colors, explicit state contrast and non-hue signals. Sample opaque color pairs 5/5 numeric checks pass; rendered fresh transfer remains pending. |
 
+| Revision-bound approval intent | Independent synthetic models exposed an important negative case: a review captured before a competing content edit must not attest to a later unseen revision. Enforce the observed revision at the authoritative mutation boundary, reject stale never-accepted approval without changing state or history, and require new review of the current revision. Model-level defect and guarded candidate verified; rendered/HTTP transfer still pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
