@@ -198,6 +198,8 @@ flowchart TD
 
 - **Scrolled overlay stability:** independent React/Next tests exposed complementary geometry/focus gaps; require stable scroll and root width while open, not only after dismissal, and actual focus wrapping in the same implementation. Added `overlay-scroll` geometry check with 61 helper tests passing.
 
+- **Measurement correction:** stable gutter can preserve the rendered layout even as document clientWidth changes. Measure the same actual layout box and background landmark while open; fresh candidate passed all four widths, frozen original failed all four. Independent transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
