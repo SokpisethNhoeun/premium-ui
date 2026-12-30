@@ -117,6 +117,7 @@ flowchart TD
 | Action hierarchy | Global conversation commands in the header; compact completed choice, stable action row and logical focus |
 | Regression learning catalog | 19 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
 | Neutral default palette | Monochrome product chrome and tables, scoped semantic/brand color and visual parity checks |
+| Pre-build acceptance contracts | Define visual, action, choice, responsive and recovery release gates before implementation; distinguish build from rendered QA |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
