@@ -1,6 +1,6 @@
 # Premium UI
 
-**A design-and-build skill for premium, ChatGPT-inspired web interfaces.**
+**A design-and-build skill for polished, accessible, high-quality web interfaces.**
 
 [![MIT License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE) [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-171717)](SKILL.md)
 
@@ -8,7 +8,7 @@ Skill name: `premium-ui`
 
 A library-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps.
 
-This is an independent open-source skill inspired by ChatGPT's visual language, not an official OpenAI product, a ChatGPT source-code release, or a promise to reproduce its private UI.
+Premium UI is an independent open-source skill with its own quality standards, designed to adapt to each product's identity and workflows.
 
 ## What it does
 
@@ -112,6 +112,7 @@ flowchart TD
 | Project modes | Auto-detect fresh/maintenance/redesign, authorized rendered baseline, cross-framework library fit, contract-preserving migration and regression |
 | Form reliability | Preserve raw text; distinguish missing from zero; accessible error/focus, validation and cancel/save regression checks |
 | Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
+| Independent identity | Premium UI product language, with official libraries identified by their actual package names |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
