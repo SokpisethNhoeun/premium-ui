@@ -156,6 +156,8 @@ flowchart TD
 
 | Draft lineage observation | 64/64 loaded mobile width checks. Actual paired tests verified fixture chronology, but one app discarded failed and separate unsaved drafts on record switch. Extended semantic checker with exact confirmed/draft/identity and visible state checks; 10 semantic helper tests. Fresh transfer remains mixed. |
 
+| Shell and form action geometry | 56/64 measured loaded width checks; narrow header overflow and stretched primary form action found. Isolated rendered component probes restored 305/305 header width and 44px action height. Also verified scoped cache race and read-only prefetch in a controlled fixture; fresh app transfer pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
