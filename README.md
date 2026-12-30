@@ -154,6 +154,8 @@ flowchart TD
 
 | Scoped review transfer and history recovery | 64/64 loaded mobile route-width checks. Independent review/checklist scopes and linked counts passed; pending editor history reset and rejected-write focus recurred. Added explicit draft re-entry and focus rules plus consistent fixture clock chronology after a rendered date-order defect. Fresh transfer pending. |
 
+| Draft lineage observation | 64/64 loaded mobile width checks. Actual paired tests verified fixture chronology, but one app discarded failed and separate unsaved drafts on record switch. Extended semantic checker with exact confirmed/draft/identity and visible state checks; 10 semantic helper tests. Fresh transfer remains mixed. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

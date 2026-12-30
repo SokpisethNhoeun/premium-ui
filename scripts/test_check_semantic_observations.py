@@ -23,3 +23,21 @@ class Observations(unittest.TestCase):
     def test_missing(self):
         with self.assertRaises(KeyError):
             self.check("named-role",{"role":"img","name":"Art"},{"role":"img","exposed":True})
+
+    def test_draft_state_scoped_retry(self):
+        state = dict(target="A", confirmed="accepted A", draft="new draft", marked_unsaved=True, retry_visible=False)
+        self.assertTrue(self.check("draft-state", state, dict(state)))
+        for key, value in (("target", "B"), ("confirmed", "old"), ("draft", "accepted A"), ("marked_unsaved", False), ("retry_visible", True)):
+            self.assertFalse(self.check("draft-state", state, dict(state, **{key:value})))
+    def test_draft_state_blank_and_exact(self):
+        state = dict(target="A", confirmed="zero", draft="", marked_unsaved=True, retry_visible=True)
+        self.assertTrue(self.check("draft-state", state, dict(state)))
+        self.assertFalse(self.check("draft-state", state, dict(state, draft=" ")))
+    def test_draft_state_missing_or_invalid_flags(self):
+        state = dict(target="A", confirmed="a", draft="b", marked_unsaved=True, retry_visible=False)
+        with self.assertRaises(ValueError):
+            self.check("draft-state", state, dict(state, marked_unsaved=1))
+        missing = dict(state)
+        del missing["retry_visible"]
+        with self.assertRaises(KeyError):
+            self.check("draft-state", state, missing)

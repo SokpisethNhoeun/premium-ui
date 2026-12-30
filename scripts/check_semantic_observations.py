@@ -6,6 +6,7 @@ named-role: expected {role,name}; observed {role,name,exposed:true}
 count: both {value: nonnegative integer}
 target-message: expected {target,operation}; observed {message}
 focus: both {name}, observed {exposed:true}
+draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -31,6 +32,15 @@ def evaluate(case):
     elif kind == "target-message":
         message = norm(observed["message"])
         ok = norm(expected["target"]) in message and norm(expected["operation"]) in message
+    elif kind == "draft-state":
+        keys = ("target", "confirmed", "draft", "marked_unsaved", "retry_visible")
+        for obj in (expected, observed):
+            norm(obj["target"])
+            if any(not isinstance(obj[key], str) for key in ("confirmed", "draft")):
+                raise ValueError("draft-state values must be strings")
+            if any(type(obj[key]) is not bool for key in ("marked_unsaved", "retry_visible")):
+                raise ValueError("draft-state visibility flags must be booleans")
+        ok = all(expected[key] == observed[key] for key in keys)
     elif kind == "focus":
         ok = observed.get("exposed") is True and norm(expected["name"]) == norm(observed["name"])
     else:
