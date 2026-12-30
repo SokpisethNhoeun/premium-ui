@@ -90,6 +90,7 @@ flowchart TD
 | State consistency | Explicit linked record IDs, single-source derived counts, and cross-screen regression checks |
 | Safe Undo | Targeted status deltas, stale-conflict guard, persistent accessible alternative, stable controls and keyboard/touch regression |
 | Async workflow prevention | Confirmed-state preservation, repeat-submit guard, cancel/stale callback suppression, accessible retry, stable loading/error geometry, portable product-wide regression gates |
+| Filter recovery | Preserve zero-count selection, distinct no-match state, direct reset, result announcements and keyboard focus fallback |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
