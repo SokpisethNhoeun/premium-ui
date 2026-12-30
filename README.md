@@ -117,7 +117,7 @@ flowchart TD
 | Measurable visual consistency | Shared token and variant audits, cross-axis alignment checks, icon/label grouping, fixed feedback slots and responsive comparison |
 | Independent identity | Premium UI product language, with official libraries identified by their actual package names |
 | Action hierarchy | Global conversation commands in the header; compact completed choice, stable action row and logical focus |
-| Regression learning catalog | 29 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
+| Regression learning catalog | 32 evidence-based issues/gaps; intrinsic overflow, visible action feedback, proactive Undo, choice controls, prices and ongoing independent evaluation |
 | Neutral default palette | Monochrome product chrome and tables, scoped semantic/brand color and visual parity checks |
 | Pre-build acceptance contracts | Define visual, action, choice, responsive and recovery release gates before implementation; distinguish build from rendered QA |
 | Radio geometry recovery | Verify real indicator aspect ratio and icon slots, document local choice/Undo/price tests separately from first-pass results |
@@ -127,6 +127,7 @@ flowchart TD
 | Controlled dialogue focus | Documented lost-opener focus and explicit controlled-modal restoration; independently observed aligned metrics and accessible styled choice menus |
 | Reopened responsive and focus regressions | Verified isolated table containing-block fix across 12 failing route/width combinations; documented invalid field association, hidden drawer tab order, safe reset and removed-opener focus |
 | Existing-project parity | Independent presentation-only maintenance and redesign preserved mock model/test hashes and replayed functional workflows; former mobile overflow and focus failures verified corrected on the maintenance copy |
+| Contract-first accessibility and conflict gates | Two local HTTP-backed ecosystem builds tested. 56/56 route-width checks passed; recurrent palette, modal, focus, validation and contrast gaps plus date-range and stale-capacity defects documented. Strengthened acceptance; fresh transfer verification pending. |
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
