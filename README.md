@@ -148,6 +148,8 @@ flowchart TD
 
 | Semantic observation gate | 64/64 loaded mobile route widths and keyboard in-app choice transfer. Recurrent hidden informative artwork, stale navigation badge, ambiguous cross-module retry and dependent eligibility were documented. Added an optional dependency-free checker for actual named-role, count, target-message and focus observations, with 7 helper tests. Not a comprehensive accessibility audit. |
 
+| Entity-scoped review and media semantics | Independent rendered apps confirmed meaningful equivalent media descriptions; changing the selected record revealed stale review completion across records. Added entity- and revision-scoped review acceptance. Fresh review-state transfer remains pending. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
