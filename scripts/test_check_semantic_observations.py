@@ -41,3 +41,16 @@ class Observations(unittest.TestCase):
         del missing["retry_visible"]
         with self.assertRaises(KeyError):
             self.check("draft-state", state, missing)
+
+    def test_focus_path_order(self):
+        want={"steps":[{"role":"button","name":"Menu"},{"role":"link","name":"Overview"}]}
+        got={"steps":[dict(step,exposed=True,visible=True) for step in want["steps"]]}
+        self.assertTrue(self.check("focus-path",want,got))
+        self.assertFalse(self.check("focus-path",want,{"steps":list(reversed(got["steps"]))}))
+        self.assertFalse(self.check("focus-path",want,{"steps":got["steps"][:1]}))
+    def test_focus_path_offscreen_or_body(self):
+        want={"steps":[{"role":"button","name":"Retry"}]}
+        self.assertFalse(self.check("focus-path",want,{"steps":[{"role":"document","name":"BODY","exposed":False,"visible":False}]}))
+        self.assertFalse(self.check("focus-path",want,{"steps":[{"role":"button","name":"Retry","exposed":True,"visible":False}]}))
+        with self.assertRaises(KeyError):
+            self.check("focus-path",want,{"steps":[{"role":"button","name":"Retry","exposed":True}]})

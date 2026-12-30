@@ -162,6 +162,8 @@ flowchart TD
 
 | Optional replay observation checker | Nine focused helper tests passed. Independently observed synthetic route handlers yielded 3/3 and 1/3 replay gates, respectively; the checker detects false success, missing negative cases and unexpected state/event changes. This is an isolated edit oracle, not a network or browser test. |
 
+| Focus-path observations and mobile transfer | 64/64 loaded mobile widths across two independent HTTP-backed synthetic workspaces; scoped delayed read/write behavior held. Existing native selector and inline navigation tab-order/retry-focus defects recurred. Optional focus-path checker validates actual ordered role/name and visibility observations; 37 helper tests pass. |
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits

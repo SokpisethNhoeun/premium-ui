@@ -6,6 +6,7 @@ named-role: expected {role,name}; observed {role,name,exposed:true}
 count: both {value: nonnegative integer}
 target-message: expected {target,operation}; observed {message}
 focus: both {name}, observed {exposed:true}
+focus-path: both {steps:[{role,name}]}, observed each {exposed,visible} booleans
 draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
@@ -41,6 +42,19 @@ def evaluate(case):
             if any(type(obj[key]) is not bool for key in ("marked_unsaved", "retry_visible")):
                 raise ValueError("draft-state visibility flags must be booleans")
         ok = all(expected[key] == observed[key] for key in keys)
+    elif kind == "focus-path":
+        want, got = expected["steps"], observed["steps"]
+        if not isinstance(want, list) or not want or not isinstance(got, list) or not got:
+            raise ValueError("focus-path requires nonempty expected and observed sequences")
+        wanted = [(norm(e["role"]), norm(e["name"])) for e in want]
+        actual = []
+        visible = True
+        for e in got:
+            if type(e["exposed"]) is not bool or type(e["visible"]) is not bool:
+                raise ValueError("focus-path requires explicit observed visibility flags")
+            visible = visible and e["exposed"] and e["visible"]
+            actual.append((norm(e["role"]), norm(e["name"])))
+        ok = visible and wanted == actual
     elif kind == "focus":
         ok = observed.get("exposed") is True and norm(expected["name"]) == norm(observed["name"])
     else:
