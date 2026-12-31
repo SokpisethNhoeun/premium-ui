@@ -34,5 +34,47 @@
     "sha256": "92b2d796c5b6116a2039f5ca2b0f3edf700c92b41846b11b9501a4e32f72af6e",
     "bytes": 223664,
     "origin": "Unslop, CC BY 4.0 (curated/ATTRIBUTION.md)"
+  },
+  {
+    "path": "ahboy/01-dashboard-light.webp",
+    "sha256": "26bd98afbbbe5e8857001b999459bc3387df93dc67622169af9d948c5444df2c",
+    "bytes": 60948,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/02-dashboard-dark.webp",
+    "sha256": "70a6af9b0114b003c8177aad1726d17feeb81a6fec650f968f2204e4aac276ab",
+    "bytes": 63706,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/03-orders-dropdown.webp",
+    "sha256": "84b153a2edd4e61194318a63f60d82f14a0ba8efad8821a8ea0b9233d9061a2f",
+    "bytes": 61342,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/04-order-detail.webp",
+    "sha256": "bb0e3e408306c976bd5300e34a8fc8f046599d389d9122ab8767167dd9bb7b6c",
+    "bytes": 58046,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/05-assistant-desktop.webp",
+    "sha256": "3d2142a0a991d029cbe2945de291ff59112a5206a7ef528f56dca1101a90dba2",
+    "bytes": 52598,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/06-mobile-dashboard-navigation.webp",
+    "sha256": "73763b18fc38c3919ae99bd0e1c07bce559e52764133280879f04b1afd96b3fa",
+    "bytes": 40922,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/07-assistant-mobile-states.webp",
+    "sha256": "1444cacc2e0b831ad504386bb87a77594e9d0e7a01aeee40ce2edc79bd61bab3",
+    "bytes": 43080,
+    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
   }
 ]

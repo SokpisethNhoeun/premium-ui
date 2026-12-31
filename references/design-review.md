@@ -3,7 +3,7 @@
 A consistent visual language should not make different products look like interchangeable generated templates. Start with the user's real task, and record the design decisions that make future pages consistent. On fresh builds, establish a lightweight DESIGN.md (or existing design-tokens file) with the product purpose, audience, density, neutral palette/accent and semantic colors, type roles, spacing/radius/elevation scales, icons, component choices, and motion defaults. Reuse it across pages; preserve existing source of truth in established projects. Do not add a second competing design system.
 
 ## Visual reference boards (optional, selective)
-For a fresh build or visual repair, open the one or two relevant local WebP boards with an available image-viewing tool. The four original boards are annotated illustrative concepts using fictional content; the separate curated compositions are credited external examples. Neither is a pixel-exact template or a verified interactive benchmark. Use the pictured visual relationships to understand the intended quality; adapt to the actual product, approved brand, content, viewport and accessible library components. If image viewing is unavailable, the rules below are sufficient.
+For a fresh build or visual repair, open one or two relevant local WebP examples with an available image-viewing tool. Prefer the actual rendered Ahboy Studio references for neutral operational apps. The four original boards explain control anatomy with fictional content; the external compositions are optional credited inspiration for other screen types. None is a pixel-exact template or evidence of complete interactive QA. Use the pictured visual relationships to understand the intended quality; adapt to the actual product, approved brand, content, viewport and accessible library components. If image viewing is unavailable, the rules below are sufficient.
 
 | Board | What to study |
 | --- | --- |
@@ -11,6 +11,22 @@ For a fresh build or visual repair, open the one or two relevant local WebP boar
 | [Controls and choice](../assets/visual-references/02-controls-and-choice.webp) | Consistent action roles and stable sizing, restrained accent, selected radio cards, anchored in-app choice list. |
 | [Overlay, confirmation and feedback](../assets/visual-references/03-overlay-confirmation-feedback.webp) | Top-anchored menu above existing screen, target-specific consequence and action, local feedback with Undo or Retry. |
 | [Forms and data](../assets/visual-references/04-forms-and-data.webp) | Visible labels and field errors, emphasized summary value, aligned amounts, meaningful status/readable record actions. |
+
+### Primary rendered application references: Ahboy Studio
+
+These are actual screenshots from the fictional Ahboy Shop redesign demo, not production screens. See [capture provenance](../assets/visual-references/ahboy/PROVENANCE.md). Study layout and visual relationships, not its brand, data or literal palette.
+
+| Reference | What to study |
+| --- | --- |
+| [Dashboard light](../assets/visual-references/ahboy/01-dashboard-light.webp) | Quiet neutral shell, aligned metric hierarchy, useful chart and attention queue; preserve product-specific tasks. |
+| [Dashboard dark](../assets/visual-references/ahboy/02-dashboard-dark.webp) | Same hierarchy in a dark theme, distinct panels, legible text and subdued accents; test actual contrast. |
+| [Orders dropdown](../assets/visual-references/ahboy/03-orders-dropdown.webp) | Compact filter row, anchored in-app choice list, selected check indicator, clear table status. |
+| [Order detail](../assets/visual-references/ahboy/04-order-detail.webp) | Right-hand detail overlay above the table, prominent order amount, deliberate action hierarchy. |
+| [Assistant desktop](../assets/visual-references/ahboy/05-assistant-desktop.webp) | Stable header actions, conversation/composer/context grouping, clear primary and secondary actions. |
+| [Mobile dashboard and navigation](../assets/visual-references/ahboy/06-mobile-dashboard-navigation.webp) | Reflowed metrics and a top-anchored full-screen navigation overlay; no duplicate menu pushing page content. |
+| [Mobile assistant before and after](../assets/visual-references/ahboy/07-assistant-mobile-states.webp) | Action row becomes compact dismissed status after selection; remove obsolete actions, preserve the conversation. |
+
+Secondary and semantic accents pictured are examples, not required hues. Keep the neutral default unless the user approves another direction. Measure reflow, focus, motion/reduced motion, status and action outcomes independently after implementing.
 
 ### Finished-composition references (select one for the screen type)
 

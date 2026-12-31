@@ -96,6 +96,7 @@ flowchart TD
 - [Interaction quality and layout stability](references/interaction-quality.md)
 - [Regression and Learning Catalog](references/regression-catalog.md) — first-pass failures, evidence, prevention and verification status
 - [Design review and repeatability](references/design-review.md)
+- [Ahboy Studio rendered WebP references](assets/visual-references/ahboy/) — seven primary fictional-demo references for neutral application design, including desktop/mobile layouts and real control states.
 - [20 advanced UX patterns](references/advanced-ux-patterns.md)
 
 ## Update log
