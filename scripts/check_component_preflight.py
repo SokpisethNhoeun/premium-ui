@@ -190,17 +190,35 @@ def checks(root, rows, require_bindings=False):
         results.append((capability, not errors, errors))
     return results
 
+def inventory_coverage_errors(rows, required):
+    """Compare named capability plan to a separately authored feature inventory.
+
+    Does not infer all UI controls from source or prove the inventory complete.
+    """
+    if not isinstance(required, list) or not required or any(not isinstance(x, str) or not x.strip() for x in required):
+        raise ValueError("Inventory must be a nonempty list of capability names")
+    if len(set(required)) != len(required):
+        raise ValueError("Inventory capability names must be unique")
+    planned = [r["capability"] for r in rows]
+    duplicates = sorted({name for name in planned if planned.count(name) > 1})
+    errors = [f"Duplicate owner plan capability: {name}" for name in duplicates]
+    errors.extend(f"Missing owner plan for applicable capability: {name}" for name in required if name not in planned)
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("plan", type=Path, help="JSON list: capability, owner, packages{name:actual version}, sources[relative paths], optional required_owner/deviation_approved")
     parser.add_argument("--bindings", action="store_true", help="Also check named implementation_sources and required_imports after build")
+    parser.add_argument("--inventory", type=Path, help="Independent JSON list of applicable capability names from the screen/action inventory")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
         if not isinstance(rows, list) or not rows:
             raise ValueError("Plan requires at least one capability")
         results = checks(args.project, rows, require_bindings=args.bindings)
+        coverage = inventory_coverage_errors(rows, json.loads(args.inventory.read_text())) if args.inventory else []
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2
@@ -209,7 +227,11 @@ def main(argv=None):
         print(f"{'PASS' if passed else 'BLOCKED'} {capability}: {detail}")
     scope = 'local prerequisite and lexical import' if args.bindings else 'local prerequisite'
     print(f"{sum(x[1] for x in results)}/{len(results)} {scope} gates passed; runtime use/build/render not verified.")
-    return 0 if all(x[1] for x in results) else 1
+    for error in coverage:
+        print(f"BLOCKED inventory: {error}")
+    if args.inventory:
+        print("Separate named inventory coverage " + ("failed" if coverage else "passed") + "; inventory completeness must be reviewed manually.")
+    return 0 if all(x[1] for x in results) and not coverage else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from check_component_preflight import checks
+from check_component_preflight import checks, inventory_coverage_errors
 
 class PreflightTests(unittest.TestCase):
     def setUp(self):
@@ -132,3 +132,16 @@ class PreflightTests(unittest.TestCase):
     def test_stylesheet_url_syntax(self):
         row = self.stylesheet_row('@import url("@radix-ui/react-select/styles.css");')
         self.assertTrue(checks(self.root, [row])[0][1])
+
+    def test_inventory_detects_omitted_radio_owner(self):
+        self.assertEqual(inventory_coverage_errors([self.row], ["Select", "RadioGroup"]), ["Missing owner plan for applicable capability: RadioGroup"])
+
+    def test_inventory_covered(self):
+        self.assertEqual(inventory_coverage_errors([self.row], ["Select"]), [])
+
+    def test_inventory_duplicate_owner_blocked(self):
+        self.assertEqual(inventory_coverage_errors([self.row,self.row], ["Select"]), ["Duplicate owner plan capability: Select"])
+
+    def test_inventory_malformed_or_duplicate_rejected(self):
+        for bad in ([], ["Select","Select"], [""], [42], "Select"):
+            with self.assertRaises(ValueError): inventory_coverage_errors([self.row],bad)
