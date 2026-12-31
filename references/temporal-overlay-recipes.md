@@ -68,6 +68,45 @@ const trigger = useRef<HTMLButtonElement>(null)
 
 The verified HeroUI 3.2.9 stylesheet export is `@heroui/react/styles`, not `@heroui/react/styles.css`; this must be compiled with the actual app theme and utility pipeline before replication. A generic application-level `.grid` selector can silently override the official shadcn Dialog utility and create unwanted columns. Prefer scoped or product-prefixed authored classes; check actual dialog content tracks, dialog scrollWidth/clientWidth, horizontal scroll offset, trigger and neighboring submit pointer hits in the real narrow overlay after focus and before opening its calendar. Then check popup bounds and actual day hits as separate gates. Production CSS integration matters even when the isolated API recipe compiled. The portal API is version-specific and marked unstable; compile against the actual package and prefer a supported equivalent if it changes. A selected day needs an actual accessible hit. Use a viewport-contained calendar, adequately sized cells (34×34px used in the probe), and shared design tokens. Do not globally change body pointer-events or strip outer modality. At 320 and 1280, exercise real calendar cell clicks twice on one day, verify exact applied date-only range, then separately verify first Escape leaves outer dialog and focuses calendar trigger, second Escape closes outer and returns to its opener. Test keyboard edits, dark/light and wider range in product QA; the probe does not establish those.
 
+### A2. Installed HeroUI v3 stylesheet integration
+
+When importing the actual v3 styles, the trigger defaults to a full-width utility. If used next to segmented inputs, do not let its hit box extend beyond the group while only its icon is visible. The installed popover may also shrink to a narrow outer box even while the calendar grid visibly overflows it. First inspect computed width, hit testing and the outer popup rectangle (not only its grid); use a scoped explicit size if needed. Example for a compact, compatible reservation dialog that already uses the compound API and portal ownership above:
+
+```css
+.reservation-dialog {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reservation-dialog .date-range-picker,
+.reservation-dialog .rangegroup {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.reservation-dialog .rangegroup .date-input-group__input {
+  padding-inline: 2px;
+  font-size: 13px;
+  flex: 0 1 auto;
+}
+.reservation-dialog .rangegroup .date-input-group__segment {
+  font-size: 13px;
+}
+.reservation-dialog .rangegroup .date-range-picker__trigger {
+  flex: 0 0 32px;
+  inline-size: 32px;
+  block-size: 32px;
+  justify-content: center;
+  margin-inline-start: auto;
+}
+.reservation-dialog .date-range-picker__popover {
+  inline-size: min(280px, calc(100vw - 32px));
+  max-inline-size: calc(100vw - 32px);
+}
+```
+
+The 32px trigger is the tested compact minimum for this field, not a universal touch size; prefer 44px comfort where layout permits, reflow or use an appropriate maintained alternative if labels/segments collide. Keep both date values readable and editable. Adapt against actual library CSS and theme, avoid global selectors, and handle short viewport vertical scrolling separately. Visible viewport-contained popup, actual target hit and a successful date selection are three distinct observations. For HeroUI v3 themes, keep the document root .dark and data-theme in sync with the chosen product theme; a dark flag on the inner app wrapper alone is insufficient for portaled shadcn/HeroUI controls. Check actual portal text/surface color with the selected theme, not only screenshots of the page; use product tokens rather than hardcoded white/black dropdown content.
+
+For a controlled outer dialog opened by a button outside DialogTrigger, keep the actual invoking button ref on activation; use DialogContent onCloseAutoFocus to prevent its default only when restoring that still-visible opener, and focus it after close. A body focus result is not success. On an action toast with durable row-level recovery, choose an appropriate finite duration, verify the specific toast was visible and then truly expired (not just left the route), then restore the exact newly canceled record. Use named persistent recovery for users unable to act before a transient notice disappears.
+
 ## B. Top-anchored mobile global navigation
 
 For an installed shadcn Dialog using the verified Tailwind v4 centered source, pass a caller variant through its class merger instead of adding a competing transform:
