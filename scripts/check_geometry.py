@@ -55,6 +55,7 @@ def checks(cases):
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
+            "capsule-peers": ({"peers", "minimum"}, {"tolerance"}),
             "overlap": ({"a", "b"}, {"tolerance"}),
             "gap": ({"end", "next_start", "minimum"}, set()),
             "scroll-boundary": ({"page_client", "page_scroll", "container_client", "container_scroll", "page_offset_before", "page_offset_after", "inner_offset_before", "inner_offset_after", "expected_target", "focused_target", "expected_result", "observed_result"}, set()),
@@ -139,6 +140,36 @@ def checks(cases):
             w,h = r-l,b-t
             passed = min(w,h) >= minimum
             detail = f"{w:g}×{h:g}px box (chosen minimum {minimum:g}px each axis)"
+        elif kind == "capsule-peers":
+            # Use only explicitly selected same-role circular CSS-pixel capsules;
+            # do not force capsule styling on cards, inputs or icon exceptions.
+            peers = case["peers"]
+            minimum = number(case["minimum"], f"{name}.minimum", 1)
+            if not isinstance(peers, list) or len(peers) < 2:
+                raise ValueError(f"{name}: need at least two actual peer buttons")
+            names, compositions, heights, failures = set(), set(), [], []
+            for j, peer in enumerate(peers):
+                if not isinstance(peer, dict) or set(peer) != {"name", "composed", "rect", "radii"}:
+                    raise ValueError(f"{name}: invalid peer {j}")
+                pn = peer["name"]
+                if not isinstance(pn, str) or not pn.strip() or pn in names or not isinstance(peer["composed"], bool):
+                    raise ValueError(f"{name}: unique peer name and composed boolean required")
+                names.add(pn)
+                compositions.add(peer["composed"])
+                l,t,r,b = rect(peer["rect"], f"{name}.{pn}.rect")
+                w,h = r-l,b-t
+                heights.append(h)
+                raw = peer["radii"]
+                if not isinstance(raw, list) or len(raw) != 4:
+                    raise ValueError(f"{name}: four circular pixel corner radii required")
+                radii = [number(v,f"{name}.{pn}.radius",0) for v in raw]
+                if min(w,h) < minimum or min(radii) + tol < min(w,h)/2 or max(radii)-min(radii) > tol:
+                    failures.append(pn)
+            if compositions != {False, True}:
+                raise ValueError(f"{name}: actual direct and composed peers required")
+            spread = max(heights)-min(heights)
+            passed = not failures and spread <= tol
+            detail = f"{len(peers)} actual direct/composed peers; height spread {spread:g}px; failed shape/hit-box: {', '.join(failures) or 'none'}"
         elif kind == "gap":
             end = number(case["end"], f"{name}.end")
             start = number(case["next_start"], f"{name}.next_start")
@@ -158,7 +189,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
-        "overlap(a,b[,tolerance]), gap(end,next_start,minimum). Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
+        "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")

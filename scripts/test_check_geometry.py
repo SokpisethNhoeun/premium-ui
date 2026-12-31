@@ -56,6 +56,22 @@ class GeometryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             checks([dict(name="partial", kind="scroll-boundary", page_client=320, page_scroll=320)])
 
+    def test_capsule_peers_catches_slot_geometry(self):
+        direct=dict(name="cancel",composed=False,rect=box(0,0,100,44),radii=[999]*4)
+        composed=dict(name="dialog trigger",composed=True,rect=box(0,0,120,44),radii=[999]*4)
+        def c(name,p):
+            return dict(name=name,kind="capsule-peers",peers=p,minimum=44,tolerance=.5)
+        self.assertEqual(self.cases(c("match",[direct,composed]),
+                                    c("old slot",[direct,dict(composed,rect=box(0,0,120,36),radii=[6]*4)]),
+                                    c("not a capsule",[direct,dict(composed,radii=[12]*4)]),
+                                    c("unequal corners",[direct,dict(composed,radii=[999,22,999,999])]),
+                                    c("height mismatch",[direct,dict(composed,rect=box(0,0,120,46))])),
+                         [True,False,False,False,False])
+        with self.assertRaises(ValueError):
+            checks([c("direct only",[direct,dict(composed,composed=False)])])
+        with self.assertRaises(ValueError):
+            checks([c("missing corner",[direct,dict(composed,radii=[999]*3)])])
+
     def test_gap_missing_or_invalid_measurement(self):
         with self.assertRaises(ValueError):
             checks([dict(name="bad",kind="gap",end=44,next_start=48,minimum=-1)])
