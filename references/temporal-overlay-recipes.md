@@ -1,0 +1,84 @@
+# Verified composition recipes: temporal controls and mobile navigation
+
+Read only for applicable React/Next controls. These are integration probes, not a substitute for installed-version verification or the product's actual visual tokens. Tested with React 19.3.1, Tailwind 4.3.5, HeroUI 3.2.9 and official shadcn/Radix Dialog. Respect the existing project's compatible major; do not use v2 provider/props in v3.
+
+## A. HeroUI v3 date range inside a shadcn modal
+
+Use the installed library's compound interface (one composed range field, not two native date inputs). In v3 pass an accessible name to the root and use the compound components; do not import the removed v2 HeroUIProvider. A local controlled probe composed DateField.Group containing start/end DateField.Input, each using DateField.Segment, a DateRangePicker.Trigger, and DateRangePicker.Popover containing RangeCalendar with header/navigation and Grid/GridHeader/GridBody/Cell. Preserve a CalendarDate start/end pair from @internationalized/date. A parent can hold draft separately from committed data.
+
+The key cross-library wiring is below; integrate with the actual shadcn source and a selected HeroUI picker, not custom substitutes:
+
+```tsx
+const [portal, setPortal] = useState<HTMLDivElement | null>(null)
+const [calendarOpen, setCalendarOpen] = useState(false)
+const trigger = useRef<HTMLButtonElement>(null)
+
+<DialogContent
+  ref={setPortal}
+  onEscapeKeyDown={(event) => {
+    if (calendarOpen) {
+      event.preventDefault()
+      setCalendarOpen(false)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => trigger.current?.focus())
+      )
+    }
+  }}
+>
+  <DialogTitle>Booking dates</DialogTitle>
+  <DateRangePicker aria-label="Booking date range"
+    isOpen={calendarOpen} onOpenChange={setCalendarOpen}
+    value={draft} onChange={setDraft}>
+    <DateField.Group>
+      <DateField.Input slot="start">
+        {segment => <DateField.Segment segment={segment} />}
+      </DateField.Input>
+      <span aria-hidden="true">–</span>
+      <DateField.Input slot="end">
+        {segment => <DateField.Segment segment={segment} />}
+      </DateField.Input>
+      <DateRangePicker.Trigger ref={trigger} aria-label="Open range calendar">
+        <CalendarDays aria-hidden="true" />
+      </DateRangePicker.Trigger>
+    </DateField.Group>
+    <DateRangePicker.Popover UNSTABLE_portalContainer={portal ?? undefined}>
+      <RangeCalendar aria-label="Choose booking dates">
+        <RangeCalendar.Header>
+          <RangeCalendar.NavButton slot="previous" aria-label="Previous month">
+            <ChevronLeft />
+          </RangeCalendar.NavButton>
+          <RangeCalendar.Heading />
+          <RangeCalendar.NavButton slot="next" aria-label="Next month">
+            <ChevronRight />
+          </RangeCalendar.NavButton>
+        </RangeCalendar.Header>
+        <RangeCalendar.Grid>
+          <RangeCalendar.GridHeader>
+            {day => <RangeCalendar.HeaderCell>{day}</RangeCalendar.HeaderCell>}
+          </RangeCalendar.GridHeader>
+          <RangeCalendar.GridBody>
+            {date => <RangeCalendar.Cell date={date} />}
+          </RangeCalendar.GridBody>
+        </RangeCalendar.Grid>
+      </RangeCalendar>
+    </DateRangePicker.Popover>
+  </DateRangePicker>
+</DialogContent>
+```
+
+The portal API is version-specific and marked unstable; compile against the actual package and prefer a supported equivalent if it changes. A selected day needs an actual accessible hit. Use a viewport-contained calendar, adequately sized cells (34×34px used in the probe), and shared design tokens. Do not globally change body pointer-events or strip outer modality. At 320 and 1280, exercise real calendar cell clicks twice on one day, verify exact applied date-only range, then separately verify first Escape leaves outer dialog and focuses calendar trigger, second Escape closes outer and returns to its opener. Test keyboard edits, dark/light and wider range in product QA; the probe does not establish those.
+
+## B. Top-anchored mobile global navigation
+
+For an installed shadcn Dialog using the verified Tailwind v4 centered source, pass a caller variant through its class merger instead of adding a competing transform:
+
+```tsx
+<DialogContent className="top-2 left-3 right-3 translate-x-0 translate-y-0 w-auto max-w-none sm:max-w-none">
+  <DialogTitle>Navigation</DialogTitle>
+  {/* actual grouped routes */}
+</DialogContent>
+```
+
+Adapt height/scroll and safe area to the product. At 320px open the actual menu, check computed translate and legacy transform, viewport bounds, then click the real first link and verify destination. If centered defaults survive, fix the merge or select a maintained top sheet variant. The controlled variant showed x12/y8, four mobile pointer hits and 28/28 route checks; fresh independent recurrence remains open.
+
+Sources: [HeroUI v3 migration](https://heroui.com/en/docs/react/migration), [DateRangePicker](https://heroui.com/en/docs/react/components/date-range-picker), [Tailwind v4 upgrade](https://tailwindcss.com/docs/upgrade-guide). Original integration code and controlled local browser evidence; do not assume versions not tested share this API.

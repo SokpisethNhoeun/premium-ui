@@ -308,3 +308,5 @@ Visual-reference packaging is checked with `python3 scripts/check_visual_referen
 MIT license for the original skill text. Written guidance is independently synthesized; third-party materials retain their respective licenses. The two unchanged curated visual examples are CC BY 4.0, not MIT. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
 
 Contributions with reproducible UI failures, concrete before/after evidence, and improvements to the acceptance criteria are welcome.
+
+- **Version-specific composition:** compile the installed HeroUI major and exercise actual date/calendar pointer hit, nested Escape and focus before route repetition; see [temporal and mobile-overlay recipes](references/temporal-overlay-recipes.md).
