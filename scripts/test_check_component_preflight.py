@@ -87,3 +87,26 @@ class PreflightTests(unittest.TestCase):
         self.source.write_text('<DialogContent className="navsheet top-2 left-2 right-2 translate-x-0 translate-y-0 translate-x-[-50%] w-auto max-w-none"/>')
         row = {**self.row, "top_sheet_binding":{"source":"components/ui/select.tsx","marker":"navsheet"}}
         self.assertFalse(checks(self.root,[row])[0][1])
+
+    def test_source_distributed_binding_requires_caller_import(self):
+        row = {**self.row, "packages":{}, "source_required":True, "implementation_sources":["components/ui/select.tsx"]}
+        self.assertFalse(checks(self.root,[row],require_bindings=True)[0][1])
+
+    def render_row(self):
+        return {**self.row,"implementation_sources":["app.tsx"],"required_imports":["./components/ui/select"],"render_bindings":[{"source":"app.tsx","import":"./components/ui/select","tag":"Select"}]}
+
+    def test_installed_import_but_native_render_fails(self):
+        (self.root/"app.tsx").write_text('import { Select } from "./components/ui/select"; export const Form=()=> <select/>')
+        self.assertFalse(checks(self.root,[self.render_row()],require_bindings=True)[0][1])
+
+    def test_static_selected_component_render_passes(self):
+        (self.root/"app.tsx").write_text('import { Select } from "./components/ui/select"; export const Form=()=> <Select/>')
+        self.assertTrue(checks(self.root,[self.render_row()],require_bindings=True)[0][1])
+
+    def test_commented_invocation_is_not_evidence(self):
+        (self.root/"app.tsx").write_text('import { Select } from "./components/ui/select"; /* <Select/> */ export const Form=()=> <select/>')
+        self.assertFalse(checks(self.root,[self.render_row()],require_bindings=True)[0][1])
+
+    def test_render_binding_caller_must_import_owner(self):
+        (self.root/"app.tsx").write_text('export const Form=()=> <Select/>')
+        self.assertFalse(checks(self.root,[self.render_row()],require_bindings=True)[0][1])

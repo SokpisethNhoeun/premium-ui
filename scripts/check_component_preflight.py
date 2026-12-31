@@ -3,7 +3,7 @@
 
 The manifest is an agent-recorded plan, not a dependency resolver. A pass proves
 selected component files/direct package declarations and installed metadata only.
-Optional --bindings checks named code files and apparent non-type-only import specifiers. Neither mode proves API compatibility, runtime use, hydration, build, licensing or UI.
+Optional --bindings checks named code files, apparent non-type-only import specifiers and explicit static JSX caller tags. Neither mode proves API compatibility, runtime use, hydration, build, licensing or UI.
 """
 import argparse
 import json
@@ -24,11 +24,40 @@ def source_path(root, relative):
         raise ValueError(f"Component source must remain in the selected project: {relative}")
     return target
 
-def apparent_imports(text):
+def without_comments(text):
     # Deliberately a lexical check, not a JavaScript/TypeScript parser.
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-    text = re.sub(r"(?m)^\s*//[^\n]*", "", text)
-    return set(IMPORT.findall(text))
+    return re.sub(r"(?m)^\s*//[^\n]*", "", text)
+
+
+def apparent_imports(text):
+    return set(IMPORT.findall(without_comments(text)))
+
+
+def render_binding_errors(root, bindings):
+    """Static JSX caller hints; aliases/dynamic wrappers need manual trace."""
+    if not isinstance(bindings, list):
+        raise ValueError("render_bindings must be a list")
+    errors = []
+    for binding in bindings:
+        if not isinstance(binding, dict) or set(binding) != {"source", "import", "tag"}:
+            raise ValueError("render_binding requires source, import and tag")
+        tag, import_name = binding["tag"], binding["import"]
+        if not isinstance(tag, str) or not re.fullmatch(r"[A-Z][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*", tag):
+            raise ValueError("render_binding.tag must be a static component JSX name")
+        if not isinstance(import_name, str) or not import_name.strip():
+            raise ValueError("render_binding.import must be nonempty")
+        path = source_path(root, binding["source"])
+        if not path.is_file() or path.suffix.lower() not in CODE_SUFFIXES:
+            errors.append(f"{binding['source']}: JSX caller source missing")
+            continue
+        source = path.read_text()
+        imported = apparent_imports(source)
+        if not any(x == import_name or x.startswith(import_name + "/") for x in imported):
+            errors.append(f"{import_name}: no apparent runtime import in {binding['source']}")
+        if not re.search(r"<" + re.escape(tag) + r"(?=[\s/>])", without_comments(source)):
+            errors.append(f"<{tag}>: no apparent static JSX invocation in {binding['source']}")
+    return errors
 
 def top_sheet_errors(root, binding):
     """Lexical guard for the documented static shadcn Dialog caller variant.
@@ -119,13 +148,15 @@ def checks(root, rows, require_bindings=False):
                     errors.append(f"{relative}: implementation code file missing or not code")
                 else:
                     observed.update(apparent_imports(path.read_text()))
-            if row.get("packages") and not expected_imports:
+            if (row.get("packages") or row.get("source_required")) and not expected_imports:
                 errors.append("No required runtime owner imports recorded")
             for name in expected_imports:
                 if not isinstance(name, str) or not name.strip():
                     raise ValueError("Required import names must be nonempty strings")
                 if not any(item == name or item.startswith(name + "/") for item in observed):
                     errors.append(f"{name}: no apparent runtime import in named implementation sources")
+            if "render_bindings" in row:
+                errors.extend(render_binding_errors(root, row["render_bindings"]))
         if not row.get("packages") and not row.get("sources") and owner.lower() != "native":
             errors.append("No local component source or package prerequisite recorded")
         if row.get("required_owner") and row["required_owner"] != owner and not row.get("deviation_approved"):
