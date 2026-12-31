@@ -222,6 +222,8 @@ flowchart TD
 
 - Two independent agents viewed the selective WebP reference and produced distinct workflows. Scrolled decision feedback is now checked in the actual action viewport, including rejection, success, repeated no-op, and scope reset.
 
+- Curated two finished visual examples after inspecting the actual Unslop reference gallery; audited the folder architecture of five skills and added focused rule lookup plus an asset-integrity validator with tests.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
@@ -251,10 +253,24 @@ Premium UI contains its own practical guidance. The sources below were reviewed 
 | [Carbon buttons](https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines) and [notifications](https://www.carbondesignsystem.com/building-blocks/core/components/notification/guidelines) | Principal action with coherent secondary grouping; close-to-task feedback and durable recovery paths. | No automatic focus stealing for ordinary success, forced identical widths for unrelated controls, or mandatory Carbon dependency. |
 | [W3C Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow) and [W3C status role](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22) | Narrow content reflow, deliberate local scroll for appropriate data, programmatic noninterrupting status messages. | No implication of full accessibility conformance from a sampled viewport or status checker. |
 
+### Repository structure audit
+
+We reviewed the actual files and directories at pinned revisions, not only source descriptions. In particular, these are architectural decisions, not additional prompts for implementing agents.
+
+| Source / reviewed revision | Relevant organization | Premium UI decision |
+| --- | --- | --- |
+| [Unslop](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop) | Focused reference modules, five finished WebP compositions, example HTML, snapshot/story scripts and corresponding tests. | Distinguish original control boards from finished-composition examples. Include two unchanged, credited visual references; exclude theatrical story frames, domain-specific visual art and external executable tooling. |
+| [Anthropic frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design) | Very compact SKILL.md plus license; direction, critique and purposeful product writing. | Keep the entrypoint actionable; avoid indiscriminate context loading and preserve product-specific direction. |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6/.claude/skills/ui-ux-pro-max) | Structured local data, stack-specific catalogs, search/design-system scripts, validation and fixture tests. | Keep local topic routing, one rule owner, source-aware asset manifest and dependency-free validation; retain the smaller curated library catalog rather than import a huge style/palette dataset or another search system. |
+| [OpenAI frontend-app-builder](https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/plugins/build-web-apps/skills/frontend-app-builder) | Focused entrypoint and separate concept-briefing reference; concepts at full-surface and legible detail levels. | Review full composition plus the highest-risk section/state; generate only necessary assets and preserve coded interactions. |
+| [OpenAI Design QA](https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/plugins/product-design/skills/design-qa) | Separate QA rubric with fidelity categories and evidence-based findings. | Preserve Premium UI's own rendered acceptance ledger, targeted rule routing, and proof from real interactions rather than screenshot-only quality claims. |
+
+Visual-reference packaging is checked with `python3 scripts/check_visual_references.py` (local paths, exact hashes, container signature, index consistency). This validates the bundle, not the appearance or accessibility of a generated UI. The two curated Unslop examples have explicit [attribution](assets/visual-references/curated/ATTRIBUTION.md); they are not production assets.
+
 **Conflict policy:** authorized product behavior and accessible data integrity win over visual defaults; shared tokens prevail over per-page inventions except documented purposeful deviations. Keep the neutral foundation and optional secondary accent, library-first controls, visible but restrained motion, mobile comfort and actual interaction acceptance. External source attribution is documentation, not required agent context. When a gap remains, look up only the relevant official component/API detail instead of reading all linked skills.
 
 ## License and credits
 
-MIT license for the original skill text. References are independently synthesized; linked third-party materials retain their respective licenses. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
+MIT license for the original skill text. Written guidance is independently synthesized; third-party materials retain their respective licenses. The two unchanged curated visual examples are CC BY 4.0, not MIT. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
 
 Contributions with reproducible UI failures, concrete before/after evidence, and improvements to the acceptance criteria are welcome.

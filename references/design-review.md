@@ -3,7 +3,7 @@
 A consistent visual language should not make different products look like interchangeable generated templates. Start with the user's real task, and record the design decisions that make future pages consistent. On fresh builds, establish a lightweight DESIGN.md (or existing design-tokens file) with the product purpose, audience, density, neutral palette/accent and semantic colors, type roles, spacing/radius/elevation scales, icons, component choices, and motion defaults. Reuse it across pages; preserve existing source of truth in established projects. Do not add a second competing design system.
 
 ## Visual reference boards (optional, selective)
-For a fresh build or visual repair, open the one or two relevant local WebP boards with an available image-viewing tool. They are original, annotated illustrative concepts using fictional content; not production screenshots, pixel-exact templates or verified interactive benchmarks. Use the pictured visual relationships to understand the intended quality; adapt to the actual product, approved brand, content, viewport and accessible library components. If image viewing is unavailable, the rules below are sufficient.
+For a fresh build or visual repair, open the one or two relevant local WebP boards with an available image-viewing tool. The four original boards are annotated illustrative concepts using fictional content; the separate curated compositions are credited external examples. Neither is a pixel-exact template or a verified interactive benchmark. Use the pictured visual relationships to understand the intended quality; adapt to the actual product, approved brand, content, viewport and accessible library components. If image viewing is unavailable, the rules below are sufficient.
 
 | Board | What to study |
 | --- | --- |
@@ -11,6 +11,17 @@ For a fresh build or visual repair, open the one or two relevant local WebP boar
 | [Controls and choice](../assets/visual-references/02-controls-and-choice.webp) | Consistent action roles and stable sizing, restrained accent, selected radio cards, anchored in-app choice list. |
 | [Overlay, confirmation and feedback](../assets/visual-references/03-overlay-confirmation-feedback.webp) | Top-anchored menu above existing screen, target-specific consequence and action, local feedback with Undo or Retry. |
 | [Forms and data](../assets/visual-references/04-forms-and-data.webp) | Visible labels and field errors, emphasized summary value, aligned amounts, meaningful status/readable record actions. |
+
+### Finished-composition references (select one for the screen type)
+
+The annotated boards clarify controls; these two full compositions clarify overall taste, proportion and emphasis. They are unchanged, credited examples by Damir Sokolovsky, [Unslop at the reviewed revision](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop/references/refs), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Use them for analysis only; do not reproduce the subject, brand, layout, copy, chart, art, palette or fictional data in the product.
+
+| Composition | Select it for | Transferable design judgment |
+| --- | --- | --- |
+| [Operational dashboard](../assets/visual-references/curated/unslop-dashboard-after.webp) | Dense admin or analytical screen | Quiet chrome recedes; important numbers and a single information-rich group take precedence; chart color encodes a real distinction. For Premium UI, keep neutral core and permitted secondary/semantic color, and preserve real actions and readable comparison data. |
+| [Product-led landing hero](../assets/visual-references/curated/unslop-hero-after.webp) | Marketing or onboarding hero where a visual explains the product | A single product-related visual makes the promise tangible; the headline/control area has breathing room and the product preview connects to the promise. Create a new product-specific composition only when it serves the brief. |
+
+If the screen is an operational queue, form, POS, or settings page, a well-composed workflow or key value may be its focal point: do not force a hero illustration, ornamental chart, footer scene, or presentation animation. On a marketing hero, any meaningful visual should express the product's actual benefit, reserve readable space/cropped responsive variants for copy, and keep real text/actions in the DOM. Use locally available visual assets only as intended; a reference is not production content. Compare the first full viewport and a legible high-risk section/state before release; a close-up of a polished button cannot establish whole-screen composition.
 
 Never infer actual focus order, accessible names, reduced motion, responsiveness, functional state changes, Undo semantics or hit sizes from a still image. Do not reproduce the examples' fictional business data or force every product into these layouts. Confirm the rendered gates separately; if a user-provided reference conflicts, the authorized product and accessibility requirements take priority.
 

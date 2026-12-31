@@ -1,0 +1,38 @@
+[
+  {
+    "path": "01-responsive-layout.webp",
+    "sha256": "319f0ad9306500975dbdb7ff60f29b278dd3bdb1e45cfbdd949e441cbf501593",
+    "bytes": 62380,
+    "origin": "Original Premium UI illustrative board"
+  },
+  {
+    "path": "02-controls-and-choice.webp",
+    "sha256": "a4d9eaced2ac21d0939a90467c824359fa4e4a2c2328218577e5ca85eec8c1cd",
+    "bytes": 55762,
+    "origin": "Original Premium UI illustrative board"
+  },
+  {
+    "path": "03-overlay-confirmation-feedback.webp",
+    "sha256": "6d28fe6564a31271688508672dd13635c010060709b467de4568da1a2660ea1b",
+    "bytes": 61660,
+    "origin": "Original Premium UI illustrative board"
+  },
+  {
+    "path": "04-forms-and-data.webp",
+    "sha256": "8b6c80609f8b8f590ac65c8563be6e61665bd2b712995b15a131c81805fb543e",
+    "bytes": 50276,
+    "origin": "Original Premium UI illustrative board"
+  },
+  {
+    "path": "curated/unslop-dashboard-after.webp",
+    "sha256": "48067794f86b43dab20515b3810f245d67bff05d10bfa83c0f5885bee93cea52",
+    "bytes": 74724,
+    "origin": "Unslop, CC BY 4.0 (curated/ATTRIBUTION.md)"
+  },
+  {
+    "path": "curated/unslop-hero-after.webp",
+    "sha256": "92b2d796c5b6116a2039f5ca2b0f3edf700c92b41846b11b9501a4e32f72af6e",
+    "bytes": 223664,
+    "origin": "Unslop, CC BY 4.0 (curated/ATTRIBUTION.md)"
+  }
+]
