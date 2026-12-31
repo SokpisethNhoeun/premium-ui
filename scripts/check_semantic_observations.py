@@ -17,6 +17,7 @@ scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,hea
 motion-feedback: expected {property,duration_min_ms,duration_max_ms,normal_final_state,rapid_final_state}; observed {property,duration_ms,normal_transition_observed,normal_final_state,rapid_final_state,reduced_final_state,reduced_spatial_motion,reduced_feedback}; actual visual transition, latest intent, reduced-mode outcome
 overlay-hit: expected {actions:[names]}, observed {hits:[{action,hit_action,visible,enabled}]}; actual center-point hit must resolve to the intended enabled action (including descendants), not an underlying layer.
 clean-scope-editor: expected {scope,record_id,confirmed:{field:value}}; observed {selected_scope,confirmed_scope,record_id,confirmed,draft,dirty,event_delta}; actual clean scope switch to independently known target values, no mutation.
+clean-editor-reopen: expected {record_id,confirmed_fields}; observed {record_id,ready,authority_before,authority_after,visible_fields,event_count_before,event_count_after}; same clean record reopened after actual loaded authority, exact visible values and no business mutation. A dirty-draft conflict is a separate gate.
 durable-undo-path: expected {target}; observed {cancelled_target,context_changed,toast_expired,available_target,visible,enabled,restored_target,consumed,unrelated_unchanged}; restore the exact newly cancelled target after actual navigation+toast expiry.
 dependent-eligibility: expected {target,before_status,after_status}; observed {target,before_status,after_status,before_selectable,after_selectable,created_target,conflict_rejected}; explicit state transition must propagate to actual option and mutation guard.
 Supply evidence from actual browser state; absent evidence is not a pass.
@@ -181,6 +182,21 @@ def evaluate(case):
         ok = (observed["normal_transition_observed"] and rendered_prop is not None and norm(rendered_prop)==prop
               and lo <= actual <= hi and got==want and gotrapid==rapid and gotreduced==want
               and not observed["reduced_spatial_motion"] and observed["reduced_feedback"])
+    elif kind == "clean-editor-reopen":
+        target = expected["record_id"]; norm(target); norm(observed["record_id"])
+        fields = expected["confirmed_fields"]
+        before,after,visible=(observed[k] for k in ("authority_before","authority_after","visible_fields"))
+        if any(not isinstance(v,dict) or not v for v in (fields,before,after,visible)):
+            raise ValueError("clean-editor-reopen requires nonempty independently observed field maps")
+        if set(fields)!=set(visible) or not set(fields)<=set(before) or set(before)!=set(after):
+            raise ValueError("clean-editor-reopen requires matching declared visible field keys and complete authority keys")
+        eb,ea=observed["event_count_before"],observed["event_count_after"]
+        if any(type(n) is not int or n<0 for n in (eb,ea)) or type(observed["ready"]) is not bool:
+            raise ValueError("clean-editor-reopen requires actual ready flag and nonnegative event counts")
+        enc=lambda x:json.dumps(x,sort_keys=True,separators=(",",":"))
+        ok=(target==observed["record_id"] and observed["ready"]
+            and enc({k:before[k] for k in fields})==enc(fields)
+            and enc(visible)==enc(fields) and enc(before)==enc(after) and eb==ea)
     elif kind == "clean-scope-editor":
         scope, record = norm(expected["scope"]), norm(expected["record_id"])
         fields, confirmed, draft = expected["confirmed"], observed["confirmed"], observed["draft"]

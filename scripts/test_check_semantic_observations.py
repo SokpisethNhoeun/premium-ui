@@ -33,6 +33,18 @@ class Observations(unittest.TestCase):
             with self.assertRaises(ValueError):self.check("workspace-main",expected,dict(actual,**patch))
         actual.pop("heading_in_main")
         with self.assertRaises(KeyError):self.check("workspace-main",expected,actual)
+    def test_clean_editor_reopen(self):
+        expected={"record_id":"date-window","confirmed_fields":{"name":"New","range":{"start":"2027-01-30","end":"2027-02-05"}}}
+        authority=dict(expected["confirmed_fields"],other="stable")
+        actual=dict(record_id="date-window",ready=True,authority_before=authority,authority_after=dict(authority),visible_fields=dict(expected["confirmed_fields"]),event_count_before=1,event_count_after=1)
+        self.assertTrue(self.check("clean-editor-reopen",expected,actual))
+        for patch in ({"record_id":"OTHER"},{"record_id":"DATE-WINDOW"},{"ready":False},{"visible_fields":dict(expected["confirmed_fields"],name="Old seed")},{"authority_after":dict(authority,other="overwritten")},{"event_count_after":2}):
+            self.assertFalse(self.check("clean-editor-reopen",expected,dict(actual,**patch)))
+    def test_clean_editor_reopen_incomplete(self):
+        e={"record_id":"A","confirmed_fields":{"name":"New"}}
+        a=dict(record_id="A",ready=True,authority_before={"name":"New"},authority_after={"name":"New"},visible_fields={"name":"New"},event_count_before=1,event_count_after=1)
+        for patch in ({"ready":1},{"event_count_before":True},{"visible_fields":{"wrong":"New"}},{"authority_after":{"other":"New"}}):
+            with self.assertRaises(ValueError):self.check("clean-editor-reopen",e,dict(a,**patch))
     def test_target(self):
         self.assertTrue(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry North Gallery"}))
         self.assertFalse(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry same change"}))
