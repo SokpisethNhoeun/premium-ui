@@ -27,6 +27,39 @@ class MotionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"increase|gap"):evaluate(x)
     def test_wrong_mode(self):
         with self.assertRaisesRegex(ValueError,"mode"):evaluate(case("fake",[112]*39))
+    def test_stable_normal_is_not_motion(self):
+        x=case("normal",[112]*39);x.update(expectation="stable",expected_initial=112)
+        r=evaluate(x)
+        self.assertTrue(r["pass"]);self.assertFalse(r["demonstrates_motion"])
+    def test_stable_cannot_hide_changed_target(self):
+        x=case("normal",[112]*39);x.update(expectation="stable",expected_initial=80)
+        with self.assertRaisesRegex(ValueError,"equal"):evaluate(x)
+    def test_stable_requires_initial(self):
+        x=case("normal",[112]*39);x["expectation"]="stable"
+        with self.assertRaisesRegex(ValueError,"expected_initial"):evaluate(x)
+    def test_stable_jump_fails(self):
+        x=case("normal",[112,109]+[112]*37);x.update(expectation="stable",expected_initial=112)
+        self.assertFalse(evaluate(x)["pass"])
+    def test_state_flip_invalid(self):
+        x=case("reduced",[112]*39);x["target_state"]="expanded"
+        for s in x["samples"]:s["target_state"]="expanded"
+        x["samples"][12]["target_state"]="collapsed"
+        with self.assertRaisesRegex(ValueError,"changed"):evaluate(x)
+    def test_state_missing_invalid(self):
+        x=case("normal",[10,42,78]+[112]*36);x["target_state"]="expanded"
+        with self.assertRaisesRegex(ValueError,"missing"):evaluate(x)
+    def test_state_consistent(self):
+        x=case("normal",[10,42,78]+[112]*36);x["target_state"]="expanded"
+        for s in x["samples"]:s["target_state"]="expanded"
+        self.assertTrue(evaluate(x)["demonstrates_motion"])
+    def test_target_geometry_flip_invalid(self):
+        x=case("normal",[10,42,78]+[112]*36)
+        for s in x["samples"]:s["expected_target"]=112
+        x["samples"][1]["expected_target"]=90
+        with self.assertRaisesRegex(ValueError,"expected_target"):evaluate(x)
+    def test_last_frame_only_not_settled(self):
+        x=case("normal",[10,42,78]+[109]*35+[112])
+        self.assertFalse(evaluate(x)["pass"])
     def test_bool(self):
         x=case("reduced",[112]*39);x["samples"][1]["value"]=True
         with self.assertRaisesRegex(ValueError,"finite"):evaluate(x)

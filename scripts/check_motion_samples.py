@@ -3,7 +3,11 @@
 
 Input JSON list: {label, owner, property, mode, expected_final, samples:
 [{time_ms, value}], tolerance?:0.5, measurement_grace_ms?:32,
-observation_min_ms?:650}. Values must be actual rendered geometry/opacity, not
+observation_min_ms?:650, expectation?:"transition"|"stable",
+expected_initial?:number, target_state?:string}. Optional strict state evidence
+requires each sample to record the same target_state. Optional per-frame
+expected_target values must agree with the declared final target. A stable normal property
+needs a predeclared equal initial/final target; it does not demonstrate motion. Values must be actual rendered geometry/opacity, not
 CSS transition declarations or vendor animation attributes. Start at the first
 frame of the explicit target state and do not concatenate different targets.
 This is a scoped evidence check, not a browser recorder or accessibility audit.
@@ -26,6 +30,12 @@ def evaluate(case):
     if mode not in ("normal", "reduced"):
         raise ValueError("mode must be normal or reduced")
     expected = number(case["expected_final"])
+    expectation = case.get("expectation", "transition")
+    if expectation not in ("transition", "stable"):
+        raise ValueError("expectation must be transition or stable")
+    if expectation == "stable" and "expected_initial" not in case:
+        raise ValueError("stable property requires predeclared expected_initial")
+    initial = number(case["expected_initial"]) if "expected_initial" in case else None
     tolerance = number(case.get("tolerance", 0.5))
     grace = number(case.get("measurement_grace_ms", 32))
     minimum = number(case.get("observation_min_ms", 650))
@@ -34,6 +44,19 @@ def evaluate(case):
     samples = case["samples"]
     if not isinstance(samples, list) or len(samples) < 6:
         raise ValueError("at least six actual frame samples required")
+    if "target_state" in case:
+        target = case["target_state"]
+        if not isinstance(target, str) or not target.strip():
+            raise ValueError("target_state must be a nonempty string")
+        if any(s.get("target_state") != target for s in samples):
+            raise ValueError("sample target_state missing or changed; split capture")
+    elif any("target_state" in s for s in samples):
+        raise ValueError("declare target_state for state-labelled samples")
+    if any("expected_target" in s for s in samples):
+        if any("expected_target" not in s or abs(number(s["expected_target"])-expected)>tolerance for s in samples):
+            raise ValueError("per-frame expected_target missing or changed; split capture")
+    if expectation == "stable" and abs(initial-expected) > tolerance:
+        raise ValueError("stable property must have equal declared initial and final targets")
     times = [number(s["time_ms"]) for s in samples]
     values = [number(s["value"]) for s in samples]
     if any(b <= a for a, b in zip(times, times[1:])):
@@ -47,20 +70,27 @@ def evaluate(case):
     if len(stable) < 5:
         raise ValueError("insufficient samples after measurement grace")
     final = abs(values[-1]-expected) <= tolerance
-    if mode == "reduced":
+    if mode == "reduced" or expectation == "stable":
         # One early layout measurement may change the target geometry; it is
         # not permission to sample after a running animation has finished.
         deviations = [abs(v-expected) for v in stable]
+        # Stable normal geometry must not jump during interaction; reduced
+        # mode retains the explicit initial measurement grace.
+        if mode == "normal":
+            deviations = [abs(v-expected) for v in values]
         passed = final and max(deviations) <= tolerance
-        reason = f"post-grace max deviation {max(deviations):.3f}; expected {expected:g}"
+        claim = "stable geometry, not motion" if mode == "normal" else "reduced post-grace"
+        reason = f"{claim} max deviation {max(deviations):.3f}; expected {expected:g}"
     else:
         levels = []
         for v in values:
             if all(abs(v-p) > tolerance for p in levels):
                 levels.append(v)
-        passed = final and len(levels) >= 3
-        reason = f"{len(levels)} distinct measured levels; expected {expected:g}"
-    return {"label":case["label"],"pass":passed,"reason":reason,"samples":len(samples)}
+        settled_tail = [v for t,v in zip(times,values) if times[-1]-t <= 120]
+        settled = len(settled_tail) >= 2 and all(abs(v-expected) <= tolerance for v in settled_tail)
+        passed = final and settled and len(levels) >= 3
+        reason = f"{len(levels)} distinct measured levels; settled tail {settled}; expected {expected:g}"
+    return {"label":case["label"],"pass":passed,"reason":reason,"samples":len(samples),"expectation":expectation,"demonstrates_motion":mode=="normal" and expectation=="transition" and passed}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
