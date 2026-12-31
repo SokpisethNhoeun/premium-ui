@@ -1,0 +1,51 @@
+/* Premium UI — tested Sileo 0.1.6 composition. Scope to ONE actual Toaster host.
+   Map these four product tokens on the host. Keep the library's normal motion.
+   Version-specific private geometry variables below must be re-verified if the owner changes.
+*/
+.premium-feedback-host [data-sileo-viewport] { max-width: none; }
+.premium-feedback-host [data-sileo-toast] { --sileo-width: 350px; scale: none !important; }
+.premium-feedback-host [data-sileo-body], .premium-feedback-host [data-sileo-pill] { fill: var(--premium-feedback-surface) !important; }
+.premium-feedback-host [data-sileo-title], .premium-feedback-host [data-sileo-description] { color: var(--premium-feedback-ink) !important; }
+.premium-feedback-host [data-sileo-button] {
+  min-height: 46px;
+  color: var(--premium-feedback-action-ink, var(--premium-feedback-ink)) !important;
+  background: var(--premium-feedback-action-surface, var(--premium-feedback-surface)) !important;
+  outline-offset: 3px;
+  /* Theme ink and backing switch together; keep meaningful press/hover, never interpolate across opposite theme colors. */
+  transition: transform 120ms ease, box-shadow 120ms ease !important;
+}
+@media (hover: hover) {
+  .premium-feedback-host [data-sileo-button]:hover { box-shadow: inset 0 0 0 1px currentColor; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-feedback-host [data-sileo-button]:active { transform: scale(.98); }
+}
+/* Measure hidden content before expansion; keep its collapsed controls unavailable. */
+.premium-feedback-host [data-sileo-content] { content-visibility: visible !important; }
+.premium-feedback-host [data-sileo-content]:not([data-visible="true"]) { visibility: hidden; pointer-events: none; }
+/* 350px internal SVG uses a fixed coordinate system; width change alone will not resize it. */
+@supports (zoom: 1) {
+  @media (max-width: 359px) {
+    .premium-feedback-host [data-sileo-viewport] { zoom: .82; }
+    .premium-feedback-host [data-sileo-title] { font-size: 16px; line-height: 20px; }
+    .premium-feedback-host [data-sileo-description] { font-size: 17px; line-height: 23px; }
+    .premium-feedback-host [data-sileo-button] { min-height: 56px !important; font-size: 16px; }
+  }
+  @media (min-width: 360px) and (max-width: 374px) {
+    .premium-feedback-host [data-sileo-viewport] { zoom: .94; }
+    .premium-feedback-host [data-sileo-title] { font-size: 14px; line-height: 18px; }
+    .premium-feedback-host [data-sileo-description] { font-size: 15px; line-height: 21px; }
+    .premium-feedback-host [data-sileo-button] { min-height: 48px !important; font-size: 14px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-feedback-host [data-sileo-toast], .premium-feedback-host [data-sileo-toast] * {
+    transition-duration: 0ms !important; animation-duration: 0ms !important;
+    transition-delay: 0ms !important; animation-delay: 0ms !important;
+  }
+  .premium-feedback-host [data-sileo-toast] { transform: none !important; }
+  .premium-feedback-host [data-sileo-body] { height: max(0px, calc(var(--_h) - 40px)) !important; }
+  .premium-feedback-host [data-sileo-pill] { width: var(--_pw) !important; height: 40px !important; translate: var(--_px) 0 !important; transform: none !important; }
+  .premium-feedback-host [data-sileo-toast][data-expanded="true"] [data-sileo-pill] { height: 64px !important; }
+  .premium-feedback-host [data-sileo-content] { opacity: var(--_co) !important; }
+}

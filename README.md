@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Ready-to-use Sileo 0.1.6 owner adapter | Bundled original scoped CSS validated in two controlled applications: paint/contrast/exact Undo 24/24, mounted theme 16/16, real normal and reduced expiry motion 8/8 each. Replaces misleading width-only starter. |
 | Destination actions with prior receipt | New named destination-action matrix with trusted physical events and exact event history; actual freeze 4/12 vs corrected 12/12 after route. 189 helper tests. |
 | Protected next target and real editor typing | Five-point expanded-feedback clearance checker; 12/12 actual corrected geometry vs 0/12 frozen, four unintended Undo clicks reproduced; 12/12 per-keystroke identity/save/reload controlled. 186 helper tests. |
 | Real owner closure, calendar layering and readable feedback | Controlled mobile shortcut 12/12 plus desktop 4/4; account route close 8/8; cross-month calendar 8/8; full toast bounds and exact Undo 16/16; guarded heading focus 4/4. Independent transfer remains pending. |

@@ -1,19 +1,27 @@
 # Sileo toast: actual keyboard and passive-focus recipe
 
-For compatible Sileo 0.1.6, keep one Toaster and its real action controller. A top-right host can have an actual 350 px interactive toast even when its wrapper fits a 320 px viewport; the transparent part can block the header menu. If primary mobile navigation is at the top and no bottom toolbar conflicts, start from bottom-center and constrain the actual toast:
+### Start with the tested compatible owner adapter
+
+For a fresh compatible React/Next build with **installed Sileo 0.1.6**, use the bundled original [Sileo owner starter CSS](../assets/recipes/sileo-0.1.6.css), not a standalone `--sileo-width:min(...)` rule. The fixed internal 350px SVG body can overflow a narrower shell; width-only styling is not a valid paint solution. Keep the maintained real Toaster and action controller. Use one host for the workspace, scoped to its actual DOM. If an existing project already passes the comparable gates, preserve its established implementation instead of replacing it.
+
+Copy the local CSS into the app and import it after the compatible component styles. Add the actual host class and bind four tokens from the product design contract; the token colors must work together in both themes. The source is an original CSS adapter, not a replacement vendor component or a general theme. Example anatomy:
+
+```tsx
+<div className="premium-feedback-host">
+  <Toaster position={isMobile ? 'bottom-center' : 'bottom-right'} theme={dark ? 'dark' : 'light'} />
+</div>
+```
 
 ```css
-@media(max-width:800px) {
-  [data-sileo-toast] {
-    --sileo-width: min(350px, calc(100vw - 24px));
-  }
-  [data-sileo-viewport][data-position="bottom-center"] {
-    bottom: env(safe-area-inset-bottom, 0px);
-  }
+.premium-feedback-host {
+  --premium-feedback-surface: var(--product-receipt-surface);
+  --premium-feedback-ink: var(--product-receipt-ink);
+  --premium-feedback-action-surface: var(--product-receipt-action);
+  --premium-feedback-action-ink: var(--product-receipt-action-ink);
 }
 ```
 
-Use a tested responsive alternative when a bottom action occupies that area. Trigger real success and action notifications, wait for the actual modal close lifecycle, scroll the next control into view while toast remains active, prove pointer hit for both control and Undo. Do not hide the notification to pass.
+Choose actual app breakpoint and position based on the full reachable action chain, including the first destination decision after route changes, not device alone. Respect safe-area and sticky action lanes; test actual position/paint on the intended device. This inspected 0.1.6 adapter preserves the intrinsic SVG coordinate space, scopes responsive owner zoom and compensates rendered tap/text size, uses paired opaque theme colors (no opposite-theme background interpolation), and neutralizes only the actual reduced-motion owner geometry while retaining normal spring motion. Private target variables are version-specific: check installed source and render actual paint/behavior before applying to another version. For a browser without CSS zoom (or untested narrow widths below 320px), use a compatible measured responsive owner or a clear in-app status with durable recovery; do not leave a clipped interactive receipt. Set actual action hover/focus states and run real normal/reduced, mounted theme, expanded Next, destination mutation, and passive focus tests. Do not dismiss an eligible receipt simply to make a test pass.
 
 The following is a tested starting point for a finite action in the installed version: use its actual button API and automatic expand, not a hover-only custom anchor or disabled autopilot. Title, stable ID and rollback behavior depend on the real contract. Keep persistent exact-record Restore even after expiry.
 
