@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Component-owner preflight | Verify selected local source, package declarations and installed versions before scaffolding; prevent unapproved native substitution; added 11 focused checker tests |
 | Chart tooltip hoverability | Added R99 point preservation while pointer enters the tooltip; tested collision-clamped edge points and Escape |
 | Free component catalog | Own reusable code catalog first; rendered hover, palette propagation, unrelated-control isolation and code-panel containment checks (R92–R98) |\n| Statistics references | Added portable 28-preview anatomy/geometry atlas with exact public links and explicit access limits |
 | Async rejection | Added R90 precise field attribution and pending draft/focus gates; recorded R16 and R42 recurrences |

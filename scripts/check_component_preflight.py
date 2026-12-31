@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Check selected component owners' local prerequisites before scaffolding.
+
+The manifest is an agent-recorded plan, not a dependency resolver. A pass proves
+selected component files/direct package declarations and installed metadata only.
+It does not prove API compatibility, imports, hydration, build, licensing or UI.
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+
+PACKAGE = re.compile(r"^(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]+$")
+
+def checks(root, rows):
+    root = Path(root).resolve()
+    package_file = root / "package.json"
+    package = json.loads(package_file.read_text()) if package_file.is_file() else {}
+    declared = {**package.get("dependencies", {}), **package.get("devDependencies", {})}
+    results = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Each capability must be an object")
+        if "deviation_approved" in row and not isinstance(row["deviation_approved"], bool):
+            raise ValueError("deviation_approved must be a boolean")
+        if not isinstance(row.get("packages", {}), dict) or not isinstance(row.get("sources", []), list):
+            raise ValueError("packages must be an object; sources must be a list")
+        owner = row.get("owner")
+        if not isinstance(owner, str) or not owner.strip():
+            raise ValueError("Each capability requires a named owner")
+        capability = row.get("capability")
+        if not isinstance(capability, str) or not capability.strip():
+            raise ValueError("Each owner requires a capability")
+        errors = []
+        for name, expected in row.get("packages", {}).items():
+            if not isinstance(name, str) or not PACKAGE.fullmatch(name) or any(part in {".", ".."} for part in name.split("/")):
+                raise ValueError(f"Invalid package name: {name}")
+            if not isinstance(expected, str) or not expected.strip() or expected == "*":
+                raise ValueError(f"{name}: record the actual selected version, not a wildcard")
+            if name not in declared:
+                errors.append(f"{name}: missing direct declaration")
+            meta = root / "node_modules" / name / "package.json"
+            if not meta.is_file():
+                errors.append(f"{name}: installed metadata not found")
+            else:
+                installed = json.loads(meta.read_text()).get("version")
+                if installed != expected:
+                    errors.append(f"{name}: installed {installed!r}, planned {expected!r}")
+        for relative in row.get("sources", []):
+            if not isinstance(relative, str) or not relative:
+                raise ValueError("A source path must be a nonempty string")
+            path = Path(relative)
+            target = (root / path).resolve()
+            if path.is_absolute() or ".." in path.parts or not target.is_relative_to(root):
+                raise ValueError(f"Component source must remain in the selected project: {relative}")
+            if not target.is_file():
+                errors.append(f"{relative}: selected component source missing")
+        if not row.get("packages") and not row.get("sources") and owner.lower() != "native":
+            errors.append("No local component source or package prerequisite recorded")
+        if row.get("required_owner") and row["required_owner"] != owner and not row.get("deviation_approved"):
+            errors.append(f"Required owner {row['required_owner']!r} is not selected")
+        results.append((capability, not errors, errors))
+    return results
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path)
+    parser.add_argument("plan", type=Path, help="JSON list: capability, owner, packages{name:actual version}, sources[relative paths], optional required_owner/deviation_approved")
+    args = parser.parse_args(argv)
+    try:
+        rows = json.loads(args.plan.read_text())
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("Plan requires at least one capability")
+        results = checks(args.project, rows)
+    except (ValueError, TypeError, OSError) as error:
+        print(f"Invalid preflight plan: {error}")
+        return 2
+    for capability, passed, errors in results:
+        print(f"{'PASS' if passed else 'BLOCKED'} {capability}: {'; '.join(errors) or 'local prerequisites present'}")
+    print(f"{sum(x[1] for x in results)}/{len(results)} local prerequisite gates passed; actual import/build/render not verified.")
+    return 0 if all(x[1] for x in results) else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())
