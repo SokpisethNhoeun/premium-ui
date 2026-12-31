@@ -16,6 +16,8 @@ scope-identity: expected {scope,role,name[,draft]}; observed {selected_scope,hea
 motion-feedback: expected {property,duration_min_ms,duration_max_ms,normal_final_state,rapid_final_state}; observed {property,duration_ms,normal_transition_observed,normal_final_state,rapid_final_state,reduced_final_state,reduced_spatial_motion,reduced_feedback}; actual visual transition, latest intent, reduced-mode outcome
 overlay-hit: expected {actions:[names]}, observed {hits:[{action,hit_action,visible,enabled}]}; actual center-point hit must resolve to the intended enabled action (including descendants), not an underlying layer.
 clean-scope-editor: expected {scope,record_id,confirmed:{field:value}}; observed {selected_scope,confirmed_scope,record_id,confirmed,draft,dirty,event_delta}; actual clean scope switch to independently known target values, no mutation.
+durable-undo-path: expected {target}; observed {cancelled_target,context_changed,toast_expired,available_target,visible,enabled,restored_target,consumed,unrelated_unchanged}; restore the exact newly cancelled target after actual navigation+toast expiry.
+dependent-eligibility: expected {target,before_status,after_status}; observed {target,before_status,after_status,before_selectable,after_selectable,created_target,conflict_rejected}; explicit state transition must propagate to actual option and mutation guard.
 Supply evidence from actual browser state; absent evidence is not a pass.
 """
 import argparse
@@ -189,6 +191,29 @@ def evaluate(case):
             hit = item["hit_action"]
             actual[action] = item["visible"] and item["enabled"] and hit is not None and norm(hit) == action
         ok = set(names) == set(actual) and all(actual.values())
+    elif kind == "durable-undo-path":
+        target = norm(expected["target"])
+        flags = ("context_changed", "toast_expired", "visible", "enabled", "consumed", "unrelated_unchanged")
+        if any(type(observed[k]) is not bool for k in flags):
+            raise ValueError("durable-undo-path requires explicit boolean evidence")
+        ids = [observed[k] for k in ("cancelled_target", "available_target", "restored_target")]
+        if any(x is not None and not isinstance(x, str) for x in ids):
+            raise ValueError("recovery target requires an explicit string or null")
+        ok = (all(observed[k] for k in flags) and
+              all(isinstance(x, str) and bool(x.strip()) and norm(x)==target for x in ids))
+    elif kind == "dependent-eligibility":
+        target = norm(expected["target"])
+        flags = ("before_selectable", "after_selectable", "conflict_rejected")
+        if any(type(observed[k]) is not bool for k in flags):
+            raise ValueError("dependent-eligibility requires explicit boolean evidence")
+        created = observed["created_target"]
+        if created is not None and not isinstance(created, str):
+            raise ValueError("created target must be a string or explicit null")
+        ok = (norm(observed["target"])==target and
+              norm(observed["before_status"])==norm(expected["before_status"]) and
+              norm(observed["after_status"])==norm(expected["after_status"]) and
+              not observed["before_selectable"] and observed["after_selectable"] and observed["conflict_rejected"] and
+              isinstance(created,str) and bool(created.strip()) and norm(created)==target)
     elif kind == "focus-path":
         want, got = expected["steps"], observed["steps"]
         if not isinstance(want, list) or not want or not isinstance(got, list) or not got:

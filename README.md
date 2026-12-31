@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Cross-screen workflow evidence | Durable Undo after route/expiry and dependent eligibility state→option→mutation proof; two new observation checks |
 | Mobile overlay transform | Tailwind v4 individual translate reset via component class merge; production bounds and pointer checks at four widths; official source transfer verified |
 | Durable recovery tokens | Created-then-canceled record tested after real toast expiry; exact target restore, consumed token and conflict preservation |
 | Action toast reachability | Prevent active notifications covering mobile navigation or next controls; five viewport pointer/Undo checks |

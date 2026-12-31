@@ -191,3 +191,21 @@ class Observations(unittest.TestCase):
         self.assertTrue(self.check("named-role",expected,{"role":"dialog","name":"Discard unsaved changes?","exposed":True}))
         with self.assertRaises(ValueError):
             self.check("named-role",expected,{"role":"dialog","name":9,"exposed":True})
+
+    def test_durable_undo_path_requires_exact_target_after_route_and_expiry(self):
+        expected={"target":"R-new"}
+        observed={"cancelled_target":"R-new","context_changed":True,"toast_expired":True,"available_target":"R-new","visible":True,"enabled":True,"restored_target":"R-new","consumed":True,"unrelated_unchanged":True}
+        self.assertTrue(self.check("durable-undo-path",expected,observed))
+        for field,value in (("available_target",None),("restored_target","R-old"),("context_changed",False),("toast_expired",False),("consumed",False),("unrelated_unchanged",False)):
+            self.assertFalse(self.check("durable-undo-path",expected,dict(observed,**{field:value})))
+        with self.assertRaises(ValueError):
+            self.check("durable-undo-path",expected,dict(observed,visible=1))
+
+    def test_dependent_eligibility_requires_actual_picker_and_guard(self):
+        expected={"target":"T-103","before_status":"Repair","after_status":"Ready"}
+        observed={"target":"T-103","before_status":"Repair","after_status":"Ready","before_selectable":False,"after_selectable":True,"created_target":"T-103","conflict_rejected":True}
+        self.assertTrue(self.check("dependent-eligibility",expected,observed))
+        for field,value in (("after_selectable",False),("created_target",None),("created_target","T-101"),("conflict_rejected",False),("before_selectable",True)):
+            self.assertFalse(self.check("dependent-eligibility",expected,dict(observed,**{field:value})))
+        with self.assertRaises(ValueError):
+            self.check("dependent-eligibility",expected,dict(observed,after_selectable="yes"))
