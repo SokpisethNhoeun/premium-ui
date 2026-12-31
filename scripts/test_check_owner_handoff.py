@@ -50,3 +50,23 @@ class MatrixCoverageTests(unittest.TestCase):
     def test_valid_replay_qualifies_without_erasing_failure(self):
         x=self.complete();bad=copy.deepcopy(x[0]);bad['label']+=' initial';bad['events'][0]['intended_hit']=False
         r=self.verify([bad]+x);self.assertTrue(r['pass']);self.assertEqual(r['qualified'],36)
+
+
+class DestinationCoverageTests(unittest.TestCase):
+    def make(self, w=320,t='light',m='normal'):
+        c=case();c.update(label=f'{w}/{t}/{m}',kind='feedback_to_destination_mutation',phase='expanded',viewport={'width':w,'height':520},theme=t,mode=m,destination_gate='Quality/Approve',source_url='/intake',expected_url='/quality',actual_url='/quality',same_receipt=True,before_events=['stage:x'],after_events=['stage:x','approval:x'],expected_event='approval:x',before_count=1,after_count=2,expected_token='x',actual_token='x');c['pre_event']['active_feedback']=True
+        for e in c['events']:e['trusted']=True
+        return c
+    def test_valid_and_wrong_inverse(self):
+        c=self.make();self.assertTrue(evaluate(c)['pass']);c['after_events']=['stage:x','undo:x'];self.assertFalse(evaluate(c)['pass'])
+    def test_route_receipt_and_rescue(self):
+        c=self.make();c['same_receipt']=False;self.assertFalse(evaluate(c)['pass']);c=self.make();c['actual_url']='/intake';self.assertFalse(evaluate(c)['pass']);c=self.make();c['scripted_scroll']=True
+        with self.assertRaises(ValueError):evaluate(c)
+        c=self.make();c['events'][0]['trusted']=False
+        with self.assertRaises(ValueError):evaluate(c)
+    def test_matrix_distinct_per_destination(self):
+        from itertools import product
+        from check_owner_handoff import destination_matrix
+        cases=[self.make(w,t,m) for w,t,m in product((320,360,1280),('light','dark'),('normal','reduced'))];rs=[evaluate(c) for c in cases];self.assertTrue(destination_matrix(cases,rs,expected_gates=['Quality/Approve'])['pass']);self.assertEqual(destination_matrix(cases[:-1],rs[:-1],expected_gates=['Quality/Approve'])['qualified'],11)
+        self.assertFalse(destination_matrix(cases,rs,expected_gates=['Quality/Approve','Pickup/Confirm'])['pass'])
+        extra=self.make();extra['destination_gate']='Pickup/Confirm';extra['label']='extra';self.assertFalse(destination_matrix(cases+[extra],rs+[evaluate(extra)],expected_gates=['Quality/Approve','Pickup/Confirm'])['pass'])
