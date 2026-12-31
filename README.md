@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Action toast reachability | Prevent active notifications covering mobile navigation or next controls; five viewport pointer/Undo checks |
 | Owner implementation binding | Check actual component code and apparent runtime imports, not library installation or reference notes alone; seven new tests and two source audits |
 | Component-owner preflight | Verify selected local source, package declarations and installed versions before scaffolding; prevent unapproved native substitution; added 11 focused checker tests |
 | Chart tooltip hoverability | Added R99 point preservation while pointer enters the tooltip; tested collision-clamped edge points and Escape |
