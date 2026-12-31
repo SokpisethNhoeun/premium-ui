@@ -62,8 +62,32 @@ def evaluate(c):
         if not nonempty(c['expected_token']) or c['actual_token']!=c['expected_token']: failures.append('unexpected recovery/mutation token change')
     return {'label':c['label'],'pass':not failures,'gap_ms':gap,'reason':'; '.join(failures) if failures else 'actual physical target and authority outcome agree'}
 
+def workspace_matrix(cases, results, themes=("light", "dark")):
+    """Count distinct qualifying physical cases; attempts and coverage differ.
+
+    Caller must still verify other applicable pre-replication gates and retain
+    raw evidence. A successful subset or repeated replay is not a full matrix.
+    """
+    if not themes or len(set(themes))!=len(themes) or any(x not in ("light","dark") for x in themes):
+        raise ValueError("themes must be distinct light/dark implemented themes")
+    kinds=(("select_to_mutation","immediate"),("feedback_to_route","immediate"),("feedback_to_route","expanded"))
+    required={(w,520,t,m,k,p) for w in (320,360,1280) for t in themes for m in ("normal","reduced") for k,p in kinds}
+    qualified=set();duplicates=[];extras=[];seen=set()
+    for c,r in zip(cases,results):
+        if not isinstance(c,dict):continue
+        label=c.get("label")
+        if isinstance(label,str) and label in seen:
+            duplicates.append(label);continue
+        if isinstance(label,str):seen.add(label)
+        try:k=(c["viewport"]["width"],c["viewport"]["height"],c["theme"],c["mode"],c["kind"],c["phase"])
+        except (KeyError,TypeError):continue
+        if k not in required:
+            extras.append(label);continue
+        if r.get("pass"):qualified.add(k)
+    return {"required":len(required),"qualified":len(qualified),"missing":[list(k) for k in sorted(required-qualified)],"duplicate_attempt_labels":duplicates,"outside_scope_attempt_labels":extras,"pass":qualified==required and not duplicates}
+
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('observations');a=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('observations');ap.add_argument('--workspace-matrix',action='store_true',help='Require distinct 320/360/1280x520 normal/reduced Select, immediate and expanded feedback cases');ap.add_argument('--themes',default='light,dark',help='Comma-separated implemented themes for workspace matrix');a=ap.parse_args()
     try:
         with open(a.observations,encoding='utf-8') as f: cases=json.load(f)
         if not isinstance(cases,list) or not cases: raise ValueError('nonempty cases required')
@@ -71,6 +95,8 @@ def main():
         for c in cases:
             try: out.append(evaluate(c))
             except (KeyError,TypeError,ValueError) as e: out.append({'label':c.get('label','unknown') if isinstance(c,dict) else 'unknown','pass':False,'reason':str(e),'inconclusive':True})
+        if a.workspace_matrix:
+            matrix=workspace_matrix(cases,out,tuple(x.strip() for x in a.themes.split(',') if x.strip()));print(json.dumps({'attempts':out,'workspace_matrix':matrix},indent=2));return 0 if matrix['pass'] else 1
         print(json.dumps(out,indent=2));return 0 if all(x['pass'] for x in out) else 1
     except (OSError,ValueError) as e: print(str(e),file=sys.stderr);return 2
 if __name__=='__main__':sys.exit(main())

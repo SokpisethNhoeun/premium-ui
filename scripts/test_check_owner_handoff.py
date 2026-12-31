@@ -26,3 +26,27 @@ class HandoffTests(unittest.TestCase):
         c=case();c.update(kind='feedback_to_route',phase='expanded')
         with self.assertRaises(ValueError):evaluate(c)
 if __name__=='__main__':unittest.main()
+
+
+class MatrixCoverageTests(unittest.TestCase):
+    def complete(self):
+        from itertools import product
+        out=[]
+        for w,t,m,(k,p) in product((320,360,1280),("light","dark"),("normal","reduced"),(("select_to_mutation","immediate"),("feedback_to_route","immediate"),("feedback_to_route","expanded"))):
+            c=case();c.update(label=f"{w}/{t}/{m}/{k}/{p}",viewport={"width":w,"height":520},theme=t,mode=m,kind=k,phase=p)
+            if k=="feedback_to_route":
+                c.update(before_count=1,after_count=1,expected_url="/detail",actual_url="/detail",expected_guard="next",actual_guard="next")
+                c["pre_event"]["active_feedback"]=p=="expanded"
+            out.append(c)
+        return out
+    def verify(self,cases):
+        from check_owner_handoff import workspace_matrix
+        return workspace_matrix(cases,[evaluate(c) for c in cases])
+    def test_full_matrix(self):self.assertTrue(self.verify(self.complete())["pass"])
+    def test_missing_expanded(self):
+        r=self.verify(self.complete()[:-1]);self.assertFalse(r['pass']);self.assertEqual(r['qualified'],35)
+    def test_duplicate_attempt_not_coverage(self):
+        x=self.complete();self.assertFalse(self.verify(x+[x[0]])['pass'])
+    def test_valid_replay_qualifies_without_erasing_failure(self):
+        x=self.complete();bad=copy.deepcopy(x[0]);bad['label']+=' initial';bad['events'][0]['intended_hit']=False
+        r=self.verify([bad]+x);self.assertTrue(r['pass']);self.assertEqual(r['qualified'],36)
