@@ -216,6 +216,8 @@ flowchart TD
 
 - Curated the five external skills and standards into self-contained design rules; external prompts are no longer part of normal implementation context. Source comparison and conflict decisions documented below.
 
+- Museum and Residency validate material-edit decision invalidation; actual contextual tab navigation lost a draft, so all navigation origins must exercise the draft guard.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Research provenance and curation
