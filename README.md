@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Real owner closure, calendar layering and readable feedback | Controlled mobile shortcut 12/12 plus desktop 4/4; account route close 8/8; cross-month calendar 8/8; full toast bounds and exact Undo 16/16; guarded heading focus 4/4. Independent transfer remains pending. |
 | Stable next control and modal feedback layers | Actual selection-status insertion and active modal/toast overlap regression; controlled 12/12 stable previous targets and 4/4 full navigation/recovery workflows; fresh independent transfer pending |
 | Progressive rule retrieval | Complete 42-rule quick index, targeted extraction without reading the full interaction reference, three index tests |
 | Cross-screen workflow evidence | Durable Undo after route/expiry and dependent eligibility state→option→mutation proof; two new observation checks |
