@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Modal validation | Strengthened R27/A06 active-dialog errors, field association and real correction focus |
 | Decimal quantity | Added R89 exact-decimal parsing and unit-specific validation; verified R88 scoped independent transfer |
 | Responsive navigation | Verified R28/Q04 mobile focus and breakpoint ownership candidate; independent transfer pending |
 | Numeric editor | Added R88 field-specific step base and rendered integer acceptance checks |
