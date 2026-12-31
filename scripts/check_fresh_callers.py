@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Independent lexical caller audit for fresh compatible React/Next workspaces.
+Supply actual application-owned JSX/TSX callers, not maintained UI source or
+generated/vendor code. Detect literal native choice/temporal controls overlooked
+by an owner plan, and optionally require apparent SidebarProvider/Sidebar use
+and literal top global Sheet caller when identifiable. Dynamic composition and
+ambiguous JSX still require owner-plan review and actual browser QA.
+Approved scoped deviations: JSON list of {source,family,reason,approved:true};
+only user-confirmed exceptions may be recorded. This cannot infer approval.
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+from check_component_preflight import source_path, without_comments, jsx_opening_tags
+
+NATIVE = {"radio":"radio-group", "checkbox":"checkbox", "date":"date-picker",
+          "datetime-local":"date-picker", "time":"time-picker",
+          "month":"date-picker", "week":"date-picker"}
+GLOBAL_NAME = re.compile(r"\baria-label\s*=\s*(['\"])(?:Menu|Open navigation|Open workspace navigation|Desk navigation|Service navigation|Open mobile navigation)\1",re.I)
+
+
+def deviation_keys(rows):
+    if not isinstance(rows,list):
+        raise ValueError("approved deviations must be a list")
+    keys=set()
+    for r in rows:
+        if not isinstance(r,dict) or set(r)!={"source","family","reason","approved"} or r["approved"] is not True or not all(isinstance(r[k],str) and r[k].strip() for k in ("source","family","reason")):
+            raise ValueError("each deviation needs exact source, family, confirmed approval and scoped reason")
+        key=(r["source"],r["family"])
+        if key in keys:raise ValueError("duplicate scoped deviation")
+        keys.add(key)
+    return keys
+
+
+def audit(root, callers, workspace=False, deviations=()):
+    root=Path(root).resolve()
+    if not isinstance(callers,list) or not callers or len(set(callers))!=len(callers):
+        raise ValueError("list distinct actual application caller paths")
+    approved=deviation_keys(list(deviations))
+    used=set()
+    results=[]
+    joined=[]
+    def finding(source,family,detail):
+        waived=(source,family) in approved
+        if waived:used.add((source,family))
+        results.append({"source":source,"family":family,"pass":waived,"reason":detail+("; scoped approved deviation" if waived else "")})
+    for rel in callers:
+        p=source_path(root,rel)
+        if not p.is_file() or p.suffix.lower() not in {".tsx",".jsx",".js",".ts"}:
+            raise ValueError(f"{rel}: actual JSX caller file required")
+        if any(part in {"node_modules","dist",".next","vendor"} for part in Path(rel).parts):
+            raise ValueError("audit application callers, not vendor or generated sources")
+        text=without_comments(p.read_text())
+        joined.append(text)
+        for tag in jsx_opening_tags(text,"select"):
+            finding(rel,"select","literal native <select> in fresh application caller; prefer maintained general owner")
+        for tag in jsx_opening_tags(text,"input"):
+            m=re.search(r"""\btype\s*=\s*(?:\{\s*)?(['"])([^'"]+)\1""",tag)
+            if m and m[2].lower() in NATIVE:
+                t=m[2].lower()
+                finding(rel,NATIVE[t],f"literal native input type={t} in fresh application caller")
+        if workspace:
+            for block in re.findall(r"<Sheet(?=[\s>]).*?</Sheet\s*>",text,re.S):
+                trigger=re.search(r"<SheetTrigger(?=[\s/>]).*?</SheetTrigger\s*>",block,re.S)
+                if trigger and GLOBAL_NAME.search(trigger[0]):
+                    content=jsx_opening_tags(block,"SheetContent")
+                    if len(content)!=1:
+                        finding(rel,"mobile-navigation","apparent global Sheet requires one reviewed actual content owner")
+                    elif not re.search(r"""\bside\s*=\s*(?:\{\s*)?(['"])top\1""",content[0]):
+                        finding(rel,"mobile-navigation","apparent global navigation SheetContent is not explicitly top anchored")
+    if workspace:
+        source=";".join(callers)
+        for name in ("SidebarProvider","Sidebar"):
+            if not any(jsx_opening_tags(text,name) for text in joined):
+                # Approval must apply to the explicit caller-set identity, not a generic waiver.
+                finding(source,"workspace-sidebar",f"no apparent <{name}> caller across supplied workspace files")
+    for source,family in approved-used:
+        results.append({"source":source,"family":family,"pass":False,"reason":"unused or mismatched deviation; remove or review scope"})
+    return {"scope":"lexical actual caller audit only; runtime and owner inventory separate","callers":callers,
+            "findings":results,"pass":all(x["pass"] for x in results)}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("project",type=Path)
+    p.add_argument("--caller",action="append",required=True)
+    p.add_argument("--workspace-shell",action="store_true")
+    p.add_argument("--approved-deviations",type=Path)
+    a=p.parse_args()
+    try:
+        d=json.loads(a.approved_deviations.read_text()) if a.approved_deviations else []
+        r=audit(a.project,a.caller,a.workspace_shell,d)
+        print(json.dumps(r,indent=2))
+        return 0 if r["pass"] else 1
+    except (ValueError,TypeError,OSError) as e:
+        print(f"Invalid audit: {e}")
+        return 2
+
+
+if __name__=="__main__":
+    raise SystemExit(main())
