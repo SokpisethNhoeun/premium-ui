@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Mobile overlay transform | Tailwind v4 individual translate reset via component class merge; production bounds and pointer checks at four widths; official source transfer verified |
 | Durable recovery tokens | Created-then-canceled record tested after real toast expiry; exact target restore, consumed token and conflict preservation |
 | Action toast reachability | Prevent active notifications covering mobile navigation or next controls; five viewport pointer/Undo checks |
 | Owner implementation binding | Check actual component code and apparent runtime imports, not library installation or reference notes alone; seven new tests and two source audits |
