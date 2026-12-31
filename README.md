@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Responsive navigation | Verified R28/Q04 mobile focus and breakpoint ownership candidate; independent transfer pending |
 | Numeric editor | Added R88 field-specific step base and rendered integer acceptance checks |
 | In-card reflow | Added R87 responsive full-bleed inset and internal card overflow verification |
 | Variant-level acceptance | Exact variant ID and source inventory, size/variant contrast, primitive nesting, alignment and route-owned state isolation; R83–R86 documented with directed evidence |
