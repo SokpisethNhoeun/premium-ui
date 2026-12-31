@@ -218,7 +218,22 @@ flowchart TD
 
 - Museum and Residency validate material-edit decision invalidation; actual contextual tab navigation lost a draft, so all navigation origins must exercise the draft guard.
 
+- Added four original WebP visual reference boards for task-first responsive layout, controls, overlays and forms. Agents open only the relevant image; actual browser verification remains mandatory.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
+
+## Visual reference library
+
+Illustrative, original visual examples (fictional data; not verified product screenshots). Open only the relevant board when a visual example helps.
+
+| Reference | Preview |
+|---|---|
+| Responsive layout | [Open WebP](assets/visual-references/01-responsive-layout.webp) |
+| Action hierarchy and choices | [Open WebP](assets/visual-references/02-controls-and-choice.webp) |
+| Overlays, confirmations and feedback | [Open WebP](assets/visual-references/03-overlay-confirmation-feedback.webp) |
+| Forms and data surfaces | [Open WebP](assets/visual-references/04-forms-and-data.webp) |
+
+[Visual reference guide](references/design-review.md#visual-reference-boards-optional-selective) explains the intent and limits of each board. They support the skill rather than prescribing identical layouts.
 
 ## Research provenance and curation
 
