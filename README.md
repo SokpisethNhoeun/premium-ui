@@ -224,6 +224,8 @@ flowchart TD
 
 - Curated two finished visual examples after inspecting the actual Unslop reference gallery; audited the folder architecture of five skills and added focused rule lookup plus an asset-integrity validator with tests.
 
+- Added observed duplicate-decision prevention: two separate confirmations of an unchanged scoped reviewed outcome must not append another business event unless intentional re-submission is part of the contract. Verified private model and browser retest; independent transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
