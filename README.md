@@ -228,6 +228,8 @@ flowchart TD
 
 - Added clean scope-change destination acceptance: clearing a detail target must return a useful scoped view or explicit recovery, not an empty shell. Private test preserved dirty guard and same-ID scope independence.
 
+- Added role-aware CTA intent and first-view operational action acceptance: start/create must lead to a distinct creation workflow, not a staff register; a main task below the initial viewport requires a meaningful reachable shortcut. Private examples verify scoped creation/cancel and keyboard task reach.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
