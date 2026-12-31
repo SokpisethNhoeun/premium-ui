@@ -1,0 +1,182 @@
+[
+  [
+    "development",
+    "snackbar hides the next-step button after saving",
+    "Keep next-step navigation out of the live feedback lane"
+  ],
+  [
+    "development",
+    "old Restore must reject when a dependent approval is already accepted",
+    "Reverse dependent approvals and the complete accepted delta"
+  ],
+  [
+    "development",
+    "select closes but next button cannot be clicked",
+    "A committed Select must release the next adjacent action"
+  ],
+  [
+    "development",
+    "dirty guard reopen gets delayed outside click",
+    "Reused guard DOM can receive a delayed outside event after reopening"
+  ],
+  [
+    "development",
+    "sheet account footer outside visible scroll area",
+    "Constrain the actual mobile navigation scrollport"
+  ],
+  [
+    "development",
+    "actual reduced motion painted body and pill spring",
+    "Inspect painted toast internals, not only the shell"
+  ],
+  [
+    "development",
+    "toast dark theme description contrast mismatched fill",
+    "Match notification fill to its actual text palette"
+  ],
+  [
+    "development",
+    "keyboard undo expired and focus goes to body",
+    "Action recovery across mixed input and collapsed toast lifecycle"
+  ],
+  [
+    "development",
+    "route heading steals focus after typing",
+    "Delayed route focus must not steal newer input"
+  ],
+  [
+    "development",
+    "exact invalid route renders actionable business controls",
+    "Resolve actual route identity before rendering business actions"
+  ],
+  [
+    "development",
+    "pending asynchronous save retry same target",
+    "Asynchronous actions and failure prevention"
+  ],
+  [
+    "development",
+    "changing reviewed field invalidates approval",
+    "Review-bearing field inventory and invalidation"
+  ],
+  [
+    "held-out",
+    "can't reach profile options below the fold when the hamburger is expanded",
+    "Constrain the actual mobile navigation scrollport"
+  ],
+  [
+    "held-out",
+    "banner timed out while its reversal link had keyboard focus",
+    "Action recovery across mixed input and collapsed toast lifecycle"
+  ],
+  [
+    "held-out",
+    "changing the chosen assignee has committed but the neighboring control is still blocked",
+    "A committed Select must release the next adjacent action"
+  ],
+  [
+    "held-out",
+    "provide visually stable siblings when a button enters loading",
+    "Layout stability"
+  ],
+  [
+    "held-out",
+    "parent clearance must not be revoked after later signoff without reversing the child",
+    "Reverse dependent approvals and the complete accepted delta"
+  ],
+  [
+    "held-out",
+    "the current nav item highlights a parent although a different child is active",
+    "Section membership is not exact current page"
+  ],
+  [
+    "held-out",
+    "sheet disappears then delayed focus jumps away from user's newer interaction",
+    "Delayed route focus must not steal newer input"
+  ],
+  [
+    "held-out",
+    "saved confirmation still shows the previous theme after switching palette",
+    "Mounted notification theme transition"
+  ],
+  [
+    "held-out",
+    "dropdown open keyboard Escape focus tooltip also closes",
+    "Diagnose invisible focus-triggered tooltip layers before intercepting Escape"
+  ],
+  [
+    "held-out",
+    "invalid dates drill in temporal control",
+    "Date and time context"
+  ],
+  [
+    "held-out",
+    "leave a dirty editor but keep working, then immediately jump somewhere else",
+    "Rapid dirty-guard re-entry must survive the previous exit"
+  ],
+  [
+    "held-out",
+    "two clicks identical review result create duplicate event",
+    "Non-submit intent integrity"
+  ],
+  [
+    "negative",
+    "quantum chromodynamics superconducting neutrino",
+    ""
+  ],
+  [
+    "negative",
+    "zebra migration elephants savanna",
+    ""
+  ],
+  [
+    "negative",
+    "banana mango recipes soup",
+    ""
+  ],
+  [
+    "fresh",
+    "account dropdown destination returns focus to opener and steals focus from new page",
+    "Account dropdown destinations must coordinate close autofocus"
+  ],
+  [
+    "fresh",
+    "viewport has two main landmarks after opening phone drawer",
+    "One main landmark and complete mobile route dismissal"
+  ],
+  [
+    "fresh",
+    "optional blank field submission has destructive loss of entered text",
+    "Form validation and lossless editing"
+  ],
+  [
+    "fresh",
+    "popup portal does not inherit the dark theme",
+    "Themes and portals"
+  ],
+  [
+    "fresh",
+    "wrong parent state restored but unrelated note also erased",
+    "Undo without stale rollback"
+  ],
+  [
+    "fresh",
+    "the route-backed form shows another record draft",
+    "Route-owned state isolation"
+  ],
+  [
+    "fresh",
+    "real button and wrapping composed control have different corner shape",
+    "Keep chosen shape in the actual Button variant recipe"
+  ],
+  [
+    "fresh",
+    "screen reader image conveys no useful label",
+    "Rendered media semantics"
+  ],
+  [
+    "fresh",
+    "exact deep link refresh no longer works",
+    "Reproducible preview entry"
+  ]
+]

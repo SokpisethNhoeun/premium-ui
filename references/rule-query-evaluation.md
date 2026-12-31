@@ -1,0 +1,11 @@
+# Local interaction-rule discovery evaluation
+
+The optional `--query` mode is a lightweight lexical navigation aid over this skill’s own named rules. It does not execute, load or import external skills and does not choose implementation policies. Exact `--task`, `--rule` and `--check-index` remain available.
+
+Scoring weights exact normalized heading words, caps body term frequency, uses smoothed inverse document frequency, bounded query synonyms and curated rule-title hints. It lists up to three suggestions with separate literal, inferred alias and rule-hint matches; scores are not probabilities. No-match and close-score guidance explicitly refer back to exact selection.
+
+## Small local relevance test
+
+The two original fixture sets under `scripts/` contain 72 positive hand-authored queries plus three unrelated negatives. The 39-case set includes development/tuned paraphrases and a small fresh group; the separate 33-positive set was independently authored by a second evaluation agent, though it is not a blinded human benchmark. Baseline lexical top-three expected-title coverage 55/72; curated expansion and hints 68/72 (root 39/39, separate 29/33). Three unrelated negatives return no suggestion in both modes. 143 local helper tests pass on the exact tested candidate; all 73 named rules remain indexed across nine groups. The earlier independent candidate without rule-title hints achieved 30/33 separate cases; adding hints improved the broader combined corpus but traded off one independent example. The four strict expected-title misses are expiry banner reversal, duplicate review event, unrelated-note rollback, and deep-link refresh. Some alternative results are useful, but no missing expected title is silently scored as a match. Do not claim semantic accuracy or sole authority from this small test.
+
+Research provenance: [UI UX Pro Max public release notes](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/releases) describe graded retrieval and hard-negative evaluation. Premium UI adopted the general idea of measuring local rule retrieval, not the external corpus, prompt or code. The implementation, rule hints and evaluation phrases are original to this skill.

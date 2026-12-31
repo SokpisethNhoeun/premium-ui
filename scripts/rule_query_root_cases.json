@@ -1,0 +1,255 @@
+[
+  [
+    "dropdown commits choice then next Hold click is swallowed",
+    [
+      "A committed Select must release the next adjacent action",
+      "Make verified owner lifecycle a reusable preflight, not an optional recommendation"
+    ]
+  ],
+  [
+    "toast intercepts Continue on short desktop after mutation",
+    [
+      "Keep next-step navigation out of the live feedback lane",
+      "Keep actionable feedback out of the next task's pointer path"
+    ]
+  ],
+  [
+    "keyboard Undo disappears on expiry then focus goes to BODY",
+    [
+      "Recovery lifecycle is part of owner binding, not an optional polish pass",
+      "Action recovery across mixed input and collapsed toast lifecycle"
+    ]
+  ],
+  [
+    "expanded mobile menu cannot scroll wheel to account footer",
+    [
+      "Constrain the actual mobile navigation scrollport"
+    ]
+  ],
+  [
+    "collapsed icon rail has clipped account text sliver",
+    [
+      "One main landmark and complete mobile route dismissal"
+    ]
+  ],
+  [
+    "Keep editing then immediate second departure confirmation vanishes",
+    [
+      "Rapid dirty-guard re-entry must survive the previous exit",
+      "Reused guard DOM can receive a delayed outside event after reopening"
+    ]
+  ],
+  [
+    "invalid route with extra segments silently shows a valid record",
+    [
+      "Resolve actual route identity before rendering business actions"
+    ]
+  ],
+  [
+    "accepted downstream stage becomes invalid after Undo upstream approval",
+    [
+      "Reverse dependent approvals and the complete accepted delta"
+    ]
+  ],
+  [
+    "SidebarInset nested main landmark duplicate",
+    [
+      "One main landmark and complete mobile route dismissal"
+    ]
+  ],
+  [
+    "date range calendar month arrow inside modal click blocked",
+    [
+      "Temporal control owner (HeroUI) and general controls (shadcn)",
+      "Dropdowns and popovers"
+    ]
+  ],
+  [
+    "decimal overprecision and invalid numeric input",
+    [
+      "Route-owned state isolation"
+    ]
+  ],
+  [
+    "badge and button baseline misaligned",
+    [
+      "Visual consistency and measurable alignment"
+    ]
+  ],
+  [
+    "composed trigger overwrites data-slot capsule button shape",
+    [
+      "Keep chosen shape in the actual Button variant recipe"
+    ]
+  ],
+  [
+    "nested mobile account dropdown Escape outer drawer",
+    [
+      "Nested account menu is a distinct keyboard layer"
+    ]
+  ],
+  [
+    "reduced motion actual toast SVG body spring",
+    [
+      "Motion evidence protocol",
+      "Inspect painted toast internals, not only the shell",
+      "Match notification fill to its actual text palette"
+    ]
+  ],
+  [
+    "informative image reviewed alt text still missing accessible name",
+    [
+      "Rendered media semantics"
+    ]
+  ],
+  [
+    "modal close autofocus steals route heading",
+    [
+      "Defer changed-route heading focus until both route commit and Sheet release",
+      "Delayed route focus must not steal newer input",
+      "Account dropdown destinations must coordinate close autofocus"
+    ]
+  ],
+  [
+    "same route mobile selection leaves menu open",
+    [
+      "One main landmark and complete mobile route dismissal"
+    ]
+  ],
+  [
+    "active mounted theme flips toast fill but description becomes unreadable",
+    [
+      "Mounted notification theme transition",
+      "Match notification fill to its actual text palette"
+    ]
+  ],
+  [
+    "different scope same record id stale draft",
+    [
+      "Route-owned state isolation",
+      "Route ownership: confirmed state and destination focus"
+    ]
+  ],
+  [
+    "notification is on top of next record and click reverses it",
+    [
+      "Keep next-step navigation out of the live feedback lane",
+      "Keep actionable feedback out of the next task's pointer path"
+    ]
+  ],
+  [
+    "focused snackbar action timed out and focus lands on document",
+    [
+      "Recovery lifecycle is part of owner binding, not an optional polish pass",
+      "Action recovery across mixed input and collapsed toast lifecycle"
+    ]
+  ],
+  [
+    "why does mobile drawer user profile sit beneath screen when sections expanded",
+    [
+      "Constrain the actual mobile navigation scrollport"
+    ]
+  ],
+  [
+    "status pill sits higher than primary action",
+    [
+      "Visual consistency and measurable alignment"
+    ]
+  ],
+  [
+    "when approved prerequisite is reversed a dependent decision remains active",
+    [
+      "Reverse dependent approvals and the complete accepted delta"
+    ]
+  ],
+  [
+    "dropdown closed but body pointer-events none blocks Save",
+    [
+      "A committed Select must release the next adjacent action",
+      "Make verified owner lifecycle a reusable preflight, not an optional recommendation"
+    ]
+  ],
+  [
+    "after modal dismissal new page focus returns to old opener",
+    [
+      "Defer changed-route heading focus until both route commit and Sheet release",
+      "Delayed route focus must not steal newer input"
+    ]
+  ],
+  [
+    "unknown URL tail routes to unrelated register",
+    [
+      "Resolve actual route identity before rendering business actions"
+    ]
+  ],
+  [
+    "parent dialog consumes Escape from child menu",
+    [
+      "Nested account menu is a distinct keyboard layer"
+    ]
+  ],
+  [
+    "mobile app current nav item does not dismiss drawer",
+    [
+      "One main landmark and complete mobile route dismissal"
+    ]
+  ],
+  [
+    "selected customer owner succeeds but next physical save targets html",
+    [
+      "A committed Select must release the next adjacent action",
+      "Make verified owner lifecycle a reusable preflight, not an optional recommendation"
+    ]
+  ],
+  [
+    "notification overlaps navigation while a confirmation draft is open",
+    [
+      "Keep next-step navigation out of the live feedback lane",
+      "Keep actionable feedback out of the next task's pointer path"
+    ]
+  ],
+  [
+    "after undo toast collapses tab focus vanishes although restore remains below scroll",
+    [
+      "Recovery lifecycle is part of owner binding, not an optional polish pass",
+      "Action recovery across mixed input and collapsed toast lifecycle"
+    ]
+  ],
+  [
+    "account footer below viewport in open top sheet cannot wheel",
+    [
+      "Constrain the actual mobile navigation scrollport"
+    ]
+  ],
+  [
+    "wrapped button label and state chip centers disagree",
+    [
+      "Visual consistency and measurable alignment"
+    ]
+  ],
+  [
+    "route lookup accepts invalid detail suffix",
+    [
+      "Resolve actual route identity before rendering business actions"
+    ]
+  ],
+  [
+    "old approval restoration should be rejected after the following stage completed",
+    [
+      "Reverse dependent approvals and the complete accepted delta"
+    ]
+  ],
+  [
+    "sheet item matching existing path doesn't hide drawer",
+    [
+      "One main landmark and complete mobile route dismissal"
+    ]
+  ],
+  [
+    "new route header was focused until dialog's close callback",
+    [
+      "Defer changed-route heading focus until both route commit and Sheet release",
+      "Delayed route focus must not steal newer input"
+    ]
+  ]
+]
