@@ -1,0 +1,6 @@
+/* Load after the maintained shadcn Select animation styles.
+   Only the committed, closed owner should retire immediately. */
+.premium-select-committed[data-slot="select-content"][data-state="closed"] {
+  animation: none !important;
+  transition: none !important;
+}

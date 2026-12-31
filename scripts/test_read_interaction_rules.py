@@ -31,7 +31,7 @@ class ReferenceRoutingTests(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         rules,groups=parse((root/"references/interaction-quality.md").read_text())
         out=select(rules,groups,task="Physical owner transfer / recovery")
-        self.assertIn(".owner-committed[data-slot=select-content][data-state=closed]",out)
+        self.assertIn(".premium-select-committed[data-slot=select-content][data-state=closed]",out)
         self.assertIn("dismissableLayer.pointerDownOutside",out)
     def test_duplicate_heading_rejected(self):
         with self.assertRaisesRegex(ValueError,"Duplicate rule"):

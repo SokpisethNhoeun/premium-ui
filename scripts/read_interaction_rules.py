@@ -97,7 +97,8 @@ ALIASES = {
     "targets html": "body pointer lock", "following stage": "downstream dependency",
 }
 # Explicit rule-title vocabulary; never used as authoritative classification.
-RULE_HINTS = {'A committed Select must release the next adjacent action': 'select choosing choice committed dropdown exit pointer '
+RULE_HINTS = {'Keep a compound action lane stable across selected-label lengths': 'select short long label intrinsic width wrap adjacent primary action old center moves wrong route grid slot',
+ 'A committed Select must release the next adjacent action': 'select choosing choice committed dropdown exit pointer '
                                                              'lock body next click missed mutation hold swallowed',
  'Make verified owner lifecycle a reusable preflight, not an optional recommendation': 'select closed content class '
                                                                                        'committed adjacent action '
