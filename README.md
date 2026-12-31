@@ -204,6 +204,8 @@ flowchart TD
 
 - **Named scroll surfaces:** geometry and far-action success do not establish semantic grouping. Added an appropriate named region/group gate, grounded in WAI-ARIA and confirmed with an isolated browser comparison; independent composed transfer pending.
 
+- **Form coverage and overlay composition:** actual first passes exposed loss of an unregistered secondary form draft and duplicated scrollbar compensation. Require every editable surface to have a scoped draft contract, and select one scroll-lock compensation owner. Isolated corrected overlay passed four actual widths; fresh transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
