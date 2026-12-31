@@ -206,6 +206,8 @@ flowchart TD
 
 - **Form coverage and overlay composition:** actual first passes exposed loss of an unregistered secondary form draft and duplicated scrollbar compensation. Require every editable surface to have a scoped draft contract, and select one scroll-lock compensation owner. Isolated corrected overlay passed four actual widths; fresh transfer pending.
 
+- **Header and record-action consistency:** verified scoped secondary-form draft retention in two independent builds. Added nonshrinking icon targets and stable selector tracks, and distinct action+target accessible names. Isolated header candidate passed both labels at all four phone widths; independent transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
