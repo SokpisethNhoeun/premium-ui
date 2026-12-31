@@ -210,6 +210,8 @@ flowchart TD
 
 - **Review and navigation integrity:** two independent builds verified named record actions. New rendered regressions reveal an accepted decision retaining stale supporting evidence and a row action navigating before dirty confirmation. Require versioned review-bearing inputs and one atomic pending navigation intent; isolated corrective cases passed the targeted decision and route checks, further transfer pending.
 
+- **Real settings and eligibility:** fresh independent evidence uncovered an accepted incomplete-prerequisite decision and a density selection with no rendered effect. Added authoritative negative-case checks and actual downstream preference measurement; isolated corrections preserved action target size and blocked incomplete readiness. Reopened repeated queue action naming where the earlier scoped register pass did not generalize.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
