@@ -68,6 +68,15 @@ flowchart TD
 
 </details>
 
+### Four quality dimensions
+
+The skill integrates four complementary quality dimensions. Each points to the actual rule owner and observable acceptance checks.
+
+| Visual/motion focus | UX guidance | General guidance | Real interaction QA |
+| --- | --- | --- | --- |
+| [Design review and local WebPs](references/design-review.md): hierarchy, alignment, typography, neutral/secondary roles, light/dark composition; Ahboy is the primary app reference. | [Advanced UX patterns](references/advanced-ux-patterns.md): select patterns that solve a real user need; feedback, recovery, discoverability. | [Existing-project modes](references/existing-projects.md), [API discovery](references/api-discovery.md), and [libraries](references/libraries.md): clarify scope, preserve contracts and select maintained primitives. | [Interaction quality](references/interaction-quality.md): exercise actual rendered click, keyboard, touch where available, viewport, focus, state change, failure and recovery; log observed outcomes. |
+| [Motion feedback acceptance](references/interaction-quality.md): visible press, selection, reveal, close and feedback, with reduced-motion equivalents. | [Generative UI](references/generative-ui.md) and interaction quality: clear choice, next action, accessible labels, safe Undo and status. | One shared design system and rule precedence; selectively retrieve relevant references, not entire external skills. | Compare actual normal/reduced interaction states, stable bounding boxes and real outcomes; record pass/fail/not tested rather than infer from source. |
+
 ### Quality gates
 
 | Gate | Evidence |
