@@ -208,6 +208,8 @@ flowchart TD
 
 - **Header and record-action consistency:** verified scoped secondary-form draft retention in two independent builds. Added nonshrinking icon targets and stable selector tracks, and distinct action+target accessible names. Isolated header candidate passed both labels at all four phone widths; independent transfer pending.
 
+- **Review and navigation integrity:** two independent builds verified named record actions. New rendered regressions reveal an accepted decision retaining stale supporting evidence and a row action navigating before dirty confirmation. Require versioned review-bearing inputs and one atomic pending navigation intent; isolated corrective cases passed the targeted decision and route checks, further transfer pending.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## License and credits
