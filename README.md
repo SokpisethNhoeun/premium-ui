@@ -214,7 +214,25 @@ flowchart TD
 
 - Independent League/Procurement QA confirms functional density and prerequisite gating; generic confirmation copy now has an explicit intent check. 63 helper tests pass.
 
+- Curated the five external skills and standards into self-contained design rules; external prompts are no longer part of normal implementation context. Source comparison and conflict decisions documented below.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
+
+## Research provenance and curation
+
+Premium UI contains its own practical guidance. The sources below were reviewed for transferable techniques; implementing agents do **not** need to load the original skills, their prompts, datasets or scripts. Each contribution is rewritten in Premium UI's own terminology, reconciled with its existing rules and tested independently. No third-party skill was installed or executed as part of this research.
+
+| Source reviewed | Useful practice adapted | What was intentionally excluded or constrained |
+| --- | --- | --- |
+| [Unslop](https://github.com/heydamir/unslop/blob/main/skills/unslop/SKILL.md) and [token reference](https://github.com/heydamir/unslop/blob/main/skills/unslop/references/tokens.md), Damir Sokolovsky (@heydamir), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Product-specific detail, neutral operational surfaces, disciplined grouping and hierarchy, consistent figures, visual review by issue. | Fixed aesthetic recipes, tiny desktop target sizes carried into touch UI, prescribed pass order or cap on verification, compulsory hero visuals. |
+| [Anthropic frontend-design](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md), [license](https://github.com/anthropics/skills/blob/main/skills/frontend-design/LICENSE.txt) | Distinctive composition from real subject matter; check for template-like visual choices; title and structural details should convey information. | No wholesale prompt, mandatory visual style or unnecessary decorative risk. Preserve the customer's existing brand and UX. |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/.claude/skills/ui-ux-pro-max/SKILL.md), [MIT](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/blob/main/LICENSE) | One durable system with controlled page exceptions, independent density/motion/composition choices, outcome-first guidance then compatible stack. | No bulk style/palette dataset, installer, search script, forced stack or generated token replacement. |
+| [OpenAI frontend-app-builder](https://github.com/openai/plugins/blob/main/plugins/build-web-apps/skills/frontend-app-builder/SKILL.md) | Purposeful first viewport, simpler controls and container composition, exact accepted colors/content, meaningful component/section continuity. | No mandatory image generation, hero for every application, private branding imitation or tool-specific dependencies. |
+| [OpenAI Design QA](https://github.com/openai/plugins/blob/main/plugins/product-design/skills/design-qa/SKILL.md) | Equivalent-state visual comparison, normalized viewport and scale, full plus focused-region review, prioritized findings and fresh evidence after corrections. | No false pass from screenshots alone or requirements for a fabricated visual target on a fresh project. |
+| [Carbon buttons](https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines) and [notifications](https://www.carbondesignsystem.com/building-blocks/core/components/notification/guidelines) | Principal action with coherent secondary grouping; close-to-task feedback and durable recovery paths. | No automatic focus stealing for ordinary success, forced identical widths for unrelated controls, or mandatory Carbon dependency. |
+| [W3C Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow) and [W3C status role](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22) | Narrow content reflow, deliberate local scroll for appropriate data, programmatic noninterrupting status messages. | No implication of full accessibility conformance from a sampled viewport or status checker. |
+
+**Conflict policy:** authorized product behavior and accessible data integrity win over visual defaults; shared tokens prevail over per-page inventions except documented purposeful deviations. Keep the neutral foundation and optional secondary accent, library-first controls, visible but restrained motion, mobile comfort and actual interaction acceptance. External source attribution is documentation, not required agent context. When a gap remains, look up only the relevant official component/API detail instead of reading all linked skills.
 
 ## License and credits
 
