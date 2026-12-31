@@ -220,6 +220,8 @@ flowchart TD
 
 - Added four original WebP visual reference boards for task-first responsive layout, controls, overlays and forms. Agents open only the relevant image; actual browser verification remains mandatory.
 
+- Two independent agents viewed the selective WebP reference and produced distinct workflows. Scrolled decision feedback is now checked in the actual action viewport, including rejection, success, repeated no-op, and scope reset.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
