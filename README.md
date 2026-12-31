@@ -230,6 +230,8 @@ flowchart TD
 
 - Added role-aware CTA intent and first-view operational action acceptance: start/create must lead to a distinct creation workflow, not a staff register; a main task below the initial viewport requires a meaningful reachable shortcut. Private examples verify scoped creation/cancel and keyboard task reach.
 
+- Added independent lifecycle-status dimensions (readiness, review, assignment), reviewed-state no-op, and role-surface metric-grid containment. Private actual candidate verified truthful Assigned filter and reflow at all four phone widths.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
