@@ -206,12 +206,48 @@ def inventory_coverage_errors(rows, required):
     return errors
 
 
+def workspace_shell_errors(rows, account=False):
+    """Canonical coverage gate for a fresh compatible React/Next workspace shell.
+
+    This checks declared families and binding intent, not framework inference,
+    actual rendered reachability, or truth of claimed approval. Pair with independent
+    feature inventory, --bindings, and real browser tests.
+    """
+    required = {"workspace-sidebar": {"SidebarProvider", "Sidebar"},
+                "mobile-navigation": {"Sheet", "SheetContent", "Dialog", "DialogContent", "Sidebar"}}
+    if account:
+        required["account-menu"] = {"DropdownMenu", "DropdownMenuContent"}
+    errors = []
+    for family, tags in required.items():
+        matches = [r for r in rows if r.get("family") == family]
+        if len(matches) != 1:
+            errors.append(f"{family}: expected exactly one dedicated owner row (found {len(matches)})")
+            continue
+        row = matches[0]
+        if row.get("deviation_approved") is True:
+            if not isinstance(row.get("deviation_reason"), str) or not row["deviation_reason"].strip():
+                errors.append(f"{family}: approved deviation needs scoped reason")
+            if not row.get("render_bindings"):
+                errors.append(f"{family}: alternative still needs actual caller binding plan")
+            continue
+        if "shadcn" not in row.get("owner", "").lower():
+            errors.append(f"{family}: use maintained shadcn owner or record approved deviation")
+        bindings = row.get("render_bindings", [])
+        actual = {x.get("tag", "").split(".")[-1] for x in bindings if isinstance(x, dict) and isinstance(x.get("tag"), str)}
+        if family == "workspace-sidebar":
+            if not tags.issubset(actual): errors.append(f"{family}: SidebarProvider AND Sidebar caller bindings required")
+        elif not actual.intersection(tags):
+            errors.append(f"{family}: matching actual owner caller binding required")
+    return errors
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("plan", type=Path, help="JSON list: capability, owner, packages{name:actual version}, sources[relative paths], optional required_owner/deviation_approved")
     parser.add_argument("--bindings", action="store_true", help="Also check named implementation_sources and required_imports after build")
     parser.add_argument("--inventory", type=Path, help="Independent JSON list of applicable capability names from the screen/action inventory")
+    parser.add_argument("--workspace-shell", action="store_true", help="Require distinct canonical sidebar and mobile-navigation owner rows for a fresh compatible workspace")
+    parser.add_argument("--account-menu", action="store_true", help="Also require distinct account-menu owner row; implies workspace-shell")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
@@ -219,6 +255,8 @@ def main(argv=None):
             raise ValueError("Plan requires at least one capability")
         results = checks(args.project, rows, require_bindings=args.bindings)
         coverage = inventory_coverage_errors(rows, json.loads(args.inventory.read_text())) if args.inventory else []
+        if args.workspace_shell or args.account_menu:
+            coverage.extend(workspace_shell_errors(rows, account=args.account_menu))
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2

@@ -145,3 +145,25 @@ class PreflightTests(unittest.TestCase):
     def test_inventory_malformed_or_duplicate_rejected(self):
         for bad in ([], ["Select","Select"], [""], [42], "Select"):
             with self.assertRaises(ValueError): inventory_coverage_errors([self.row],bad)
+
+
+class WorkspaceFamilyTests(unittest.TestCase):
+    def test_merged_guard_navigation_does_not_cover_sidebar(self):
+        from check_component_preflight import workspace_shell_errors
+        rows=[{"capability":"guard and navigation","owner":"Radix Dialog"}]
+        self.assertEqual(len(workspace_shell_errors(rows,account=True)),3)
+    def test_distinct_families_and_binding_intent(self):
+        from check_component_preflight import workspace_shell_errors
+        rows=[{"family":"workspace-sidebar","owner":"shadcn sidebar-07","render_bindings":[{"tag":"S.SidebarProvider"},{"tag":"S.Sidebar"}]},{"family":"mobile-navigation","owner":"shadcn Sheet","render_bindings":[{"tag":"Sheet"}]},{"family":"account-menu","owner":"shadcn DropdownMenu","render_bindings":[{"tag":"DropdownMenu"}]}]
+        self.assertEqual(workspace_shell_errors(rows,account=True),[])
+        rows[0]["render_bindings"].pop()
+        self.assertIn("SidebarProvider AND Sidebar",workspace_shell_errors(rows,account=True)[0])
+    def test_reject_custom_named_family(self):
+        from check_component_preflight import workspace_shell_errors
+        errors=workspace_shell_errors([{"family":"workspace-sidebar","owner":"custom aside","render_bindings":[{"tag":"SidebarProvider"},{"tag":"Sidebar"}]}])
+        self.assertTrue(any("maintained shadcn" in e for e in errors))
+    def test_deviation_requires_reason_and_binding(self):
+        from check_component_preflight import workspace_shell_errors
+        errors=workspace_shell_errors([{"family":"workspace-sidebar","owner":"custom","deviation_approved":True}])
+        self.assertTrue(any("scoped reason" in e for e in errors))
+        self.assertTrue(any("caller binding" in e for e in errors))
