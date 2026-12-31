@@ -226,6 +226,8 @@ flowchart TD
 
 - Added observed duplicate-decision prevention: two separate confirmations of an unchanged scoped reviewed outcome must not append another business event unless intentional re-submission is part of the contract. Verified private model and browser retest; independent transfer pending.
 
+- Added clean scope-change destination acceptance: clearing a detail target must return a useful scoped view or explicit recovery, not an empty shell. Private test preserved dirty guard and same-ID scope independence.
+
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
 ## Visual reference library
