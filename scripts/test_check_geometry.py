@@ -26,6 +26,25 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(self.cases(dict(name="small delta",kind="alignment",positions=[100,100.25,100.4],tolerance=.5),
                                     dict(name="wrapped title",kind="alignment",positions=[228,242,228],tolerance=1)), [True,False])
 
+    def test_feedback_clearance_actual_feedback_and_real_sampled_identity(self):
+        base = dict(name="active", kind="feedback-clearance", viewport=box(0,0,320,520),
+                    target=box(20,100,120,144), receipt=box(12,340,308,515),
+                    expected_target="next", feedback_active=True, operation_scroll=0, scripted_scroll=False,
+                    hits=[dict(point=k,x=x,y=y,target="next") for k,x,y in
+                          [("center",70,122),("left",35,122),("right",105,122),("top",70,106.6),("bottom",70,137.4)]])
+        blocked = [dict(h,target="Undo") if h["point"]=="center" else h for h in base["hits"]]
+        self.assertEqual(self.cases(base, dict(base,name="Undo intercepted",hits=blocked),
+                                    dict(base,name="expired",feedback_active=False),
+                                    dict(base,name="scroll rescue",scripted_scroll=True),
+                                    dict(base,name="clipped",viewport=box(0,0,100,520))),
+                         [True,False,False,False,False])
+        with self.assertRaises(ValueError):
+            checks([dict(base,hits=base["hits"][:4])])
+        with self.assertRaises(ValueError):
+            checks([dict(base,hits=[dict(h,x=70) for h in base["hits"]])])
+        with self.assertRaises(ValueError):
+            checks([dict(base,hits=[base["hits"][0]]*5)])
+
     def test_target_threshold_is_exact_not_rounded(self):
         self.assertEqual(self.cases(dict(name="at limit",kind="target",rect=box(0,0,24,24),minimum=24),
                                     dict(name="near miss",kind="target",rect=box(0,0,23.99,24),minimum=24),

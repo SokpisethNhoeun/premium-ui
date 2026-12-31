@@ -50,6 +50,7 @@ def checks(cases):
         fields = {"name", "kind"}
         allowed = {
             "width": ({"client", "scroll"}, {"tolerance"}),
+            "feedback-clearance": ({"viewport", "target", "receipt", "expected_target", "feedback_active", "operation_scroll", "scripted_scroll", "hits"}, set()),
             "overlay-stability": ({"viewport", "overlay", "background_before", "background_open", "background_after", "anchor_max_top", "scroll_before", "scroll_after"}, {"tolerance"}),
             "overlay-scroll": ({"scroll_before", "scroll_open", "scroll_after", "layout_before", "layout_open", "layout_after"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
@@ -73,6 +74,45 @@ def checks(cases):
                 raise ValueError(f"{name}: widths must be positive")
             excess = max(0.0, scroll-client)
             passed, detail = excess <= tol, f"overflow {excess:g}px (allowed {tol:g}px)"
+        elif kind == "feedback-clearance":
+            # Sample actual rendered hit targets with one expanded receipt, at the
+            # operation-produced scroll position. This is a checker, not a browser recorder.
+            vl, vt, vr, vb = rect(case["viewport"], f"{name}.viewport")
+            l, t, r, b = rect(case["target"], f"{name}.target")
+            rect(case["receipt"], f"{name}.receipt")
+            scroll = number(case["operation_scroll"], f"{name}.operation_scroll", 0)
+            for key in ("feedback_active", "scripted_scroll"):
+                if not isinstance(case[key], bool):
+                    raise ValueError(f"{name}.{key} must be a boolean")
+            expected = case["expected_target"]
+            if not isinstance(expected, str) or not expected.strip():
+                raise ValueError(f"{name}: expected target identity required")
+            hits = case["hits"]
+            if not isinstance(hits, list) or len(hits) != 5:
+                raise ValueError(f"{name}: five actual center/axis-flank hit observations required")
+            centers = {"center": (.5, .5), "left": (.15, .5), "right": (.85, .5),
+                       "top": (.5, .15), "bottom": (.5, .85)}
+            seen_points, misses = set(), []
+            for hit in hits:
+                if not isinstance(hit, dict) or set(hit) != {"point", "x", "y", "target"}:
+                    raise ValueError(f"{name}: invalid hit observation")
+                point = hit["point"]
+                if not isinstance(point, str) or point not in centers or point in seen_points:
+                    raise ValueError(f"{name}: distinct named hit points required")
+                seen_points.add(point)
+                x, y = number(hit["x"], f"{name}.{point}.x"), number(hit["y"], f"{name}.{point}.y")
+                fx, fy = centers[point]
+                if max(abs(x-(l+(r-l)*fx)), abs(y-(t+(b-t)*fy))) > .75:
+                    raise ValueError(f"{name}.{point}: sampled coordinates do not match current target")
+                actual = hit["target"]
+                if not isinstance(actual, str) or not actual.strip():
+                    raise ValueError(f"{name}.{point}: actual target identity required (use 'none' if absent)")
+                if actual != expected:
+                    misses.append(point + "→" + actual)
+            contained = vl <= l and vt <= t and r <= vr and b <= vb
+            passed = contained and case["feedback_active"] and not case["scripted_scroll"] and not misses
+            detail = (f"actual expanded feedback={case['feedback_active']}; operation scroll={scroll:g}px; "
+                      f"target contained={contained}; five sampled hits; misses: {', '.join(misses) or 'none'}")
         elif kind == "overlay-stability":
             vl,vt,vr,vb = rect(case["viewport"], f"{name}.viewport")
             ol,ot,orr,ob = rect(case["overlay"], f"{name}.overlay")
@@ -191,7 +231,7 @@ def main(argv=None):
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
-        "Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
+        "feedback-clearance requires viewport, target, receipt rects, expected_target, feedback_active, operation_scroll, scripted_scroll and five actual hit objects (point,x,y,target) at center/axis flanks. See acceptance workflow; this does not execute or replace real pointer tests. Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")
     args = parser.parse_args(argv)
     try:
