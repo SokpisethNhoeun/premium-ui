@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Statistics references | Added portable 28-preview anatomy/geometry atlas with exact public links and explicit access limits |
 | Async rejection | Added R90 precise field attribution and pending draft/focus gates; recorded R16 and R42 recurrences |
 | Modal validation | Strengthened R27/A06 active-dialog errors, field association and real correction focus |
 | Decimal quantity | Added R89 exact-decimal parsing and unit-specific validation; verified R88 scoped independent transfer |
