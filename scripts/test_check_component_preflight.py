@@ -110,3 +110,25 @@ class PreflightTests(unittest.TestCase):
     def test_render_binding_caller_must_import_owner(self):
         (self.root/"app.tsx").write_text('export const Form=()=> <Select/>')
         self.assertFalse(checks(self.root,[self.render_row()],require_bindings=True)[0][1])
+
+    def stylesheet_row(self, text):
+        css = self.root / "globals.css"
+        css.write_text(text)
+        return {**self.row, "stylesheet_bindings": [{"source":"globals.css","import":"@radix-ui/react-select/styles.css"}]}
+
+    def test_stylesheet_import_present(self):
+        row = self.stylesheet_row('@import "@radix-ui/react-select/styles.css";')
+        self.assertTrue(checks(self.root, [row])[0][1])
+
+    def test_stylesheet_import_missing_or_commented(self):
+        row = self.stylesheet_row('/* @import "@radix-ui/react-select/styles.css"; */')
+        self.assertFalse(checks(self.root, [row])[0][1])
+
+    def test_stylesheet_package_not_in_plan(self):
+        row = self.stylesheet_row('@import "@radix-ui/react-select/styles.css";')
+        row["packages"] = {}
+        self.assertFalse(checks(self.root, [row])[0][1])
+
+    def test_stylesheet_url_syntax(self):
+        row = self.stylesheet_row('@import url("@radix-ui/react-select/styles.css");')
+        self.assertTrue(checks(self.root, [row])[0][1])

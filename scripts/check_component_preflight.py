@@ -59,6 +59,30 @@ def render_binding_errors(root, bindings):
             errors.append(f"<{tag}>: no apparent static JSX invocation in {binding['source']}")
     return errors
 
+def stylesheet_binding_errors(root, bindings, packages):
+    """Lexical verification of planned package CSS imports; not build or animation proof."""
+    if not isinstance(bindings, list):
+        raise ValueError("stylesheet_bindings must be a list")
+    errors = []
+    for binding in bindings:
+        if not isinstance(binding, dict) or set(binding) != {"source", "import"}:
+            raise ValueError("stylesheet_binding requires source and import")
+        name = binding["import"]
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("stylesheet_binding.import must be nonempty")
+        if not any(name == package or name.startswith(package + "/") for package in packages):
+            errors.append(f"{name}: stylesheet package/version not recorded in owner plan")
+        file = source_path(root, binding["source"])
+        if not file.is_file() or file.suffix.lower() != ".css":
+            errors.append(f"{binding['source']}: planned CSS source missing")
+            continue
+        source = re.sub(r"/\*.*?\*/", "", file.read_text(), flags=re.S)
+        imports = re.findall(r"""@import\s+(?:url\(\s*)?['"]([^'"]+)['"]""", source)
+        if name not in imports:
+            errors.append(f"{name}: no apparent CSS @import in {binding['source']}")
+    return errors
+
+
 def top_sheet_errors(root, binding):
     """Lexical guard for the documented static shadcn Dialog caller variant.
     Does not parse dynamic class composition or establish rendered geometry.
@@ -110,6 +134,8 @@ def checks(root, rows, require_bindings=False):
         if not isinstance(capability, str) or not capability.strip():
             raise ValueError("Each owner requires a capability")
         errors = []
+        if "stylesheet_bindings" in row:
+            errors.extend(stylesheet_binding_errors(root, row["stylesheet_bindings"], row.get("packages", {})))
         if "top_sheet_binding" in row:
             errors.extend(top_sheet_errors(root, row["top_sheet_binding"]))
         for name, expected in row.get("packages", {}).items():
