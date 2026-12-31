@@ -5,6 +5,7 @@ JSON list of cases with label, kind, expected and observed objects.
 named-role: expected {role,name}; observed {role,name,exposed:true}
 count: both {value: nonnegative integer}
 target-message: expected {target,operation}; observed {message}
+confirmation-intent: expected {target,operation,consequence}; observed {title,body,action,visible}; actual topmost confirmation identifies the target, specific operation and consequence
 focus: both {name}, observed {exposed:true}
 focus-path: both {steps:[{role,name}]}, observed each {exposed,visible} booleans
 draft-state: both {target,confirmed,draft,marked_unsaved,retry_visible}; exact values and explicit visible states
@@ -48,6 +49,16 @@ def evaluate(case):
     elif kind == "target-message":
         message = norm(observed["message"])
         ok = norm(expected["target"]) in message and norm(expected["operation"]) in message
+    elif kind == "confirmation-intent":
+        target, operation, consequence = (norm(expected[k]) for k in ("target", "operation", "consequence"))
+        title, body, action = (norm(observed[k]) for k in ("title", "body", "action"))
+        if type(observed["visible"]) is not bool:
+            raise ValueError("confirmation-intent requires explicit visible evidence")
+        # The operation must be recognizable in the title or confirming action,
+        # not merely inferred from the preceding click or generic body copy.
+        ok = (observed["visible"] and target in f"{title} {body}"
+              and (operation in title or operation in action)
+              and consequence in body)
     elif kind == "draft-state":
         keys = ("target", "confirmed", "draft", "marked_unsaved", "retry_visible")
         for obj in (expected, observed):

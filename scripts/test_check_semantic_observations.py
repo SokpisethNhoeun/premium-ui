@@ -18,6 +18,20 @@ class Observations(unittest.TestCase):
     def test_target(self):
         self.assertTrue(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry North Gallery"}))
         self.assertFalse(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry same change"}))
+    def test_confirmation_intent_rejects_generic_change(self):
+        expected=dict(target="FX-101", operation="Record decision", consequence="mark as scheduled")
+        actual=dict(title="Confirm change · FX-101", body="Apply this change to the selected fixture in the local session?", action="Confirm change", visible=True)
+        self.assertFalse(self.check("confirmation-intent",expected,actual))
+        good=dict(title="Record decision · FX-101",body="This will mark as scheduled in the local session.",action="Record decision",visible=True)
+        self.assertTrue(self.check("confirmation-intent",expected,good))
+        for wrong in (dict(good,title="Record decision · FX-102"),dict(good,body="Apply this change?"),dict(good,visible=False)):
+            self.assertFalse(self.check("confirmation-intent",expected,wrong))
+    def test_confirmation_intent_requires_explicit_observation(self):
+        expected=dict(target="A",operation="Approve",consequence="record approval")
+        with self.assertRaises(KeyError):
+            self.check("confirmation-intent",expected,dict(title="Approve A",body="Record approval",action="Approve"))
+        with self.assertRaises(ValueError):
+            self.check("confirmation-intent",expected,dict(title="Approve A",body="Record approval",action="Approve",visible=1))
     def test_focus(self):
         self.assertFalse(self.check("focus",{"name":"Retry"},{"name":"BODY","exposed":False}))
     def test_missing(self):
