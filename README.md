@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Stable next control and modal feedback layers | Actual selection-status insertion and active modal/toast overlap regression; controlled 12/12 stable previous targets and 4/4 full navigation/recovery workflows; fresh independent transfer pending |
 | Progressive rule retrieval | Complete 42-rule quick index, targeted extraction without reading the full interaction reference, three index tests |
 | Cross-screen workflow evidence | Durable Undo after route/expiry and dependent eligibility state→option→mutation proof; two new observation checks |
 | Mobile overlay transform | Tailwind v4 individual translate reset via component class merge; production bounds and pointer checks at four widths; official source transfer verified |
