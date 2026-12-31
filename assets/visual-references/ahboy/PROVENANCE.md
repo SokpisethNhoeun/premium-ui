@@ -1,6 +1,6 @@
 # Ahboy Studio visual references
 
-Captured on 2026-12-31 from the original fictional Ahboy Shop redesign demo V11. The demo explicitly uses synthetic records, simulated assistant responses and no production service or live customer data. These are direct rendered-page captures, converted to WebP; the two mobile boards place original 360 × 700 viewport captures beside each other with labels outside the screenshots. No UI was reconstructed. The desktop images retain their captured dimensions (1353 × 929 or 1363 × 936). The mobile before/after captures reflect their actual rendered scroll states, not a pixel-difference comparison.
+Captured on 2026-12-31 from the original fictional Ahboy Shop redesign demo V11. The demo explicitly uses synthetic records, simulated assistant responses and no production service or live customer data. These are direct rendered-page captures, converted to WebP; the two mobile boards place original 360 × 700 viewport captures beside each other with labels outside the screenshots. The responsive layout board pairs a proportionally resized desktop capture with a native mobile capture, and the button-shape board magnifies two real assistant screenshot crops with external explanatory labels. No UI was reconstructed. The desktop images retain their captured dimensions (1353 × 929 or 1363 × 936). The mobile before/after captures reflect their actual rendered scroll states, not a pixel-difference comparison.
 
 ## Capture identity
 

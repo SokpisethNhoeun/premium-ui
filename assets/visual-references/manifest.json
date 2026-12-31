@@ -1,9 +1,9 @@
 [
   {
     "path": "01-responsive-layout.webp",
-    "sha256": "319f0ad9306500975dbdb7ff60f29b278dd3bdb1e45cfbdd949e441cbf501593",
-    "bytes": 62380,
-    "origin": "Original Premium UI illustrative board"
+    "sha256": "7d56e9a756757b9eabbf1ec18b346f71a879b0521a39035da1442869b93d2b52",
+    "bytes": 73560,
+    "origin": "Actual fictional Ahboy Studio V11 desktop/mobile composition; ahboy/PROVENANCE.md"
   },
   {
     "path": "02-controls-and-choice.webp",
@@ -76,5 +76,11 @@
     "sha256": "1444cacc2e0b831ad504386bb87a77594e9d0e7a01aeee40ce2edc79bd61bab3",
     "bytes": 43080,
     "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+  },
+  {
+    "path": "ahboy/08-button-shape-hierarchy.webp",
+    "sha256": "967738ea831cf549ca508aec3248ceaff4736515763cb78817febe2b90ca4207",
+    "bytes": 25698,
+    "origin": "Original fictional Ahboy Studio V11 actual screenshot details; ahboy/PROVENANCE.md"
   }
 ]
