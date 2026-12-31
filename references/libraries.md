@@ -1,6 +1,6 @@
 # Library selection catalog
 
-Choose automatically by role, not quantity.
+Choose automatically by role, not quantity. Use the [component and product-block composition catalog](component-composition.md) to identify meaningful variants and complete product workflows; these are original curated decisions, not a second library or a wholesale vendor import.
 
 ## Automatic selection
 1. Inspect the existing framework, dependencies, supported browsers, workflow and accessibility requirements. Preserve a compatible existing stack for maintenance; for an explicitly authorized full UI redesign, choose a compatible replacement using the existing-project migration guidance.
