@@ -42,4 +42,33 @@ class Tests(unittest.TestCase):
     def test_no_actual_change_declared(self):
         x=fixture();x["initial_changes"]={"owner":"Mina"}
         with self.assertRaisesRegex(ValueError,"actually change"):evaluate(x)
+    def test_noop_required(self):
+        with self.assertRaisesRegex(ValueError,"unchanged resubmission"): evaluate(fixture(),require_noop=True)
+    def test_noop_and_ordered_history(self):
+        x=fixture()
+        x["no_op_replayed"]=copy.deepcopy(x["reloaded"])
+        for k in ["before","accepted","later_accepted","recovered","reloaded","no_op_replayed"]:
+            x[k]["events"]=["event:"+str(i) for i in range(x[k]["event_count"])]
+        self.assertTrue(evaluate(x,require_noop=True)["pass"])
+        x["no_op_replayed"]["event_count"]+=1;x["no_op_replayed"]["events"].append("spurious")
+        self.assertFalse(evaluate(x,require_noop=True)["steps"]["unchanged_resubmit_no_write"])
+    def test_same_count_changed_history_fails(self):
+        x=fixture()
+        for k in ["before","accepted","later_accepted","recovered","reloaded"]:
+            x[k]["events"]=["event:"+str(i) for i in range(x[k]["event_count"])]
+        x["reloaded"]["events"][0]="replaced"
+        self.assertFalse(evaluate(x)["steps"]["append_only_event_identity"])
+    def test_single_explicit_scope_not_full(self):
+        x=fixture(); x["record_scope"]="single"
+        for k in ["before","accepted","later_accepted","recovered","reloaded"]:
+            del x[k]["records"]["B"]
+        with self.assertRaisesRegex(ValueError,"single-record"): evaluate(x)
+        self.assertEqual(evaluate(x,allow_single_record=True)["record_scope"],"single")
+        self.assertTrue(evaluate(x,allow_single_record=True)["pass"])
+    def test_no_fake_single_scope(self):
+        x=fixture();x["record_scope"]="single"
+        with self.assertRaisesRegex(ValueError,"single-record map"): evaluate(x,allow_single_record=True)
+    def test_history_missing_required(self):
+        x=fixture();x["no_op_replayed"]=copy.deepcopy(x["reloaded"])
+        with self.assertRaisesRegex(ValueError,"ordered unique"):evaluate(x,require_noop=True)
 if __name__=="__main__":unittest.main()
