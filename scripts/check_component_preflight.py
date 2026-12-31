@@ -240,6 +240,34 @@ def workspace_shell_errors(rows, account=False):
             errors.append(f"{family}: matching actual owner caller binding required")
     return errors
 
+def temporal_modal_errors(root, rows):
+    """Narrow lexical guard for documented HeroUI 3 / shadcn RangePicker integration.
+
+    Only use for a fresh compatible HeroUI v3 picker nested in Radix Dialog.
+    A different maintained integration needs explicit reviewed manual evidence.
+    Actual pointer, focus, clipping and calendar semantics still require browser QA.
+    """
+    matches=[r for r in rows if r.get("family")=="date-range-picker"]
+    if len(matches)!=1: return ["HeroUI v3 modal: exactly one date-range-picker owner row required"]
+    row=matches[0]
+    if row.get("deviation_approved") is True:
+        if not isinstance(row.get("deviation_reason"),str) or not row["deviation_reason"].strip() or not row.get("render_bindings"):
+            return ["HeroUI v3 modal: approved alternative requires scoped reason and caller bindings"]
+        return []
+    version=row.get("packages",{}).get("@heroui/react","")
+    if not isinstance(version,str) or not re.match(r"^3\.",version): return ["HeroUI v3 modal: actual compatible installed major3 version required"]
+    b=row.get("temporal_modal_binding")
+    if not isinstance(b,dict) or set(b)!={"source","portal_ref","portal_setter"}:return ["HeroUI v3 modal: actual temporal_modal_binding source/portal_ref/portal_setter required"]
+    ref,setter=b["portal_ref"],b["portal_setter"]
+    if any(not isinstance(x,str) or not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]*",x) for x in (ref,setter)):raise ValueError("Temporal portal names must be simple JSX binding identifiers")
+    source=source_path(Path(root).resolve(),b["source"])
+    if not source.is_file():return ["HeroUI v3 modal: caller source missing"]
+    text=without_comments(source.read_text());r=re.escape(ref);s=re.escape(setter);errors=[]
+    if not re.search(r"\[\s*"+r+r"\s*,\s*"+s+r"\s*\]\s*=\s*useState",text):errors.append("temporal portal ref/setter state binding missing")
+    if not re.search(r"<DialogContent\b[^>]*\bref\s*=\s*\{\s*"+s+r"\s*\}",text):errors.append("actual DialogContent ref={portal_setter} binding missing")
+    if not re.search(r"<DateRangePicker\.Popover\b[^>]*\bUNSTABLE_portalContainer\s*=\s*\{\s*"+r+r"(?:\s*\?\?\s*undefined)?\s*\}",text):errors.append("actual nested DateRangePicker.Popover portal binding missing")
+    return errors
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -248,6 +276,7 @@ def main(argv=None):
     parser.add_argument("--inventory", type=Path, help="Independent JSON list of applicable capability names from the screen/action inventory")
     parser.add_argument("--workspace-shell", action="store_true", help="Require distinct canonical sidebar and mobile-navigation owner rows for a fresh compatible workspace")
     parser.add_argument("--account-menu", action="store_true", help="Also require distinct account-menu owner row; implies workspace-shell")
+    parser.add_argument("--heroui-v3-range-modal", action="store_true", help="Require actual documented HeroUI v3 range popover portal binding inside a maintained Radix modal")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
@@ -257,6 +286,8 @@ def main(argv=None):
         coverage = inventory_coverage_errors(rows, json.loads(args.inventory.read_text())) if args.inventory else []
         if args.workspace_shell or args.account_menu:
             coverage.extend(workspace_shell_errors(rows, account=args.account_menu))
+        if args.heroui_v3_range_modal:
+            coverage.extend(temporal_modal_errors(args.project, rows))
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2

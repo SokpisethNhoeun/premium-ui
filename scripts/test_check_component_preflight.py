@@ -167,3 +167,25 @@ class WorkspaceFamilyTests(unittest.TestCase):
         errors=workspace_shell_errors([{"family":"workspace-sidebar","owner":"custom","deviation_approved":True}])
         self.assertTrue(any("scoped reason" in e for e in errors))
         self.assertTrue(any("caller binding" in e for e in errors))
+
+
+class TemporalModalBindingTests(unittest.TestCase):
+    def test_actual_scoped_portal(self):
+        from check_component_preflight import temporal_modal_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx";p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={setPortal}><DateRangePicker.Popover UNSTABLE_portalContainer={portal ?? undefined}/></DialogContent>")
+            row={"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"},"temporal_modal_binding":{"source":"Range.tsx","portal_ref":"portal","portal_setter":"setPortal"}}
+            self.assertEqual(temporal_modal_errors(td,[row]),[])
+            p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={setPortal}><DateRangePicker.Popover/></DialogContent>")
+            self.assertTrue(any("Popover portal" in e for e in temporal_modal_errors(td,[row])))
+    def test_missing_binding_does_not_pass(self):
+        from check_component_preflight import temporal_modal_errors
+        self.assertTrue(temporal_modal_errors('.', [{"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"}}]))
+    def test_version_scope(self):
+        from check_component_preflight import temporal_modal_errors
+        self.assertTrue(any("major3" in e for e in temporal_modal_errors('.', [{"family":"date-range-picker","packages":{"@heroui/react":"4.0.0"}}])))
+    def test_documented_alternative_requires_reason(self):
+        from check_component_preflight import temporal_modal_errors
+        self.assertTrue(temporal_modal_errors('.', [{"family":"date-range-picker","deviation_approved":True}]))
