@@ -547,3 +547,5 @@ Controlled Manufacturing follow-up clean production run: committed owner Select 
 - R133: nested main landmarks: two frozen apps rendered SidebarInset main plus inner main. Use one actual main landmark with inner section/div and verify role count and safe destination focus.
 - R134: selecting current route in mobile Sheet leaves the actual Sheet/Overlay active despite same URL. Verify intentional close after same-view selection without draft/history change, and distinct changed-route destination focus.
 - R135: collapsed account text protrudes past rail; actual Community Health right48 vs label right132.44. Verify clipped/hide/truncate appropriate to official collapsed layout, named account trigger, popup and content hit.
+
+- Latest Civic frozen independent actual expanded next-route intercept on short viewport sometimes hit Undo itself, changing authority unintentionally. Same R102 overlap root cause; acceptance must assert no unintended action as well as route/guard. Mandatory shared owner-transfer preflight added before replication; new checker consumes actual event/authority observations.
