@@ -74,3 +74,16 @@ class PreflightTests(unittest.TestCase):
         self.source.write_text("// import * as S from '@radix-ui/react-select';\n/* import x from '@radix-ui/react-select'; */")
         row = {**self.row, "implementation_sources": ["components/ui/select.tsx"], "required_imports": ["@radix-ui/react-select"]}
         self.assertFalse(checks(self.root, [row], require_bindings=True)[0][1])
+
+    def test_top_sheet_literal_requires_caller_center_override(self):
+        self.source.write_text('<DialogContent className="navsheet"/>')
+        row = {**self.row, "top_sheet_binding":{"source":"components/ui/select.tsx","marker":"navsheet"}}
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_top_sheet_literal_variant_passes(self):
+        self.source.write_text('<DialogContent className="navsheet top-2 left-2 right-2 translate-x-0 translate-y-0 w-auto max-w-none"/>')
+        row = {**self.row, "top_sheet_binding":{"source":"components/ui/select.tsx","marker":"navsheet"}}
+        self.assertTrue(checks(self.root,[row])[0][1])
+    def test_top_sheet_literal_rejects_residual_center(self):
+        self.source.write_text('<DialogContent className="navsheet top-2 left-2 right-2 translate-x-0 translate-y-0 translate-x-[-50%] w-auto max-w-none"/>')
+        row = {**self.row, "top_sheet_binding":{"source":"components/ui/select.tsx","marker":"navsheet"}}
+        self.assertFalse(checks(self.root,[row])[0][1])

@@ -30,6 +30,37 @@ def apparent_imports(text):
     text = re.sub(r"(?m)^\s*//[^\n]*", "", text)
     return set(IMPORT.findall(text))
 
+def top_sheet_errors(root, binding):
+    """Lexical guard for the documented static shadcn Dialog caller variant.
+    Does not parse dynamic class composition or establish rendered geometry.
+    """
+    if not isinstance(binding, dict) or set(binding) != {"source", "marker"}:
+        raise ValueError("top_sheet_binding requires source and marker")
+    marker = binding["marker"]
+    if not isinstance(marker, str) or not marker or any(c.isspace() for c in marker):
+        raise ValueError("top_sheet_binding.marker must be one class token")
+    path = source_path(root, binding["source"])
+    if not path.is_file():
+        return ["Top-sheet caller source missing"]
+    # Match literal className directly on DialogContent; dynamic variants require manual verification.
+    text = re.sub(r"/\*.*?\*/", "", path.read_text(), flags=re.S)
+    text = re.sub(r"(?m)^\s*//[^\n]*", "", text)
+    matches = [m[1].split() for m in re.findall(r"""<DialogContent\b[^>]*?\bclassName\s*=\s*(['"])(.*?)\1""", text, flags=re.S) if marker in m[1].split()]
+    if len(matches) != 1:
+        return ["Expected exactly one literal DialogContent caller with top-sheet marker; dynamic/ambiguous variant requires manual verification"]
+    tokens = set(matches[0])
+    errors = []
+    for token in ("translate-x-0", "translate-y-0", "w-auto"):
+        if token not in tokens:
+            errors.append(f"Top-sheet caller missing {token}; do not layer CSS transform/translate over centered defaults")
+    for prefix in ("top-", "left-", "right-", "max-w-"):
+        if not any(t.startswith(prefix) for t in tokens):
+            errors.append(f"Top-sheet caller missing explicit {prefix} variant")
+    if any("-50%" in t and (t.startswith("translate-") or t.startswith("top-") or t.startswith("left-")) for t in tokens):
+        errors.append("Top-sheet caller still declares a center translation/position")
+    return errors
+
+
 def checks(root, rows, require_bindings=False):
     root = Path(root).resolve()
     package_file = root / "package.json"
@@ -50,6 +81,8 @@ def checks(root, rows, require_bindings=False):
         if not isinstance(capability, str) or not capability.strip():
             raise ValueError("Each owner requires a capability")
         errors = []
+        if "top_sheet_binding" in row:
+            errors.extend(top_sheet_errors(root, row["top_sheet_binding"]))
         for name, expected in row.get("packages", {}).items():
             if not isinstance(name, str) or not PACKAGE.fullmatch(name) or any(part in {".", ".."} for part in name.split("/")):
                 raise ValueError(f"Invalid package name: {name}")

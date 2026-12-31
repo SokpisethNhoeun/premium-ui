@@ -39,3 +39,5 @@ For rich selection, keep shadcn Select as the default for bounded single-choice 
 
 Use a single shared semantic token layer (surface, text, muted, border, accent, semantic status), one component style and one icon family. Compose familiar library components into domain flows rather than recreating primitives. If a library does not support the necessary behavior, prefer its own accessible primitives, then a narrow audited fallback. Do not mix every candidate simply to increase dependency count.
 
+
+For the documented static shadcn/Tailwind mobile top-sheet caller, include top_sheet_binding with source (relative implementation code) and marker (unique literal class token) in the chosen capability row. Run the same preflight before build; the optional lexical check rejects missing explicit zero x/y translation, anchor and width overrides. Dynamic class variants need actual manual source merge proof and rendered QA. See [mobile navigation recipe](temporal-overlay-recipes.md).
