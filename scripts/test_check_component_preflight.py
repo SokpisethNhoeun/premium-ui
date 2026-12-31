@@ -88,6 +88,33 @@ class PreflightTests(unittest.TestCase):
         row = {**self.row, "top_sheet_binding":{"source":"components/ui/select.tsx","marker":"navsheet"}}
         self.assertFalse(checks(self.root,[row])[0][1])
 
+    def sheet_top_row(self,side="top",owner_branch="inset-x-0 top-0 h-auto"):
+        self.source.write_text('function SheetContent({side}){return side === "top" && "'+owner_branch+'"}')
+        caller=self.root/"sidebar.tsx"
+        caller.write_text('import { SheetContent } from "./components/ui/select"; <SheetContent className="navsheet [&>button]:hidden" style={{width:1}} side="'+side+'"/>')
+        return {**self.row,"top_sheet_binding":{"source":"sidebar.tsx","marker":"navsheet","kind":"sheet-side-top","owner_source":"components/ui/select.tsx","owner_import":"./components/ui/select"}}
+    def test_sheet_side_top_official_literal(self):
+        self.assertTrue(checks(self.root,[self.sheet_top_row()])[0][1])
+    def test_sheet_side_right_rejected(self):
+        self.assertFalse(checks(self.root,[self.sheet_top_row("right")])[0][1])
+    def test_sheet_side_owner_top_branch_missing_anchor(self):
+        self.assertFalse(checks(self.root,[self.sheet_top_row(owner_branch="bottom-0")])[0][1])
+    def test_sheet_side_top_owner_import_mismatch(self):
+        row=self.sheet_top_row();row["top_sheet_binding"]["owner_import"]="./components/ui/different"
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_wrong_alias(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text().replace("{ SheetContent }","{ Another as SheetContent }"))
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_dynamic_variant_requires_manual(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text().replace('side="top"','side={currentSide}'))
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_duplicate_marker(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text()+'<SheetContent className="navsheet" side="top"/>')
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_residual_center(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text().replace('navsheet','navsheet translate-x-[-50%]'))
+        self.assertFalse(checks(self.root,[row])[0][1])
+
     def test_source_distributed_binding_requires_caller_import(self):
         row = {**self.row, "packages":{}, "source_required":True, "implementation_sources":["components/ui/select.tsx"]}
         self.assertFalse(checks(self.root,[row],require_bindings=True)[0][1])

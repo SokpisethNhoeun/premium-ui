@@ -3,7 +3,7 @@
 
 The manifest is an agent-recorded plan, not a dependency resolver. A pass proves
 selected component files/direct package declarations and installed metadata only.
-Optional --bindings checks named code files, apparent non-type-only import specifiers and explicit static JSX caller tags. Neither mode proves API compatibility, runtime use, hydration, build, licensing or UI.
+Optional --bindings checks named code files, apparent non-type-only import specifiers and explicit static JSX caller tags. Top-sheet bindings support the documented centered Dialog adapter or explicit sheet-side-top kind with named actual owner source/import. Neither mode proves API compatibility, runtime use, hydration, build, licensing or UI.
 """
 import argparse
 import json
@@ -83,12 +83,80 @@ def stylesheet_binding_errors(root, bindings, packages):
     return errors
 
 
+def jsx_opening_tags(text, tag):
+    """Static opening tag scanner; respect quoted attributes and JSX braces.
+    Not a JS parser; dynamic/ambiguous callers still need manual proof.
+    """
+    tags=[]
+    for m in re.finditer(r"<"+re.escape(tag)+r"(?=[\s/>])",text):
+        quote=None; escaped=False; depth=0
+        for i in range(m.end(),len(text)):
+            c=text[i]
+            if quote:
+                if escaped:escaped=False
+                elif c=="\\":escaped=True
+                elif c==quote:quote=None
+            elif c in ("'",'"','`'):quote=c
+            elif c=="{":depth+=1
+            elif c=="}":depth=max(0,depth-1)
+            elif c==">" and depth==0:
+                tags.append(text[m.start():i+1]);break
+    return tags
+
+def sheet_side_top_errors(root,binding):
+    """Compatible official static SheetContent side=top binding, not centered Dialog adapter."""
+    if set(binding)!={"source","marker","kind","owner_source","owner_import"}:
+        raise ValueError("sheet-side-top requires source, marker, kind, owner_source, owner_import")
+    marker=binding["marker"]; imp=binding["owner_import"]
+    if not isinstance(marker,str) or not marker or any(c.isspace() for c in marker):
+        raise ValueError("top-sheet marker must be one class token")
+    if not isinstance(imp,str) or not imp:
+        raise ValueError("owner_import must be nonempty")
+    caller=source_path(root,binding["source"]);owner=source_path(root,binding["owner_source"])
+    if not caller.is_file() or not owner.is_file():return ["Sheet top caller or named owner source missing"]
+    stem=owner.with_suffix("")
+    if imp.startswith("@/"):
+        mapped=(root/imp[2:]).resolve()
+    elif imp.startswith("."):
+        mapped=(caller.parent/imp).resolve()
+    else:
+        return ["Sheet owner alias requires manual source resolution"]
+    if mapped!=stem:return ["Sheet owner import does not resolve to the named source"]
+    t=without_comments(caller.read_text());o=without_comments(owner.read_text())
+    imports=re.findall(r"""\bimport\s*\{([^}]*)\}\s*from\s*(['"])"""+re.escape(imp)+r"""\2""",t,re.S)
+    imported=any(any(part.strip()=="SheetContent" for part in names.split(",")) for names,_ in imports)
+    errors=[]
+    if not imported:errors.append("Actual caller lacks unaliased named SheetContent import from named owner")
+    matches=[]
+    for tag in jsx_opening_tags(t,"SheetContent"):
+        cls=re.search(r"""\bclassName\s*=\s*(['"])(.*?)\1""",tag,re.S)
+        if cls and marker in cls[2].split():matches.append((tag,cls[2].split()))
+    if len(matches)!=1:return errors+["Expected exactly one literal SheetContent top marker caller"]
+    tag,tokens=matches[0]
+    if not re.search(r"""\bside\s*=\s*(['"])top\1""",tag):
+        errors.append("Actual SheetContent must specify literal side=top")
+    # Verify the actual maintained owner's declared top-specific positioning branch.
+    sides=re.findall(r"""\bside\s*===\s*(['"])top\1\s*&&\s*(['"])(.*?)\2""",o,re.S)
+    if not re.search(r"\bfunction\s+SheetContent\b",o) or len(sides)!=1:
+        errors.append("Named owner lacks a single statically verifiable SheetContent top branch")
+    else:
+        branch=set(sides[0][2].split())
+        if not any(x.startswith("top-") for x in branch) or not ("inset-x-0" in branch or (any(x.startswith("left-") for x in branch) and any(x.startswith("right-") for x in branch))):
+            errors.append("Named top-side owner branch lacks explicit top and lateral anchoring")
+    if any(("-50%" in x or "-1/2" in x) and x.startswith(("translate-","top-","left-")) for x in tokens):
+        errors.append("Sheet top caller still declares center translation/position")
+    return errors
+
 def top_sheet_errors(root, binding):
     """Lexical guard for the documented static shadcn Dialog caller variant.
     Does not parse dynamic class composition or establish rendered geometry.
     """
-    if not isinstance(binding, dict) or set(binding) != {"source", "marker"}:
-        raise ValueError("top_sheet_binding requires source and marker")
+    if not isinstance(binding, dict):
+        raise ValueError("top_sheet_binding must be an object")
+    if binding.get("kind")=="sheet-side-top":
+        return sheet_side_top_errors(root,binding)
+    if set(binding) != {"source", "marker"}:
+        raise ValueError("Dialog top_sheet_binding requires source and marker; use sheet-side-top kind for documented SheetContent")
     marker = binding["marker"]
     if not isinstance(marker, str) or not marker or any(c.isspace() for c in marker):
         raise ValueError("top_sheet_binding.marker must be one class token")
