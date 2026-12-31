@@ -10,27 +10,41 @@ import re
 from pathlib import Path
 
 RULE = re.compile(r"^[-*] \*\*(.+?):\*\*")
+HEADING = re.compile(r"^### (.+?)\s*$")
 
 def parse(text):
     rules = {}
-    current = None
     groups = {}
+    current = None
+    heading_mode = False
+    index_open = True
+    def begin(name, line, heading):
+        nonlocal current, heading_mode, index_open
+        if name in rules:
+            raise ValueError("Duplicate rule: " + name)
+        rules[name] = [line]
+        current, heading_mode, index_open = name, heading, False
     for line in text.splitlines():
+        heading = HEADING.match(line)
         match = RULE.match(line)
-        if match:
-            current = match.group(1)
-            if current in rules:
-                raise ValueError("Duplicate rule: "+current)
-            rules[current] = [line]
-        elif current and (line.startswith("  ") or line.startswith("\t")):
-            rules[current].append(line)
-        elif line.startswith("| ") and " | " in line:
+        if heading:
+            begin(heading.group(1), line, True)
+        elif line.startswith("# ") or line.startswith("## "):
+            current, heading_mode = None, False
+        elif match and not heading_mode:
+            begin(match.group(1), line, False)
+        elif index_open and line.startswith("| ") and " | " in line:
             parts = [x.strip() for x in line.strip("|").split("|")]
-            if len(parts)==2 and parts[0] not in ("Task","---"):
+            if len(parts) == 2 and parts[0] not in ("Task", "---"):
+                if parts[0] in groups:
+                    raise ValueError("Duplicate task group: " + parts[0])
                 groups[parts[0]] = [x.strip() for x in parts[1].split(";") if x.strip()]
-        elif line.startswith("#"):
-            current = None
-    return {k:"\n".join(v) for k,v in rules.items()},groups
+        elif current:
+            # Heading rules include their complete prose and nested lists. Bold
+            # bullet rules include continuation text until the next named rule.
+            # Never silently drop newly appended unindented sections.
+            rules[current].append(line)
+    return {k: "\n".join(v).rstrip() for k, v in rules.items()}, groups
 
 def check_index(rules, groups):
     listed = {rule for values in groups.values() for rule in values}

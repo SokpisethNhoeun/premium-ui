@@ -549,3 +549,5 @@ Controlled Manufacturing follow-up clean production run: committed owner Select 
 - R135: collapsed account text protrudes past rail; actual Community Health right48 vs label right132.44. Verify clipped/hide/truncate appropriate to official collapsed layout, named account trigger, popup and content hit.
 
 - Latest Civic frozen independent actual expanded next-route intercept on short viewport sometimes hit Undo itself, changing authority unintentionally. Same R102 overlap root cause; acceptance must assert no unintended action as well as route/guard. Mandatory shared owner-transfer preflight added before replication; new checker consumes actual event/authority observations.
+
+- R136: routing helper accepted index coverage at42 rules but silently dropped all appended `###` rule sections, including the tested Select commit/guard/route recipes. Exact select returned Unknown rule. Parse complete named heading blocks, index each with relevant task(s), include a focused physical-owner task group, and fail coverage for an unindexed new heading. Keep full evidence and use current retrieval before implementation.
