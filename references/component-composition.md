@@ -13,6 +13,11 @@ When the user explicitly requires a component to match an official shadcn or sha
 - Keep a dedicated interactive component lab or test fixture for reusable high-risk variants. Inventory the exact reviewed examples and distinguish verified match, observable deviation, not tested and unavailable/restricted source. A family-level catalog is not evidence that every advertised variant is copied or matched. Never promise unavailable premium variants, and preserve the existing business workflow and accessibility rather than reproducing a defect in a reference.
 - For a specific block (KPI goals, capacity, breakdown, data table, sidebar, dropdown), implement the selected reference structure first; only adapt actual user data and authorized scope. Keep it consistent across the product. Before reusing it in another screen, compare the rendered same component against the reference and confirm all applicable controls work.
 
+### Variant-level acceptance and primitive anatomy
+- Inventory each requested public example by exact variant ID and original URL; show one separately addressable rendered local example per requested ID (not a representative family sample). Distinguish **implemented**, **rendered/interactive checked**, and **matched against source at the same viewport/theme/state**. Do not infer visual parity from a build or overflow check. For restricted examples use only authorized source or an independently authored compatible pattern and record observable deviations.
+- Keep control size and variant dimensions orthogonal: inspect default, outline, ghost and destructive combinations in both themes for text/surface contrast and visible focus. Use the library's actual required primitive nesting for labels/groups/options; verify all example routes render without exceptions, then open, navigate and select the options.
+- For multiple examples of the same control, align the comparable field rows/labels to a common start edge and baseline, not the center of different-height demo cards. Measure corresponding trigger positions and heights; recheck long labels and narrow widths without clipping.
+
 ## Choose components by user's intent
 
 Start with these decisions before scaffolding the main screens:

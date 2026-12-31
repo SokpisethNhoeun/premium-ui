@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Variant-level acceptance | Exact variant ID and source inventory, size/variant contrast, primitive nesting, alignment and route-owned state isolation; R83–R86 documented with directed evidence |
 | Initial release | Library-first workflow, design review, generative UI and interaction-quality gates; 20 advanced UX patterns |
 | Documentation | Added a visual build flow and explicit quality gates |
 | Premium UI | Renamed skill and added automatic library selection based on task fit, compatibility, accessibility, cost and maintenance |
