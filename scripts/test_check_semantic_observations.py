@@ -15,6 +15,24 @@ class Observations(unittest.TestCase):
         self.assertTrue(self.check("count",{"value":2},{"value":2}))
         with self.assertRaises(ValueError):
             self.check("count",{"value":1},{"value":True})
+    def test_workspace_main(self):
+        expected={"path":"/register","heading_name":"Register"}
+        actual=dict(expected,dom_main_count=1,exposed_main_count=1,visible_h1_count=1,heading_in_main=True,nested_main=False)
+        self.assertTrue(self.check("workspace-main",expected,actual))
+        for patch in ({"dom_main_count":2},{"exposed_main_count":0},{"visible_h1_count":2},{"path":"/different"},{"heading_name":"Other"},{"heading_name":None},{"heading_in_main":False},{"nested_main":True}):
+            self.assertFalse(self.check("workspace-main",expected,dict(actual,**patch)))
+    def test_workspace_main_hash_route_identity(self):
+        expected={"path":"/#/register","heading_name":"Register"}
+        actual=dict(expected,dom_main_count=1,exposed_main_count=1,visible_h1_count=1,heading_in_main=True,nested_main=False)
+        self.assertTrue(self.check("workspace-main",expected,actual))
+        self.assertFalse(self.check("workspace-main",expected,dict(actual,path="/")))
+    def test_workspace_main_rejects_missing_or_wrong_types(self):
+        expected={"path":"/register","heading_name":"Register"}
+        actual=dict(expected,dom_main_count=1,exposed_main_count=1,visible_h1_count=1,heading_in_main=True,nested_main=False)
+        for patch in ({"dom_main_count":True},{"nested_main":0}):
+            with self.assertRaises(ValueError):self.check("workspace-main",expected,dict(actual,**patch))
+        actual.pop("heading_in_main")
+        with self.assertRaises(KeyError):self.check("workspace-main",expected,actual)
     def test_target(self):
         self.assertTrue(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry North Gallery"}))
         self.assertFalse(self.check("target-message",{"target":"North Gallery","operation":"Retry"},{"message":"Retry same change"}))

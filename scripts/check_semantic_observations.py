@@ -4,6 +4,7 @@
 JSON list of cases with label, kind, expected and observed objects.
 named-role: expected {role,name}; observed {role,name,exposed:true}
 count: both {value: nonnegative integer}
+workspace-main: expected {path,heading_name}; observed {path,dom_main_count,exposed_main_count,visible_h1_count,heading_name,heading_in_main,nested_main}; path is pathname or pathname+actual hash for a hash-routed workspace; settled single-document workspace must expose exactly one main and one visible named H1, not an arbitrary expected count
 target-message: expected {target,operation}; observed {message}
 confirmation-intent: expected {target,operation,consequence}; observed {title,body,action,visible}; actual topmost confirmation identifies the target, specific operation and consequence
 focus: both {name}, observed {exposed:true}
@@ -43,6 +44,22 @@ def evaluate(case):
         # An actually exposed but unnamed element is negative evidence, not a malformed record.
         ok = (observed.get("exposed") is True and want_role==actual_role and
               isinstance(actual_name,str) and bool(actual_name.strip()) and want_name==norm(actual_name))
+    elif kind == "workspace-main":
+        expected_path, actual_path = expected["path"], observed["path"]
+        if not all(isinstance(p,str) and p.startswith("/") for p in (expected_path,actual_path)):
+            raise ValueError("workspace-main requires actual and expected route path (including hash where applicable)")
+        want = norm(expected["heading_name"])
+        counts = [observed[k] for k in ("dom_main_count","exposed_main_count","visible_h1_count")]
+        if any(type(n) is not int or n < 0 for n in counts):
+            raise ValueError("workspace-main requires nonnegative integer counts")
+        if any(type(observed[k]) is not bool for k in ("heading_in_main","nested_main")):
+            raise ValueError("workspace-main requires explicit actual containment flags")
+        actual = observed["heading_name"]
+        if actual is not None and not isinstance(actual,str):
+            raise ValueError("heading_name must be an actual string or null")
+        ok = (expected_path == actual_path and counts == [1,1,1] and
+              isinstance(actual,str) and bool(actual.strip()) and norm(actual)==want and
+              observed["heading_in_main"] and not observed["nested_main"])
     elif kind == "count":
         a, b = expected["value"], observed["value"]
         if type(a) is not int or type(b) is not int or min(a, b) < 0:
