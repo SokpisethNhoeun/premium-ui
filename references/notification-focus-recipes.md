@@ -18,12 +18,17 @@ Use a tested responsive alternative when a bottom action occupies that area. Tri
 The following is a tested starting point for a finite action in the installed version: use its actual button API and automatic expand, not a hover-only custom anchor or disabled autopilot. Title, stable ID and rollback behavior depend on the real contract. Keep persistent exact-record Restore even after expiry.
 
 ```tsx
-const toastId = sileo.action({
+// The scope/entity/operation token is captured when the cancellation commits.
+const toastId = 'undo:' + scopeId + ':' + id + ':' + operationToken
+if (activeUndoToastId.current) sileo.dismiss(activeUndoToastId.current)
+activeUndoToastId.current = toastId
+sileo.action({
+  id: toastId,
   title: id + ' canceled',
   duration: 6500,
   autopilot: { expand: 100, collapse: 6500 },
   description: <span data-recovery-record={id}>Restore this record any time from the register.</span>,
-  button: { title: 'Undo cancellation', onClick: () => restoreLatest(id, toastId) }
+  button: { title: 'Undo cancellation', onClick: () => restoreLatest(scopeId, id, operationToken, toastId) }
 })
 ```
 
@@ -36,3 +41,9 @@ The Sileo viewport may not exist until a toast is rendered. Observe a stable, ap
 The controlled fixture used a scoped MutationObserver on the stable wrapper, tracking focusin and watching child removal plus expanded/exiting/visible attributes. On an owned action disconnect or disappearance with BODY/document focus, a requestAnimationFrame verifies that focus is still on the document before focusing the stable target. Remove listeners and observer on unmount. If the owner supports a reliable pause-on-keyboard-focus behavior, preserving the action is also valid. Do not use a global query to forcibly take focus on any toast disappearance.
 
 Actual 320/1280 results: auto-expanded Undo reached by three real Tabs with no pointer reveal; Enter restored exact booking and focused its surviving Cancel action. Passive expiry while action focused restored keyboard focus to the canceled record's Restore action without restoring data. Moving focus elsewhere first preserved the user's chosen control after actual expiry. New active toast and navigation hits were reachable in both tested widths. 14/14 selected controlled observations. These are not proof every Sileo animation, keyboard flow or accessibility criterion passes.
+
+## Repeated and overlapping notification identity
+
+In installed Sileo 0.1.6, omitting id reuses the shared default slot, and dismissal schedules removal by that id after its exit animation. A rapid new operation can therefore disappear when the previous instance's removal fires. Give each independent committed recovery occurrence a unique notification ID tied to its immutable scope/entity/operation token; do not use only record ID or an implicit default. Deliberately reuse an ID only for an intended lifecycle update of one operation when the installed API supports it and it is not an exiting instance. Verify the current operation token before acting on a transient callback; old actions must never restore a later cancellation. Do not implement a fake global pointer workaround or mutate the library store.
+
+Unique IDs can create stacked notifications. The tested older stack collapsed its own Undo link from the accessibility tree, so do not assume every stacked action is keyboard reachable. A single active transient recovery policy can dismiss the previous transient notification when a newer recovery is shown, provided all prior exact-record Restore actions remain durable and visible/reachable; use meaningful inline confirmation and don't dismiss the only recovery path. Products that require simultaneous independent transient actions need a tested accessible stack or durable recovery list. Test three immediate repeated cycles of cancel→real Tab/Enter Undo for the same record, then two distinct records in rapid succession, verify the newest transient and older durable recovery, next control hit and unaffected records. The controlled Farm replay: original six sequences all failed second or third because the new action disappeared (10 successful preceding activations); unique per-occurrence IDs plus single-active policy achieved 18/18 genuine rapid Undo activations and 2/2 distinct latest-transient/older-durable recoveries at 320/1280. Unique-ID-only stacked older action failed keyboard reach in both sizes. No independent transfer yet. Check the [Sileo React package repository](https://github.com/hiaaryan/sileo) and installed version's supported id/exit semantics; this is a version-specific observed behavior, not a universal library claim.
