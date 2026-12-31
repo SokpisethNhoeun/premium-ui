@@ -49,3 +49,28 @@ class PreflightTests(unittest.TestCase):
     def test_reject_malformed_sources(self):
         with self.assertRaises(ValueError):
             checks(self.root, [{**self.row, "sources": "components/ui/select.tsx"}])
+    def test_binding_requires_actual_implementation_source(self):
+        self.assertFalse(checks(self.root, [self.row], require_bindings=True)[0][1])
+    def test_installed_but_unimported_owner_fails_binding(self):
+        self.source.write_text("export function Select() { return null; }")
+        row = {**self.row, "implementation_sources": ["components/ui/select.tsx"], "required_imports": ["@radix-ui/react-select"]}
+        self.assertFalse(checks(self.root, [row], require_bindings=True)[0][1])
+    def test_compact_runtime_import_passes(self):
+        self.source.write_text("import*as S from'@radix-ui/react-select'; export const X = S.Root;")
+        row = {**self.row, "implementation_sources": ["components/ui/select.tsx"], "required_imports": ["@radix-ui/react-select"]}
+        self.assertTrue(checks(self.root, [row], require_bindings=True)[0][1])
+    def test_type_only_import_does_not_pass_binding(self):
+        self.source.write_text("import type { SelectProps } from '@radix-ui/react-select';")
+        row = {**self.row, "implementation_sources": ["components/ui/select.tsx"], "required_imports": ["@radix-ui/react-select"]}
+        self.assertFalse(checks(self.root, [row], require_bindings=True)[0][1])
+    def test_reference_note_is_not_component_source(self):
+        note = self.root / "reference.txt"
+        note.write_text("A source reference, not code")
+        row = {**self.row, "sources": ["reference.txt"], "source_required": True}
+        self.assertFalse(checks(self.root, [row])[0][1])
+    def test_source_required_actual_component_file(self):
+        self.assertTrue(checks(self.root, [{**self.row, "source_required": True}])[0][1])
+    def test_comment_is_not_runtime_import(self):
+        self.source.write_text("// import * as S from '@radix-ui/react-select';\n/* import x from '@radix-ui/react-select'; */")
+        row = {**self.row, "implementation_sources": ["components/ui/select.tsx"], "required_imports": ["@radix-ui/react-select"]}
+        self.assertFalse(checks(self.root, [row], require_bindings=True)[0][1])

@@ -3,7 +3,7 @@
 
 The manifest is an agent-recorded plan, not a dependency resolver. A pass proves
 selected component files/direct package declarations and installed metadata only.
-It does not prove API compatibility, imports, hydration, build, licensing or UI.
+Optional --bindings checks named code files and apparent non-type-only import specifiers. Neither mode proves API compatibility, runtime use, hydration, build, licensing or UI.
 """
 import argparse
 import json
@@ -12,7 +12,25 @@ from pathlib import Path
 
 PACKAGE = re.compile(r"^(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]+$")
 
-def checks(root, rows):
+CODE_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".html"}
+IMPORT = re.compile(r"""(?:\b(?:import|export)(?!\s+type\b)\s*(?:[^;]*?\bfrom\s*)?|\b(?:import|require)\s*\(\s*)['"]([^'"]+)['"]""")
+
+def source_path(root, relative):
+    if not isinstance(relative, str) or not relative:
+        raise ValueError("A source path must be a nonempty string")
+    path = Path(relative)
+    target = (root / path).resolve()
+    if path.is_absolute() or ".." in path.parts or not target.is_relative_to(root):
+        raise ValueError(f"Component source must remain in the selected project: {relative}")
+    return target
+
+def apparent_imports(text):
+    # Deliberately a lexical check, not a JavaScript/TypeScript parser.
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    text = re.sub(r"(?m)^\s*//[^\n]*", "", text)
+    return set(IMPORT.findall(text))
+
+def checks(root, rows, require_bindings=False):
     root = Path(root).resolve()
     package_file = root / "package.json"
     package = json.loads(package_file.read_text()) if package_file.is_file() else {}
@@ -47,14 +65,34 @@ def checks(root, rows):
                 if installed != expected:
                     errors.append(f"{name}: installed {installed!r}, planned {expected!r}")
         for relative in row.get("sources", []):
-            if not isinstance(relative, str) or not relative:
-                raise ValueError("A source path must be a nonempty string")
-            path = Path(relative)
-            target = (root / path).resolve()
-            if path.is_absolute() or ".." in path.parts or not target.is_relative_to(root):
-                raise ValueError(f"Component source must remain in the selected project: {relative}")
+            target = source_path(root, relative)
             if not target.is_file():
                 errors.append(f"{relative}: selected component source missing")
+        if "source_required" in row and not isinstance(row["source_required"], bool):
+            raise ValueError("source_required must be a boolean")
+        if row.get("source_required") and not any(source_path(root, p).suffix.lower() in CODE_SUFFIXES for p in row.get("sources", [])):
+            errors.append("Selected source-distributed owner requires actual component code, not a reference note")
+        if require_bindings:
+            implementation = row.get("implementation_sources", [])
+            expected_imports = row.get("required_imports", [])
+            if not isinstance(implementation, list) or not isinstance(expected_imports, list):
+                raise ValueError("implementation_sources and required_imports must be lists")
+            observed = set()
+            if not implementation:
+                errors.append("No implementation source recorded")
+            for relative in implementation:
+                path = source_path(root, relative)
+                if not path.is_file() or path.suffix.lower() not in CODE_SUFFIXES:
+                    errors.append(f"{relative}: implementation code file missing or not code")
+                else:
+                    observed.update(apparent_imports(path.read_text()))
+            if row.get("packages") and not expected_imports:
+                errors.append("No required runtime owner imports recorded")
+            for name in expected_imports:
+                if not isinstance(name, str) or not name.strip():
+                    raise ValueError("Required import names must be nonempty strings")
+                if not any(item == name or item.startswith(name + "/") for item in observed):
+                    errors.append(f"{name}: no apparent runtime import in named implementation sources")
         if not row.get("packages") and not row.get("sources") and owner.lower() != "native":
             errors.append("No local component source or package prerequisite recorded")
         if row.get("required_owner") and row["required_owner"] != owner and not row.get("deviation_approved"):
@@ -66,18 +104,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
     parser.add_argument("plan", type=Path, help="JSON list: capability, owner, packages{name:actual version}, sources[relative paths], optional required_owner/deviation_approved")
+    parser.add_argument("--bindings", action="store_true", help="Also check named implementation_sources and required_imports after build")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
         if not isinstance(rows, list) or not rows:
             raise ValueError("Plan requires at least one capability")
-        results = checks(args.project, rows)
+        results = checks(args.project, rows, require_bindings=args.bindings)
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2
     for capability, passed, errors in results:
-        print(f"{'PASS' if passed else 'BLOCKED'} {capability}: {'; '.join(errors) or 'local prerequisites present'}")
-    print(f"{sum(x[1] for x in results)}/{len(results)} local prerequisite gates passed; actual import/build/render not verified.")
+        detail = '; '.join(errors) or ('local prerequisites and apparent owner imports present' if args.bindings else 'local prerequisites present')
+        print(f"{'PASS' if passed else 'BLOCKED'} {capability}: {detail}")
+    scope = 'local prerequisite and lexical import' if args.bindings else 'local prerequisite'
+    print(f"{sum(x[1] for x in results)}/{len(results)} {scope} gates passed; runtime use/build/render not verified.")
     return 0 if all(x[1] for x in results) else 1
 
 if __name__ == "__main__":
