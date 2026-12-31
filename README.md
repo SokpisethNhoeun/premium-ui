@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Progressive rule retrieval | Complete 42-rule quick index, targeted extraction without reading the full interaction reference, three index tests |
 | Cross-screen workflow evidence | Durable Undo after route/expiry and dependent eligibility state→option→mutation proof; two new observation checks |
 | Mobile overlay transform | Tailwind v4 individual translate reset via component class merge; production bounds and pointer checks at four widths; official source transfer verified |
 | Durable recovery tokens | Created-then-canceled record tested after real toast expiry; exact target restore, consumed token and conflict preservation |
