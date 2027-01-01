@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Ordinary Sheet exit and actual focus settlement | Actual dual-layer ordinary caller preflight, controlled immediate/+240ms physical reopen16/16 with correct new Escape and preserved draft. Separate actual retirement from a premature timing sample. |
 | Version-aware modal release and compact editor/header geometry | Actual guarded H1 corrected16/16 controlled; scoped short-phone whole editor16/16 and full stable source inverse. Installed pointer policy diagnostic and 320px header/hover controlled fixes; fresh ownership32+48 and direct input transfer. |
 | Recovery live-draft ownership and full origin bounds | Frozen correct persisted inverse but wrong visible editor rejected16/16; controlled clean/dirty other editor recovery32/32 with actual clean no-op. Full visible source action and receipt chain16/16 after measured short-height spacing. |
 | Scope closed-layer pointers and full-action lanes | Global closed trigger rejected; controlled actual choice/reopen16/16, direct full typing16/16; measured receipt reserve and actual flank16/16 after genuine local reveal. Fresh no-op and numeral reach16/16 each in two apps; remaining modality/first-target gaps open. |

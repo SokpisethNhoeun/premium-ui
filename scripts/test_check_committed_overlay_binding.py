@@ -54,6 +54,20 @@ class BindingTests(unittest.TestCase):
         self.assertTrue(any("Overlay caller" in e for e in evaluate(self.root,self.row)))
     def test_guard_wrong_ref_rejected(self):
         self.guard_fixture();self.row["caller_ref"]="otherElement";self.assertTrue(evaluate(self.root,self.row))
+    def test_ordinary_sheet_direct_owner_marker(self):
+        self.row.update(purpose="ordinary-sheet-exit",caller_ref="sheetLayer")
+        self.caller.write_text('import {SheetContent} from "./sheet"; const layer=motionOwner+" premium-guard-exit-owner"+(committed?" premium-committed-release":""); const s=<SheetContent ref={sheetLayer} className={layer+" local-sheet"} overlayClassName={layer}/>')
+        self.assertEqual(evaluate(self.root,self.row),[])
+    def test_ordinary_sheet_missing_marker_on_both(self):
+        self.row["purpose"]="ordinary-sheet-exit"
+        self.assertEqual(sum("caller lacks" in e for e in evaluate(self.root,self.row)),2)
+    def test_ordinary_sheet_missing_overlay_marker(self):
+        self.row["purpose"]="ordinary-sheet-exit"
+        self.caller.write_text('import {SheetContent} from "./sheet"; const s=<SheetContent className="premium-guard-exit-owner" overlayClassName="premium-overlay-motion-owner"/>')
+        self.assertEqual(sum("Overlay caller" in e for e in evaluate(self.root,self.row)),1)
+    def test_ordinary_sheet_wrong_kind_raises(self):
+        self.guard_fixture();self.row["purpose"]="ordinary-sheet-exit"
+        with self.assertRaises(ValueError):evaluate(self.root,self.row)
     def test_guard_css_preserves_exit(self):
         f=self.root/"output.css";base='.premium-committed-release[data-state=closed]{pointer-events:none!important}@media(prefers-reduced-motion:reduce){.premium-overlay-motion-owner{animation:none!important}}'
         f.write_text(base+'.premium-guard-exit-owner[data-state=closed]{pointer-events:none!important}')

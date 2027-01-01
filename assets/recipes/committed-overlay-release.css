@@ -19,8 +19,9 @@
   }
 }
 
-/* A specific guard's Keep/edit-dismissal can animate visually after allowing
-   another deliberate navigation. Bind this to both actual guard layers;
+/* A specific guard's Keep/edit-dismissal or ordinary external Sheet exit
+   can animate visually after allowing another deliberate activation. Bind
+   this to both actual owner layers;
    the closed occurrence must not hit-test over the next action. The old body
    lock must actually release, and a new owner keeps normal modal protection.
    Unlike committed-release, this does not suppress the normal exit animation. */
