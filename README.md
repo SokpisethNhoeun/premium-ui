@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Optional receipt-safe scrollport | Measured non-overlapping workspace scrollport; controlled active receipt next/input/Save/Undo12/12 physical and12/12 keyboard, with genuine local reveal only for clipped targets. |
 | Hit-safe ordinary guard animation | Scoped closed guard pointer-only marker and actual selected wrapper/compiled CSS audit. Normal mounted physical guard reentry12/12, reduced retired12/12; exact saved draft and H1. |
 | Actual dual-layer overlay release binding | Added explicit caller and owner-wrapper preflight; controlled immediate destination input8/8 and date Apply→old opener12/12; independent durable recovery/no-op12/12 in each fresh app. |
 | Actual unchanged submit and complete record recovery | Typed whole-record replacement; new real no-op outcome gate separates untouched storage from successful UI acknowledgement. Controlled no-op 12/12, full later-write + recovery desktop4/4. |

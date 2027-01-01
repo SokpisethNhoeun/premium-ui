@@ -1,0 +1,12 @@
+/* Optional small-height collision strategy for a measured actionable receipt.
+   The actual workspace scrollport owns the available block size and a stable
+   product-chosen reserved region, not a guessed library constant. Keep the
+   real receipt outside the clipped scrollport, and verify the actual paint,
+   physical pointer, wheel, keyboard and Undo. Do not apply to all pages. */
+.premium-feedback-safe-scrollport {
+  block-size: max(0px, calc(var(--premium-scrollport-available-block-size) - var(--premium-feedback-reserve)));
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-padding-block-end: 12px;
+}
