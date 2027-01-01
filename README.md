@@ -112,6 +112,8 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Durable keyboard focus, calendar and guard transfer | Separate actual status target corrects post-Restore focus13/13; fresh confirmed mobile Keep/Leave and visible calendar numerals transfer. Fresh date opener and unintended destination scope defects remain open. |
+| Event-time recovery identity | Frozen wrong inverse13/13 rejected; actual named durable pointer13/13 and reload→Tab→Enter13/13 accepted, preserving later edits. Transient collapsed before final click12/13, not credited as transient recovery. |
 | Logical ordinary guard focus and receipt identity | Exact controlled removed mobile invoker → original editor8/8; accepted Leave H1 8/8 with nonempty confirmed data. A separate fresh receipt action was rebound to a later operation13/13 despite five-point hits; semantic identity gate strengthened; controlled correction pending. |
 | Externally opened Sheet occurrence | Generation-scoped actual keyed Sheet root; controlled changed-route input, ordinary return, immediate and 240ms re-open each8/8. |
 | Stable compound Select action lane | Optional local container-query grid/stack strategy; controlled medium and longest visible names12/12 each, exact old-center accepted mutation. |
