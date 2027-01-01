@@ -115,6 +115,26 @@ class PreflightTests(unittest.TestCase):
         row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text().replace('navsheet','navsheet translate-x-[-50%]'))
         self.assertFalse(checks(self.root,[row])[0][1])
 
+    def composed_sheet(self,row):
+        f=self.root/"sidebar.tsx"
+        text=f.read_text().replace('<SheetContent className="navsheet [&>button]:hidden"', 'const shared="premium-overlay-motion-owner premium-guard-exit-owner"+(sheet.occurrence.committed?" premium-committed-release":""); <SheetContent className={shared+" navsheet [&>button]:hidden"}')
+        f.write_text(text);return f
+    def test_sheet_side_top_safe_direct_shared_motion_suffix(self):
+        row=self.sheet_top_row();self.composed_sheet(row)
+        self.assertTrue(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_composition_rejects_center_branch(self):
+        row=self.sheet_top_row();f=self.composed_sheet(row)
+        f.write_text(f.read_text().replace(' premium-committed-release',' translate-y-[-50%]'))
+        self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_composition_rejects_glued_suffix_and_duplicate(self):
+        row=self.sheet_top_row();f=self.composed_sheet(row);text=f.read_text()
+        for bad in [text.replace('+" navsheet','+"navsheet'),text+'const shared="premium-overlay-motion-owner";']:
+            f.write_text(bad);self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_composition_rejects_dynamic_branch_or_side(self):
+        row=self.sheet_top_row();f=self.composed_sheet(row);text=f.read_text()
+        for bad in [text.replace('" premium-committed-release"', 'dynamicClass'),text.replace('side="top"','side={side}')]:
+            f.write_text(bad);self.assertFalse(checks(self.root,[row])[0][1])
+
     def test_source_distributed_binding_requires_caller_import(self):
         row = {**self.row, "packages":{}, "source_required":True, "implementation_sources":["components/ui/select.tsx"]}
         self.assertFalse(checks(self.root,[row],require_bindings=True)[0][1])

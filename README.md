@@ -112,6 +112,8 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Same-value Select branch and independent durable history | Frozen body lock/same-value misses24/24; controlled actual changed/same pointer/Enter36/36 exact Hold. Two independent durable-history and first-day-focus matrices passed. |
+| First-open calendar focus and direct Sheet composition gate | Actual nested first focus0/24 selected →24/24 controlled, exact inner/outer return24/24; safe shared-motion top Sheet preflight10/11→11/11 on unchanged source. |
 | Durable recovery after newer receipt; safe compiled selector grouping | Actual original transient restricted after second write; controlled durable history24/24, stale same-record disabled12/12. Accept only the exact known merged closed owner selectors. |
 | Compound Select geometry and late owner focus | Actual label/icon containment16/24 frozen →24/24 controlled, exact Hold24/24. Short-height calendar arrows/Apply12/12; old guard Keep/Leave and new input8/8 each controlled. |
 | Actual Sileo adapter binding and ordinary date return | Frozen narrow receipt clipped and four Undo targets unreachable; controlled full paint and exact actual Undo12/12, ordinary date Escape focus12/12. Added direct host/import/emitted CSS check. |

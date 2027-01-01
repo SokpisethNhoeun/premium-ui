@@ -103,6 +103,30 @@ def jsx_opening_tags(text, tag):
                 tags.append(text[m.start():i+1]);break
     return tags
 
+def direct_sheet_top_class_tokens(tag,text):
+    """Literal class or exact supported shared-motion-const + static suffix.
+    Only existing non-positioning motion classes are allowed in the shared
+    constant. Arbitrary conditional classes need actual manual tracing.
+    """
+    literal=re.search(r"""\bclassName\s*=\s*(['"])(.*?)\1""",tag,re.S)
+    if literal:return literal[2].split()
+    composed=re.search(r"""\bclassName\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\+\s*(['"])(.*?)\2\s*\}""",tag,re.S)
+    if not composed:return None
+    name,suffix=composed[1],composed[3]
+    if not suffix or not suffix[0].isspace():return None
+    if len(re.findall(r"\b(?:const|let|var)\s+"+re.escape(name)+r"\s*=",text))!=1:return None
+    declarations=re.findall(r"\bconst\s+"+re.escape(name)+r"\s*=\s*([^;\n]+);",text)
+    if len(declarations)!=1:return None
+    expr=declarations[0].strip()
+    match=re.fullmatch(r"""(['"])([^'"]*)\1(?:\s*\+\s*\(\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\s*\?\s*(['"])([^'"]*)\3\s*:\s*(['"])([^'"]*)\5\s*\))?""",expr)
+    if not match:return None
+    base,yes,no=match[2],match[4] or "",match[6] or ""
+    if any(branch and not branch[0].isspace() for branch in (yes,no)):return None
+    allowed={"premium-overlay-motion-owner","premium-guard-exit-owner","premium-committed-release"}
+    tokens=(base+" "+yes+" "+no).split()
+    if not tokens or not set(tokens)<=allowed:return None
+    return tokens+suffix.split()
+
 def sheet_side_top_errors(root,binding):
     """Compatible official static SheetContent side=top binding, not centered Dialog adapter."""
     if set(binding)!={"source","marker","kind","owner_source","owner_import"}:
@@ -129,9 +153,9 @@ def sheet_side_top_errors(root,binding):
     if not imported:errors.append("Actual caller lacks unaliased named SheetContent import from named owner")
     matches=[]
     for tag in jsx_opening_tags(t,"SheetContent"):
-        cls=re.search(r"""\bclassName\s*=\s*(['"])(.*?)\1""",tag,re.S)
-        if cls and marker in cls[2].split():matches.append((tag,cls[2].split()))
-    if len(matches)!=1:return errors+["Expected exactly one literal SheetContent top marker caller"]
+        tokens=direct_sheet_top_class_tokens(tag,t)
+        if tokens and marker in tokens:matches.append((tag,tokens))
+    if len(matches)!=1:return errors+["Expected exactly one literal or supported direct shared-motion SheetContent top marker caller"]
     tag,tokens=matches[0]
     if not re.search(r"""\bside\s*=\s*(['"])top\1""",tag):
         errors.append("Actual SheetContent must specify literal side=top")
