@@ -382,3 +382,5 @@ Latest overlay acceptance addition: actual native Content/Overlay release bindin
 Latest focus hardening: preserve exact accepted close decision after pending focus is consumed; audit actual old unmount autofocus and retain callback obligations independently from optional detached-owner first-frame heading release.
 
 Latest dependent-confirmation QA: exact old layers release, real local wheel and immediate native same-token refusal, with a fresh visible local status and unchanged authority.
+
+Latest recovery quality: paired full-authority same-record and distinct-record inverse/no-op cases; keep a reserved original actionable receipt through later Save, with a separate durable exact recovery for that later operation.
