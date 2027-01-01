@@ -9,6 +9,8 @@ import argparse
 import json
 import re
 from pathlib import Path
+from html.parser import HTMLParser
+from urllib.parse import urlsplit, unquote
 
 PACKAGE = re.compile(r"^(?:@[a-z0-9_.-]+/)?[a-z0-9_.-]+$")
 
@@ -517,6 +519,57 @@ def range_built_style_errors(root, outputs):
         errors.append("Actual built CSS lacks apparent scoped adapter or maintained range roles")
     return errors
 
+def range_linked_style_outputs(root, html_outputs):
+    """Enumerate actual directly linked local browser CSS in emitted HTML.
+
+    Relative and root-relative Vite assets resolve inside the emitted HTML
+    directory. Lazy route CSS still needs explicitly supplied built outputs.
+    This verifies the built entry, not network loading or an arbitrary HTML source.
+    """
+    if not isinstance(html_outputs, list) or not html_outputs or len(set(html_outputs)) != len(html_outputs):
+        raise ValueError("Distinct built HTML entries required")
+    root = Path(root).resolve()
+    outputs = []
+    errors = []
+    class StyleLinks(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.hrefs = []
+        def handle_starttag(self, tag, attrs):
+            a = dict(attrs)
+            if tag == "link" and "stylesheet" in (a.get("rel") or "").lower().split():
+                self.hrefs.append(a.get("href"))
+    for relative in html_outputs:
+        path = source_path(root, relative)
+        if not path.is_file() or path.suffix.lower() != ".html":
+            errors.append(f"{relative}: actual emitted HTML missing")
+            continue
+        links = StyleLinks()
+        links.feed(path.read_text())
+        if not links.hrefs:
+            errors.append(f"{relative}: no directly linked browser stylesheet; use explicit emitted CSS for a dynamic owner")
+        for href in links.hrefs:
+            if not href:
+                errors.append(f"{relative}: stylesheet link lacks href")
+                continue
+            try:
+                url = urlsplit(href)
+                local = unquote(url.path)
+                if url.scheme or url.netloc or not local or "\\" in local or Path(local).suffix.lower() != ".css":
+                    raise ValueError("not a local emitted CSS link")
+                target = (path.parent / local.lstrip("/")).resolve()
+                if not target.is_relative_to(path.parent) or not target.is_relative_to(root):
+                    raise ValueError("stylesheet escapes the emitted HTML directory")
+                if not target.is_file():
+                    raise ValueError("linked stylesheet missing")
+                item = str(target.relative_to(root))
+                if item not in outputs:
+                    outputs.append(item)
+            except (ValueError, OSError) as error:
+                errors.append(f"{relative}: {href}: {error}")
+    return outputs, errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -530,6 +583,7 @@ def main(argv=None):
     parser.add_argument("--heroui-range-style-caller", action="append", help="Actual direct RangeCalendar caller using the bundled contrast adapter; repeat")
     parser.add_argument("--heroui-range-style-entry", action="append", help="Actual application entry source or imported root stylesheet; trace only local CSS imports")
     parser.add_argument("--heroui-range-built-css", action="append", help="Explicit actual browser CSS output; checks unresolved @apply and apparent range scope/roles (after build)")
+    parser.add_argument("--heroui-range-built-html", action="append", help="Actual emitted HTML entry; enumerate directly linked local CSS, plus optional explicit lazy route CSS")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
@@ -545,8 +599,13 @@ def main(argv=None):
             coverage.extend(range_cell_content_errors(args.project,args.heroui_range_cell_source))
         if args.heroui_range_style_caller or args.heroui_range_style_entry:
             coverage.extend(range_style_binding_errors(args.project,args.heroui_range_style_caller,args.heroui_range_style_entry))
-        if args.heroui_range_built_css:
-            coverage.extend(range_built_style_errors(args.project,args.heroui_range_built_css))
+        browser_outputs = list(args.heroui_range_built_css or [])
+        if args.heroui_range_built_html:
+            linked, link_errors = range_linked_style_outputs(args.project,args.heroui_range_built_html)
+            coverage.extend(link_errors)
+            browser_outputs.extend(item for item in linked if item not in browser_outputs)
+        if browser_outputs:
+            coverage.extend(range_built_style_errors(args.project,browser_outputs))
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2

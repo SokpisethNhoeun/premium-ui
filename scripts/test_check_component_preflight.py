@@ -387,3 +387,31 @@ class RangeStyleBindingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p=self.setup_sources(td);(p/"styles.css").write_text('/* @import "@heroui/styles/css"; */')
             self.assertTrue(range_style_binding_errors(td,["Range.tsx"],["entry.tsx"]))
+
+class RangeLinkedBrowserBundleTests(unittest.TestCase):
+    def test_actual_root_link_includes_bad_bundle_not_only_clean_explicit_subset(self):
+        from check_component_preflight import range_linked_style_outputs, range_built_style_errors
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td); (p/"dist/assets").mkdir(parents=True)
+            (p/"dist/index.html").write_text('<link rel="stylesheet" href="/assets/main.css?v=1"><link rel="stylesheet" href="./assets/lazy.css">')
+            (p/"dist/assets/main.css").write_text(".premium-range-contrast .range-calendar__cell-button{color:black}.range-calendar__header-cell{color:black}")
+            (p/"dist/assets/lazy.css").write_text(".range-calendar__cell{@apply w-full}")
+            outputs,errors=range_linked_style_outputs(p,["dist/index.html"])
+            self.assertEqual(errors,[])
+            self.assertEqual(outputs,["dist/assets/main.css","dist/assets/lazy.css"])
+            self.assertTrue(any("unresolved @apply" in x for x in range_built_style_errors(p,outputs)))
+            (p/"dist/assets/lazy.css").write_text(".range-calendar__cell{width:100%}")
+            self.assertEqual(range_built_style_errors(p,outputs),[])
+    def test_missing_external_and_directory_escape_cannot_pass(self):
+        from check_component_preflight import range_linked_style_outputs
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);(p/"dist").mkdir();(p/"outside.css").write_text("body{}")
+            (p/"dist/index.html").write_text('<link rel="stylesheet" href="missing.css"><link rel="stylesheet" href="https://example.com/x.css"><link rel="stylesheet" href="../outside.css">')
+            out,errors=range_linked_style_outputs(p,["dist/index.html"])
+            self.assertEqual(out,[]);self.assertEqual(len(errors),3)
+    def test_no_stylesheet_link_and_missing_html_are_not_proof(self):
+        from check_component_preflight import range_linked_style_outputs
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);(p/"index.html").write_text('<link rel="preload" href="ok.css">')
+            out,errors=range_linked_style_outputs(p,["index.html","absent.html"])
+            self.assertEqual(out,[]);self.assertEqual(len(errors),2)
