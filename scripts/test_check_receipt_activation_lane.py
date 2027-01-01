@@ -20,6 +20,19 @@ class Tests(unittest.TestCase):
     def test_direct_tall_not_claimed_reserved(self):
         x=fixture();x["mode"]="direct";x["settled_clip"]=box(0,48,320,520)
         r=evaluate(x);self.assertTrue(r["pass"]);self.assertNotIn("stable_actual_reserved_clip",r["checks"])
+    def token_fixture(self):
+        x=fixture()
+        for e in x["origin"]:e["token"]=None
+        for e in x["continuation"]:e["token"]="original"
+        return x
+    def test_exact_token_requires_raw_evidence(self):
+        with self.assertRaises(ValueError):evaluate(fixture(),exact_token=True)
+        self.assertTrue(evaluate(self.token_fixture(),exact_token=True)["pass"])
+    def test_rebound_or_preexisting_receipt_rejected(self):
+        x=self.token_fixture();x["continuation"][-1]["token"]="different"
+        self.assertFalse(evaluate(x,exact_token=True)["pass"])
+        y=self.token_fixture();y["origin"][-1]["token"]="already present"
+        self.assertFalse(evaluate(y,exact_token=True)["pass"])
     def test_incomplete_and_untrusted(self):
         x=fixture();x["continuation"].pop()
         with self.assertRaises(ValueError):evaluate(x)

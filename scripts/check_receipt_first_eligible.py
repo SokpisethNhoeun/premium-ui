@@ -40,7 +40,7 @@ def evaluate(case):
     times=[number(f["time_ms"],"time",0) for f in frames]
     if times[0]!=0 or any(not 0<b-a<=100 for a,b in zip(times,times[1:])):
         raise ValueError("capture must begin at zero with consecutive <=100ms frame gaps")
-    first=None; qualified=[]; failures=[]
+    first=None; qualified=[]; failures=[]; first_gap=None
     for i,f in enumerate(frames):
         if not isinstance(f["owner_present"],bool) or set(f["flags"])!=set(FLAGS) or not all(isinstance(v,bool) for v in f["flags"].values()):
             raise ValueError("raw observed booleans required")
@@ -49,7 +49,11 @@ def evaluate(case):
             raise ValueError("actual live receipt token changed or is absent")
         if not f["owner_present"] and f["token"] is not None:
             raise ValueError("absent receipt cannot carry a token")
-        if not f["owner_present"] or not all(f["flags"].values()):continue
+        if not f["owner_present"] or not all(f["flags"].values()):
+            # A later reopening of the same receipt is not continuous initial
+            # availability. Do not bridge an ineligible frame with elapsed time.
+            if first is not None and qualified[-1]-first<150 and first_gap is None:first_gap=elapsed
+            continue
         if first is None:first=elapsed
         paint=f["paint"]; target=f["targets"]
         if set(target)!=set(ROLES):raise ValueError("all four real targets sampled in the same eligible frame")
@@ -75,6 +79,7 @@ def evaluate(case):
         qualified.append(elapsed)
         if reasons:failures.append({"time_ms":elapsed,"reasons":reasons})
     if first is None:return {"label":label,"pass":False,"first_eligible_ms":None,"reason":"no eligible action observed"}
+    if first_gap is not None:return {"label":label,"pass":False,"first_eligible_ms":first,"reason":"initial eligibility interrupted before 150ms","first_gap_ms":first_gap}
     if qualified[-1]-first<150:return {"label":label,"pass":False,"first_eligible_ms":first,"reason":"insufficient subsequent eligible observation (150ms required)"}
     return {"label":label,"pass":not failures,"first_eligible_ms":first,"eligible_frames":len(qualified),
             "failed_frames":len(failures),"first_failed_frame":failures[0] if failures else None,

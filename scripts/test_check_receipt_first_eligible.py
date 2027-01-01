@@ -31,5 +31,15 @@ class FirstEligibleTests(unittest.TestCase):
             with self.assertRaises(ValueError):evaluate(bad)
     def test_hidden_early_frame_is_not_eligible(self):
         c=case();c["frames"][1]["flags"]["css_visible"]=False;c["frames"][1]["paint"]["root"]=0;r=evaluate(c);self.assertTrue(r["pass"]);self.assertEqual(r["first_eligible_ms"],100)
+    def test_disjoint_eligible_frames_do_not_establish_continuity(self):
+        c=case();c["frames"][2]["flags"]["expanded"]=False
+        r=evaluate(c);self.assertFalse(r["pass"]);self.assertEqual(r["first_gap_ms"],100)
+        self.assertEqual(r["first_eligible_ms"],50)
+    def test_interruption_at_window_boundary_without_eligible_sample_fails(self):
+        c=case();c["frames"][4]["flags"]["expanded"]=False
+        self.assertFalse(evaluate(c)["pass"])
+    def test_legitimate_later_collapse_after_continuous_window(self):
+        c=case();c["frames"][5]["flags"]["expanded"]=False
+        self.assertTrue(evaluate(c)["pass"])
     def test_page_error_prevents_acceptance(self):
         c=case();c["errors"]=["browser error"];self.assertFalse(evaluate(c)["pass"])

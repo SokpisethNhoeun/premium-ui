@@ -374,3 +374,5 @@ Latest safeguards: verify installed client React runtime identity before compone
 Latest acceptance additions: raw first-eligible receipt frame observation (full painted SVG and simultaneous editor/actions), actual normal pacing binding diagnostic, and product-specific short-height foreground clearance.
 
 Latest acceptance additions: exact released-editor selection fast path and activation-anchored Sheet departure trace separating first pointer clearance from first exact H1 and later focus.
+
+Latest acceptance hardening: original source-center feedback activation must maintain uninterrupted initial readiness for 150ms. Native continuation traces can require exact immutable receipt lineage (`--exact-token`), and controlled compact command lanes must preserve the later Save/Restore/dependency workflow rather than merely relocating the overlap.

@@ -19,7 +19,7 @@ def outside(x,y,b):
     l,t,r,d=rect(b,"receipt");return not(l<=x<=r and t<=y<=d)
 def inside(a,b):
     l,t,r,d=rect(a,"inner");bl,bt,br,bd=rect(b,"outer");return bl<=l and bt<=t and r<=br and d<=bd
-def evaluate(case):
+def evaluate(case,exact_token=False):
     mode=case["mode"]
     if mode not in ("reserved","direct"):raise ValueError("mode must be reserved or direct")
     label=case["label"]; origin=case["origin"]; sequence=case["continuation"]
@@ -47,16 +47,24 @@ def evaluate(case):
         "actual_named_same_painted_receipt_continuation":all(named) and all(positions),
         "no_document_scroll":all(num(e["document_scroll"])==num(origin[0]["document_scroll"]) for e in origin+sequence),
     }
+    if exact_token:
+        # The boolean node-identity trace alone cannot distinguish a rebound
+        # callback. Require precreation token absence and immutable live token
+        # throughout each observed native continuation event.
+        if any("token" not in e for e in origin+sequence):raise ValueError("actual token observations required")
+        token=sequence[0]["token"]
+        checks["actual_precreation_and_immutable_continuation_token"]=(all(e["token"] is None for e in origin)
+            and isinstance(token,str) and bool(token) and all(e["token"]==token for e in sequence))
     if mode=="reserved":
         checks["stable_actual_reserved_clip"]=stable
         checks["whole_scrollport_before_wrapper_and_paint"]=separated
     return {"label":label,"mode":mode,"pass":all(checks.values()),"checks":checks}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("observations");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("observations");p.add_argument("--exact-token",action="store_true",help="require actual token observations at every native pointer event");a=p.parse_args()
     try:
         xs=json.load(open(a.observations,encoding="utf-8"))
         if not isinstance(xs,list) or not xs:raise ValueError("nonempty observation list required")
-        rows=[evaluate(x) for x in xs]
+        rows=[evaluate(x,exact_token=a.exact_token) for x in xs]
         if len({r["label"] for r in rows})!=len(rows):raise ValueError("duplicate labels")
         print(json.dumps(rows,indent=2));return 0 if all(r["pass"] for r in rows) else 1
     except (OSError,ValueError,TypeError,KeyError) as e:
