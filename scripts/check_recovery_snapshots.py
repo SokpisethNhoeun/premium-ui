@@ -10,7 +10,10 @@ Supply a JSON list of cases, each with:
  For an editable recovery surface, --require-noop requires a real unchanged
  resubmission after reload, with no_op_replayed snapshot and ordered events
  (unique string identities) on all six snapshots. Default full scope requires
- at least two independent records. --allow-single-record permits an explicitly
+ at least two independent records. --require-noop-outcome additionally checks
+ trusted unchanged submission, actual visible accessible no-change acknowledgement
+ newly shown after activation, submitted fields equal reloaded authority, and
+ no captured page errors. Storage equality alone is insufficient. --allow-single-record permits an explicitly
  declared record_scope:'single' only for a limited one-record fixture, not the
  full unrelated-record gate.
  The later accepted fields must be disjoint from the initial operation on the
@@ -44,7 +47,30 @@ def patch(records,target,fields):
     out={k:dict(v) for k,v in records.items()};out[target].update(fields)
     return out
 
-def evaluate(case, allow_single_record=False, require_noop=False):
+def evaluate_noop_observation(observation, reloaded_records):
+    """Check reported actual no-op evidence; not a substitute for capturing real browser events."""
+    if not isinstance(observation,dict):
+        raise ValueError("actual no-op outcome observation required")
+    action=observation["activation"]
+    record_id=observation["record_id"]; fields=observation["fields"]
+    ack=observation["acknowledgement"]; errors=observation["page_errors"]
+    if not isinstance(action,dict) or not isinstance(ack,dict) or not isinstance(errors,list):
+        raise ValueError("actual activation, acknowledgement and captured error list required")
+    if not isinstance(fields,dict) or not fields or not isinstance(record_id,str) or record_id not in reloaded_records:
+        raise ValueError("actual submitted fields and current record identity required")
+    after, before, expected=ack["after"],ack["before"],ack["expected"]
+    if not all(isinstance(x,str) for x in (after,before,expected)) or not expected.strip():
+        raise ValueError("declare expected no-change acknowledgement, capture before and after text")
+    actual=reloaded_records[record_id]
+    return {
+        "unchanged_actual_activation":action.get("trusted") is True and action.get("kind") in ("pointer","keyboard") and isinstance(action.get("target"),str) and bool(action["target"].strip()),
+        "submitted_values_match_reloaded_authority":set(fields)<=set(actual) and all(exact(v,actual[k]) for k,v in fields.items()),
+        "fresh_visible_accessible_noop_acknowledgement":ack.get("visible") is True and ack.get("role") in ("status","alert") and after==expected and before!=after,
+        "no_uncaught_application_error":errors==[],
+    }
+
+def evaluate(case, allow_single_record=False, require_noop=False, require_noop_outcome=False):
+    require_noop=require_noop or require_noop_outcome
     label=case["label"]
     if not isinstance(label,str) or not label.strip():raise ValueError("case label required")
     scope=case.get("record_scope","full")
@@ -85,14 +111,16 @@ def evaluate(case, allow_single_record=False, require_noop=False):
             histories.append(es)
         increments=[delta["operation"],delta["later"],delta["recovery"],0]+([0] if len(keys)==6 else [])
         steps["append_only_event_identity"]=all(len(y)==len(x)+inc and y[:len(x)]==x for x,y,inc in zip(histories,histories[1:],increments))
+    if require_noop_outcome:
+        steps.update(evaluate_noop_observation(case.get("no_op_observation"),reloaded))
     return {"label":label,"record_scope":scope,"pass":all(steps.values()),"steps":steps}
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("input");ap.add_argument("--require-noop",action="store_true");ap.add_argument("--allow-single-record",action="store_true");args=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("input");ap.add_argument("--require-noop",action="store_true");ap.add_argument("--require-noop-outcome",action="store_true");ap.add_argument("--allow-single-record",action="store_true");args=ap.parse_args()
     try:
         with open(args.input,encoding="utf-8") as f:cases=json.load(f)
         if not isinstance(cases,list) or not cases:raise ValueError("nonempty case array required")
-        rows=[evaluate(c,args.allow_single_record,args.require_noop) for c in cases]
+        rows=[evaluate(c,args.allow_single_record,args.require_noop,args.require_noop_outcome) for c in cases]
         if len({x["label"] for x in rows})!=len(rows):raise ValueError("duplicate labels")
         print(json.dumps(rows,indent=2));return 0 if all(x["pass"] for x in rows) else 1
     except (ValueError,KeyError,TypeError,OSError) as e:

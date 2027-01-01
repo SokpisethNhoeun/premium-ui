@@ -1,5 +1,5 @@
 import copy,unittest
-from check_recovery_snapshots import evaluate
+from check_recovery_snapshots import evaluate, evaluate_noop_observation
 
 def fixture():
     def snap(owner,status,note,event):
@@ -71,4 +71,31 @@ class Tests(unittest.TestCase):
     def test_history_missing_required(self):
         x=fixture();x["no_op_replayed"]=copy.deepcopy(x["reloaded"])
         with self.assertRaisesRegex(ValueError,"ordered unique"):evaluate(x,require_noop=True)
+    def outcome_fixture(self):
+        x=fixture()
+        x["no_op_replayed"]=copy.deepcopy(x["reloaded"])
+        for k in ["before","accepted","later_accepted","recovered","reloaded","no_op_replayed"]:
+            x[k]["events"]=["event:"+str(i) for i in range(x[k]["event_count"])]
+        x["no_op_observation"]={"activation":{"trusted":True,"kind":"pointer","target":"Save note"},"record_id":"A","fields":{"note":"new note"},"acknowledgement":{"visible":True,"role":"status","before":"","after":"No changes to save.","expected":"No changes to save."},"page_errors":[]}
+        return x
+    def test_actual_noop_outcome(self):
+        self.assertTrue(evaluate(self.outcome_fixture(),require_noop_outcome=True)["pass"])
+    def test_missing_actual_noop_outcome(self):
+        x=self.outcome_fixture();del x["no_op_observation"]
+        with self.assertRaisesRegex(ValueError,"outcome observation"):evaluate(x,require_noop_outcome=True)
+    def test_storage_equal_but_application_error(self):
+        x=self.outcome_fixture();x["no_op_observation"]["page_errors"]=["Complete record projections required"]
+        self.assertTrue(evaluate(x,require_noop=True)["pass"])
+        r=evaluate(x,require_noop_outcome=True)
+        self.assertFalse(r["pass"]);self.assertFalse(r["steps"]["no_uncaught_application_error"])
+    def test_stale_acknowledgement(self):
+        x=self.outcome_fixture();x["no_op_observation"]["acknowledgement"]["before"]="No changes to save."
+        self.assertFalse(evaluate(x,require_noop_outcome=True)["steps"]["fresh_visible_accessible_noop_acknowledgement"])
+    def test_wrong_actual_field_value(self):
+        x=self.outcome_fixture();x["no_op_observation"]["fields"]["note"]="old note"
+        self.assertFalse(evaluate(x,require_noop_outcome=True)["steps"]["submitted_values_match_reloaded_authority"])
+    def test_untrusted_or_hidden(self):
+        x=self.outcome_fixture();x["no_op_observation"]["activation"]["trusted"]=False;x["no_op_observation"]["acknowledgement"]["visible"]=False
+        r=evaluate(x,require_noop_outcome=True)
+        self.assertFalse(r["steps"]["unchanged_actual_activation"]);self.assertFalse(r["steps"]["fresh_visible_accessible_noop_acknowledgement"])
 if __name__=="__main__":unittest.main()
