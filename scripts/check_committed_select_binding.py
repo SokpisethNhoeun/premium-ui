@@ -110,16 +110,20 @@ def style_errors(root,layout,entry,adapter,built,purposes=("committed-value",)):
     if not any(imp.startswith(".") and (e.parent/imp).resolve()==a for _,imp in imports):
         errors.append("actual CSS entry lacks direct committed-select adapter import")
     def rule(text,marker):
-        # Production minifiers may merge the two known owner-specific closed
+        # Production minifiers may merge the known owner-specific closed
         # rules into one selector group. Accept exact members only; do not
         # accept a group that also resets an open trigger or global closed rule.
         suffix=r"\s*\[data-slot\s*=\s*['\"]?select-content['\"]?\]\s*\[data-state\s*=\s*['\"]?closed['\"]?\]"
         known=("premium-select-committed","premium-select-release-on-close")
+        # The shared dual-layer committed-release recipe may have the same
+        # retirement declarations, merged by the production optimizer.
+        additional=r"\.premium-committed-release\s*\[data-state\s*=\s*['\"]?closed['\"]?\]"
         for selector,body in re.findall(r"([^{}]+)\{([^{}]+)\}",without_comments(text)):
             members=[x.strip() for x in selector.strip().split(",")]
             identity=[]
             for member in members:
                 exact=[k for k in known if re.fullmatch(r"\."+re.escape(k)+suffix,member)]
+                if re.fullmatch(additional,member):exact.append("premium-committed-release")
                 if len(exact)!=1:break
                 identity.append(exact[0])
             if len(identity)!=len(members) or marker not in identity:continue

@@ -1,0 +1,22 @@
+/* Optional for a measured moving, top-positioned maintained Sheet Content.
+   Attach the marker to the actual Content only; keep normal Overlay policy,
+   scoped closed-layer pointer release, actual occurrence, and body ownership.
+   Verify the real slot, focus, theme contrast and normal/reduced motion. */
+@keyframes premium-stationary-sheet-in { from { opacity: .92; } to { opacity: 1; } }
+@keyframes premium-stationary-sheet-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-stationary-sheet-motion[data-slot="sheet-content"][data-state="open"] {
+    animation: premium-stationary-sheet-in 150ms ease-out both !important;
+    transform: none !important;
+    translate: none !important;
+  }
+  .premium-stationary-sheet-motion[data-slot="sheet-content"][data-state="closed"] {
+    animation: premium-stationary-sheet-out 125ms ease-in both !important;
+    transform: none !important;
+    translate: none !important;
+  }
+  .premium-stationary-sheet-motion.premium-committed-release[data-slot="sheet-content"][data-state="closed"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

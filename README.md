@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Stationary menu motion and keyboard focus clearance | Actual normal menu movement corrected8/8, rapid and dirty/keyboard paths verified; sticky toolbar genuine Tab and Enter had covered focus12/12→unobscured12/12. Added named focus checker and narrow optimizer compatibility. |
 | Same-value Select branch and independent durable history | Frozen body lock/same-value misses24/24; controlled actual changed/same pointer/Enter36/36 exact Hold. Two independent durable-history and first-day-focus matrices passed. |
 | First-open calendar focus and direct Sheet composition gate | Actual nested first focus0/24 selected →24/24 controlled, exact inner/outer return24/24; safe shared-motion top Sheet preflight10/11→11/11 on unchanged source. |
 | Durable recovery after newer receipt; safe compiled selector grouping | Actual original transient restricted after second write; controlled durable history24/24, stale same-record disabled12/12. Accept only the exact known merged closed owner selectors. |

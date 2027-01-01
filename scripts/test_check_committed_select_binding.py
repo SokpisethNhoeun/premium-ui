@@ -84,6 +84,15 @@ function Other(){return <Select/>}
             merged=selectors+'{transition:none!important;animation:none!important}'
             (self.root/"adapter.css").write_text(merged);(self.root/"built.css").write_text(merged)
             self.assertEqual(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["committed-value","all-close"]),[])
+    def test_safe_minified_shared_committed_release_group(self):
+        c='.premium-select-committed[data-slot=select-content][data-state=closed]'
+        a=c.replace("premium-select-committed","premium-select-release-on-close")
+        overlay='.premium-committed-release[data-state=closed]'
+        merged=overlay+','+c+','+a+'{transition:none!important;animation:none!important}'
+        (self.root/"adapter.css").write_text(merged);(self.root/"built.css").write_text(merged)
+        self.assertEqual(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["committed-value","all-close"]),[])
+        (self.root/"built.css").write_text(merged.replace(overlay,'.premium-committed-release[data-state=open]'))
+        self.assertTrue(any("emitted" in e for e in self.style()))
     def test_group_with_open_or_global_scope_rejected(self):
         for prefix in ("[data-state=closed]",".premium-select-committed[data-slot=select-trigger][data-state=closed]"):
             (self.root/"built.css").write_text(prefix+","+self.rule)
