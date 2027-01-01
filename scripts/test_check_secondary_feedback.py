@@ -54,3 +54,36 @@ class SecondaryFeedback(unittest.TestCase):
         x=build();x["save"]["events"][0]["receipt_token"]="another"
         self.assertFalse(evaluate(x)["pass"])
         x=build();x["actual_route"]="/different";self.assertFalse(evaluate(x)["pass"])
+
+
+class ExplicitRecordScope(unittest.TestCase):
+    @staticmethod
+    def same():
+        x=build();x.update(route_scope="same-route",source_route=x["destination_route"],record_scope="same-record",source_record="A",destination_record="A")
+        x["after_save_events"][-1]["target"]="A"
+        x["after_undo_events"][1]["target"]="A"
+        x["expected_save_event"]["target"]="A"
+        return x
+    def test_same_route_same_record_requires_explicit_scope_and_physical_save(self):
+        x=self.same();self.assertTrue(evaluate(x)["pass"])
+        x["save"]["hits"][2]["target"]="Undo";self.assertFalse(evaluate(x)["pass"])
+        del x["route_scope"]
+        with self.assertRaises(ValueError):evaluate(x)
+    def test_same_route_distinct_record_is_not_same_record_proof(self):
+        x=build();x.update(route_scope="same-route",source_route=x["destination_route"],record_scope="distinct-record",source_record="A",destination_record="B")
+        self.assertTrue(evaluate(x)["pass"])
+        x["record_scope"]="same-record"
+        with self.assertRaises(ValueError):evaluate(x)
+    def test_mismatched_record_events_rejected(self):
+        x=self.same();x["source_record"]="X";x["destination_record"]="X"
+        self.assertFalse(evaluate(x)["pass"])
+        x=self.same();x["expected_undo_event"]["target"]="B"
+        self.assertFalse(evaluate(x)["pass"])
+    def test_explicit_same_route_missing_record_identity_rejected(self):
+        x=self.same();del x["destination_record"]
+        with self.assertRaises(KeyError):evaluate(x)
+    def test_explicit_changed_route_remains_compatible(self):
+        x=build();x.update(route_scope="changed-route",record_scope="distinct-record",source_record="A",destination_record="B")
+        self.assertTrue(evaluate(x)["pass"])
+        x["source_route"]=x["destination_route"]
+        with self.assertRaises(ValueError):evaluate(x)

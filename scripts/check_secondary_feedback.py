@@ -2,9 +2,9 @@
 """Verify observed secondary editor/save/Undo pointer routing under active feedback.
 
 This consumes recorder evidence; it neither controls a browser nor proves the
-provenance of supplied observations. Each case is one named destination editor
-and Save action, with a prior live receipt and distinct accepted edit plus exact
-inverse. See --help and the interaction-quality rule for collection boundaries.
+provenance of supplied observations. Each case is one named editor and Save action, with a prior live receipt
+and independent accepted edit plus exact inverse. Explicit same-route cases
+require source/destination record identities and record scope. See --help and the interaction-quality rule for collection boundaries.
 Use check_recovery_snapshots.py separately for complete record maps/reload/no-op.
 """
 import argparse, json, math, sys
@@ -33,7 +33,17 @@ def evaluate(case):
     if not text(label) or not text(case["gate"]):raise ValueError("label and predeclared gate required")
     for k in ("source_route","destination_route","actual_route","receipt_token","upstream_event_id"):
         if not text(case[k]):raise ValueError(k+" required")
-    if case["source_route"]==case["destination_route"]:raise ValueError("distinct source and destination routes required")
+    route_scope=case.get("route_scope","changed-route")
+    if route_scope not in ("same-route","changed-route"):raise ValueError("explicit valid route_scope required")
+    if (case["source_route"]==case["destination_route"])!=(route_scope=="same-route"):
+        raise ValueError("route_scope contradicts source/destination route identity")
+    scoped_records=route_scope=="same-route" or any(k in case for k in ("record_scope","source_record","destination_record"))
+    if scoped_records:
+        for k in ("source_record","destination_record"):
+            if not text(case[k]):raise ValueError(k+" required for explicit record scope")
+        scope=case["record_scope"]
+        if scope not in ("same-record","distinct-record") or ((case["source_record"]==case["destination_record"])!=(scope=="same-record")):
+            raise ValueError("record_scope contradicts source/destination record identity")
     w,h=(number(case["viewport"][k]) for k in ("width","height"))
     if w<=0 or h<=0 or case["theme"] not in ("light","dark") or case["mode"] not in ("normal","reduced"):
         raise ValueError("valid viewport, theme and mode required")
@@ -92,6 +102,12 @@ def evaluate(case):
     before=history(case["before_events"]); typed=history(case["after_input_events"])
     saved=history(case["after_save_events"]); undone=history(case["after_undo_events"])
     if not before or case["upstream_event_id"] not in {e["id"] for e in before}:raise ValueError("accepted upstream event must exist")
+    if scoped_records:
+        source_event=next(e for e in before if e["id"]==case["upstream_event_id"])
+        if source_event["target"]!=case["source_record"]:
+            failures.append("source receipt event record does not match declared record")
+        if case["expected_save_event"]["target"]!=case["destination_record"] or case["expected_undo_event"]["target"]!=case["source_record"]:
+            failures.append("expected event record scope contradicts actual declared source and later record")
     for e in (case["expected_save_event"],case["expected_undo_event"]):
         if not isinstance(e,dict) or set(e)!={"kind","target","related"} or not text(e["kind"]) or not text(e["target"]) or (e["related"] is not None and not text(e["related"])):
             raise ValueError("predeclared expected event kind/target/related; do not invent a generated ID")
@@ -125,7 +141,7 @@ def matrix(cases,results,gates,themes=("light","dark")):
 
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("observations");ap.add_argument("--gate",action="append",required=True,help="Each applicable named secondary destination editor/Save gate")
+    ap.add_argument("observations");ap.add_argument("--gate",action="append",required=True,help="Each applicable named same-route or changed-route secondary editor/Save gate")
     ap.add_argument("--themes",default="light,dark",help="Explicit implemented themes only")
     args=ap.parse_args(argv)
     try:
