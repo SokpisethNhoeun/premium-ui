@@ -129,6 +129,7 @@ RULE_HINTS = {'Keep a compound action lane stable across selected-label lengths'
                                                                                 'destination heading stale focus '
                                                                                 'current route opener',
  'Mounted notification theme transition': 'mounted toast current theme dark light fill backing foreground contrast',
+ 'Form validation and lossless editing': 'optional blank missing field submission validation preserve raw text whitespace input loss',
  'Route-owned state isolation': 'state scope record id draft route reset quantity decimal overprecision numeric input',
  'Inspect painted toast internals, not only the shell': 'toast svg body pill painted canvas bounds overflow scaled hit '
                                                         'reduced spring',
