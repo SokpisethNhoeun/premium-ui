@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Version-aware modal release and compact editor/header geometry | Actual guarded H1 corrected16/16 controlled; scoped short-phone whole editor16/16 and full stable source inverse. Installed pointer policy diagnostic and 320px header/hover controlled fixes; fresh ownership32+48 and direct input transfer. |
 | Recovery live-draft ownership and full origin bounds | Frozen correct persisted inverse but wrong visible editor rejected16/16; controlled clean/dirty other editor recovery32/32 with actual clean no-op. Full visible source action and receipt chain16/16 after measured short-height spacing. |
 | Scope closed-layer pointers and full-action lanes | Global closed trigger rejected; controlled actual choice/reopen16/16, direct full typing16/16; measured receipt reserve and actual flank16/16 after genuine local reveal. Fresh no-op and numeral reach16/16 each in two apps; remaining modality/first-target gaps open. |
 | Stable choice ownership, visible status and calendar sizing | Controlled disjoint Select domain26/26; actual visible no-op glyph/clip gate rejected eight frozen cases then passed13/13 corrected; actual physical late-date calendar13/13 after scoped width. Fresh scope and durable focus qualified; separate transfer gaps remain. |
