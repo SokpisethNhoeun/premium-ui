@@ -39,3 +39,43 @@
     --tw-translate-y: 0;
   }
 }
+
+
+/* Optional actual HeroUI DateField.Group within this owner. Apply when its
+   two segment groups plus calendar trigger would overflow the local form.
+   Check all text glyph fragments and whole actual trigger, not only outer
+   popup width. Keep the independently owned portal and field semantics. */
+.premium-range-dialog-owner .date-range-picker:has(.premium-range-field-fit) {
+  width: 100%;
+  min-width: 0;
+}
+.premium-range-dialog-owner .premium-range-field-fit {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  display: grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 44px;
+  align-items: center;
+  column-gap: 2px;
+}
+.premium-range-dialog-owner .premium-range-field-fit .date-input-group__input {
+  min-width: 0;
+  padding-inline: 2px;
+  font-size: 12px;
+  justify-content: center;
+}
+.premium-range-dialog-owner .premium-range-field-fit .date-input-group__input-container {
+  min-width: 0;
+  width: auto;
+}
+.premium-range-dialog-owner .premium-range-field-fit .date-input-group__segment {
+  padding-inline: 1px;
+  white-space: nowrap;
+}
+.premium-range-dialog-owner .premium-range-field-fit .date-range-picker__trigger {
+  width:44px;
+  min-width:44px;
+  min-height:44px;
+  justify-content:center;
+}

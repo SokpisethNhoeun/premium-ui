@@ -1,0 +1,21 @@
+/* Optional Sileo 0.1.6 normal-motion pacing for an actual actionable host
+   with explicit autopilot.expand:0. Calibrate against the actual body spring.
+   Keep the maintained shape motion; avoid a keyboard/pointer-active action
+   while content is almost transparent. Reduced motion retains its own recipe. */
+@keyframes premium-sileo-paced-content {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes premium-sileo-action-eligibility {
+  0%, 99.9% { visibility: hidden; pointer-events: none; }
+  100% { visibility: visible; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-feedback-host.premium-feedback-paced-action [data-sileo-content][data-visible="true"] {
+    transition: none !important;
+    animation: premium-sileo-paced-content var(--premium-feedback-reveal-duration, 100ms) ease-out var(--premium-feedback-reveal-delay, 290ms) both !important;
+  }
+  .premium-feedback-host.premium-feedback-paced-action [data-sileo-content][data-visible="true"] [data-sileo-button] {
+    animation: premium-sileo-action-eligibility calc(var(--premium-feedback-reveal-delay, 290ms) + var(--premium-feedback-reveal-duration, 100ms)) linear both !important;
+  }
+}

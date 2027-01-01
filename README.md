@@ -362,3 +362,5 @@ Latest owner refinements: scoped enabled range navigation color pair; exact inne
 Latest range ownership improvement: explicit non-clipping Dialog, separate scrolling form body and live portal sibling, calibrated short-height placement/sticky header, and actual caller/compiled CSS check. Guard and receipt rechecks remain evidence-driven.
 
 Latest interaction refinements: explicit stationary reduced-motion top Sheet entry and optional measured durable recovery tail travel with one-time owned reveal. Continue verifying actual receipt paint and simultaneous consequential actions.
+
+Latest refinements: actual same-dialog sibling trigger return, date-field opt-in fit, measured normal Sileo action pacing with its library morph preserved. Independent composition failures remain tracked.

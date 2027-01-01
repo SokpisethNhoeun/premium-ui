@@ -23,6 +23,10 @@ export function useNestedCalendarReturnFocus({ outerOpen, innerOpen, portal, tri
   useLayoutEffect(() => {
     if (!outerOpen || innerOpen || pending.current === null || !portal) return;
     const observed = pending.current, doc = portal.ownerDocument;
+    const dialogOwner = portal.closest<HTMLElement>('[role="dialog"]');
+    const originalTrigger = trigger.current;
+    if (!dialogOwner?.isConnected || !originalTrigger?.isConnected ||
+        originalTrigger.closest('[role="dialog"]') !== dialogOwner) return;
     let raf = 0;
     const cleanup = () => {
       cancelAnimationFrame(raf);
@@ -35,7 +39,7 @@ export function useNestedCalendarReturnFocus({ outerOpen, innerOpen, portal, tri
       cleanup();
     };
     const check = () => {
-      if (pending.current !== observed || generation.current !== observed || !portal.isConnected) {
+      if (pending.current !== observed || generation.current !== observed || !portal.isConnected || !dialogOwner.isConnected || portal.closest('[role="dialog"]') !== dialogOwner) {
         cleanup();
         return;
       }
@@ -46,9 +50,9 @@ export function useNestedCalendarReturnFocus({ outerOpen, innerOpen, portal, tri
       const target = trigger.current, active = doc.activeElement;
       // A parent FocusScope may legitimately return to its container; it is
       // never a substitute for the exact trigger that opened this calendar.
-      if (target?.isConnected && portal.contains(target) &&
+      if (target === originalTrigger && target.isConnected && target.closest('[role="dialog"]') === dialogOwner &&
           (active === doc.body || active === portal || active === target ||
-           active === portal.closest('[role="dialog"]') || !active?.isConnected)) {
+           active === dialogOwner || !active?.isConnected)) {
         target.focus({ preventScroll: true });
       }
       pending.current = null;
