@@ -68,6 +68,17 @@ class BindingTests(unittest.TestCase):
     def test_ordinary_sheet_wrong_kind_raises(self):
         self.guard_fixture();self.row["purpose"]="ordinary-sheet-exit"
         with self.assertRaises(ValueError):evaluate(self.root,self.row)
+    def test_ordinary_dialog_composed_named_owner(self):
+        self.guard_fixture();self.row.update(purpose="ordinary-dialog-exit",caller_ref="guardElement")
+        self.caller.write_text('import {DialogContent} from "./sheet"; const marked=cn("premium-overlay-motion-owner premium-guard-exit-owner",committed&&"premium-committed-release"); const q=<DialogContent ref={guardElement} className={cn("local-dialog",marked)} overlayClassName={marked}/>')
+        self.assertEqual(evaluate(self.root,self.row),[])
+    def test_ordinary_dialog_missing_marker(self):
+        self.guard_fixture();self.row["purpose"]="ordinary-dialog-exit"
+        self.caller.write_text(self.caller.read_text().replace("premium-guard-exit-owner","premium-committed-release"))
+        self.assertEqual(sum("caller lacks" in e for e in evaluate(self.root,self.row)),2)
+    def test_ordinary_dialog_requires_dialog(self):
+        self.row["purpose"]="ordinary-dialog-exit"
+        with self.assertRaises(ValueError):evaluate(self.root,self.row)
     def test_guard_css_preserves_exit(self):
         f=self.root/"output.css";base='.premium-committed-release[data-state=closed]{pointer-events:none!important}@media(prefers-reduced-motion:reduce){.premium-overlay-motion-owner{animation:none!important}}'
         f.write_text(base+'.premium-guard-exit-owner[data-state=closed]{pointer-events:none!important}')

@@ -44,20 +44,22 @@ def has_all(expr, source, tokens=TOKENS):
     # Narrow supported expression: named shared lane, optionally followed by
     # a single literal local class suffix (not arbitrary dynamic expressions).
     shared=re.fullmatch(r"""([A-Za-z_$][\w$]*)(?:\s*\+\s*(['"])([^'"]*)\2)?""",expr.strip())
-    if shared:
-        key=shared.group(1)
+    composed=re.fullmatch(r"""cn\(\s*(['"])([^'"]*)\1\s*,\s*([A-Za-z_$][\w$]*)\s*\)""",expr.strip())
+    if shared or composed:
+        key=shared.group(1) if shared else composed.group(3)
         matches=re.findall(r"\b(?:const|let)\s+"+re.escape(key)+r"\s*=([^;\n]+)",source)
         if len(matches)!=1:return False
-        expr=matches[0]+" "+(shared.group(3) or "")
+        expr=matches[0]+" "+((shared.group(3) or "") if shared else composed.group(2))
     return all(re.search(r"(?<![\w-])"+re.escape(x)+r"(?![\w-])",expr) for x in tokens)
 
 def evaluate(root, item):
     if not isinstance(item,dict) or not {"caller","owner","kind","import"}<=set(item) or not set(item)<={"caller","owner","kind","import","alias_root","purpose","caller_ref"}:
         raise ValueError("binding requires caller, owner, kind, import")
     purpose=item.get("purpose","committed-release")
-    if purpose not in ("committed-release","guard-keep-exit","ordinary-sheet-exit"):raise ValueError("unsupported binding purpose")
+    if purpose not in ("committed-release","guard-keep-exit","ordinary-sheet-exit","ordinary-dialog-exit"):raise ValueError("unsupported binding purpose")
     kind=item["kind"]
     if purpose=="guard-keep-exit" and kind!="Dialog":raise ValueError("guard-keep-exit requires Dialog")
+    if purpose=="ordinary-dialog-exit" and kind!="Dialog":raise ValueError("ordinary-dialog-exit requires Dialog")
     if purpose=="ordinary-sheet-exit" and kind!="Sheet":raise ValueError("ordinary-sheet-exit requires Sheet")
     if kind not in ("Sheet","Dialog"):raise ValueError("kind must be Sheet or Dialog")
     caller=source_path(root,item["caller"]);owner=source_path(root,item["owner"]);imp=item["import"]
@@ -88,7 +90,7 @@ def evaluate(root, item):
         callers=[tag for tag in callers if attr(tag,"ref")==ref]
     if len(callers)!=1:return errors+["require exactly one direct caller per binding; manually trace ambiguous invocations"]
     c=callers[0]
-    tokens=("premium-guard-exit-owner",) if purpose in ("guard-keep-exit","ordinary-sheet-exit") else TOKENS
+    tokens=("premium-guard-exit-owner",) if purpose in ("guard-keep-exit","ordinary-sheet-exit","ordinary-dialog-exit") else TOKENS
     if not has_all(attr(c,"className"),t,tokens):errors.append("actual Content caller lacks required "+purpose+" class tokens")
     if not has_all(attr(c,"overlayClassName"),t,tokens):errors.append("actual Overlay caller lacks required "+purpose+" class tokens")
     # The owned wrapper must forward className to each separate maintained primitive.
@@ -121,7 +123,7 @@ def main():
         root=args.project.resolve();rows=json.loads(args.bindings.read_text())
         if not isinstance(rows,list) or not rows:raise ValueError("nonempty binding list required")
         results=[{"binding":r,"errors":evaluate(root,r)} for r in rows]
-        style=css_errors(root,args.built_css,guard=any(r.get("purpose") in ("guard-keep-exit","ordinary-sheet-exit") for r in rows)) if args.built_css else []
+        style=css_errors(root,args.built_css,guard=any(r.get("purpose") in ("guard-keep-exit","ordinary-sheet-exit","ordinary-dialog-exit") for r in rows)) if args.built_css else []
         print(json.dumps({"bindings":results,"css_errors":style,"scope":"lexical/static only; verify actual owner instances and real browser events"},indent=2))
         return 1 if style or any(r["errors"] for r in results) else 0
     except (ValueError,TypeError,OSError) as e:
