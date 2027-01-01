@@ -48,4 +48,13 @@
   .premium-feedback-host [data-sileo-pill] { width: var(--_pw) !important; height: 40px !important; translate: var(--_px) 0 !important; transform: none !important; }
   .premium-feedback-host [data-sileo-toast][data-expanded="true"] [data-sileo-pill] { height: 64px !important; }
   .premium-feedback-host [data-sileo-content] { opacity: var(--_co) !important; }
+  /* The real inner description also owns content-height measurement; its
+     vendor content-visibility:auto can initially produce a collapsed body
+     while the action is already visible. Keep it measurable without paint
+     while the outer content is collapsed. Respect the actual root ready flag. */
+  .premium-feedback-host [data-sileo-description] { content-visibility: visible !important; }
+  .premium-feedback-host [data-sileo-toast]:not([data-ready="true"]) [data-sileo-button] {
+    visibility: hidden !important; pointer-events: none !important;
+  }
+
 }

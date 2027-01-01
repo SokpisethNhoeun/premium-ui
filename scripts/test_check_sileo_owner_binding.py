@@ -28,6 +28,16 @@ class SileoOwnerTests(unittest.TestCase):
     def test_actionable_is_explicit(self):
         self.assertTrue(self.result()["pass"])
         self.assertFalse(check(self.p,"main.tsx",["main.tsx"],["built.css"],actionable=True)["pass"])
+    def test_reduced_ready_must_be_actual_scoped_media(self):
+        reduced='@media(prefers-reduced-motion:reduce){.premium-feedback-host [data-sileo-description]{content-visibility:visible!important}.premium-feedback-host [data-sileo-toast]:not([data-ready=true]) [data-sileo-button]{visibility:hidden!important;pointer-events:none!important}}'
+        def result(extra):
+            self.css.write_text(self.rules+extra)
+            return check(self.p,"main.tsx",["main.tsx"],["built.css"],reduced_ready=True)["pass"]
+        self.assertTrue(result(reduced))
+        self.assertFalse(result(""))
+        self.assertFalse(result(reduced.replace("reduce","no-preference")))
+        self.assertFalse(result(reduced.replace("content-visibility:visible","content-visibility:auto")))
+        self.assertFalse(result(reduced.replace("pointer-events:none","pointer-events:auto")))
     def test_copy_is_not_import(self):
         self.caller.write_text(self.source.replace("import './sileo-0.1.6.css';",""))
         self.assertFalse(self.result()["pass"])

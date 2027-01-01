@@ -9,7 +9,7 @@ import argparse,json,re
 from pathlib import Path
 from check_component_preflight import source_path,without_comments,apparent_imports,jsx_opening_tags
 
-def check(root, caller, entries, outputs, actionable=False):
+def check(root, caller, entries, outputs, actionable=False, reduced_ready=False):
     root=Path(root).resolve()
     t=without_comments(source_path(root,caller).read_text())
     aliases=[]
@@ -75,9 +75,30 @@ def check(root, caller, entries, outputs, actionable=False):
             # Minifiers merge shared matching selectors in either order.
             if not any(re.search(r"\.premium-feedback-host\s+\[data-sileo-"+role+r"\]",selector) and re.search(r"\b"+prop+r"\s*:",declarations) for selector,declarations in re.findall(r"([^{}]+)\{([^{}]+)\}",css)):
                 errors.append(f"Built CSS lacks apparent scoped {role}/{prop} rule")
+    if reduced_ready:
+        # This flag is for the current literal bundled 0.1.6 reduced recipe.
+        # Scope to actual reduced-media blocks; do not mistake base opacity or
+        # an unbound copied file for a reduced readiness declaration.
+        reduced_blocks=[]
+        for start in re.finditer(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{", css):
+            depth=1
+            for i in range(start.end(), len(css)):
+                if css[i]=="{": depth+=1
+                elif css[i]=="}": depth-=1
+                if depth==0:
+                    reduced_blocks.append(css[start.end():i]); break
+        rules=re.findall(r"([^{}]+)\{([^{}]+)\}", "\n".join(reduced_blocks))
+        def scoped_rule(selector, values):
+            return any(re.search(selector, sel) and all(re.search(value, dec) for value in values) for sel,dec in rules)
+        desc=r"\.premium-feedback-host\s+\[data-sileo-description\]"
+        gate=r"\.premium-feedback-host\s+\[data-sileo-toast\]:not\(\[data-ready\s*=\s*['\"]?true['\"]?\]\)\s+\[data-sileo-button\]"
+        if not scoped_rule(desc,[r"\bcontent-visibility\s*:\s*visible\b"]):
+            errors.append("Actual reduced emitted CSS lacks scoped inner description measurement rule")
+        if not scoped_rule(gate,[r"\bvisibility\s*:\s*hidden\b",r"\bpointer-events\s*:\s*none\b"]):
+            errors.append("Actual reduced emitted CSS lacks scoped pre-ready action visibility/pointer gate")
     return {"pass":not errors,"errors":errors,"scope":"literal direct JSX and source/compiled CSS hints; actual paint, focus, token and pointer runtime checks separate"}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);p.add_argument("--actionable",action="store_true",help="Also require literal actual host ref, imported recovery focus hook and immutable JSX token marker for actionable receipts");a=p.parse_args()
-    try:r=check(a.project,a.caller,a.entry,a.built_css,actionable=a.actionable);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);p.add_argument("--actionable",action="store_true",help="Also require literal actual host ref, imported recovery focus hook and immutable JSX token marker for actionable receipts");p.add_argument("--reduced-ready",action="store_true",help="Check actual emitted current literal reduced receipt inner measurement and pre-ready action gate; verify physical backing separately");a=p.parse_args()
+    try:r=check(a.project,a.caller,a.entry,a.built_css,actionable=a.actionable,reduced_ready=a.reduced_ready);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
     except (ValueError,OSError,TypeError) as e:print("INVALID:",e);return 2
 if __name__=="__main__":raise SystemExit(main())
