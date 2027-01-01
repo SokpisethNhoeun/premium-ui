@@ -43,3 +43,18 @@ class FirstEligibleTests(unittest.TestCase):
         self.assertTrue(evaluate(c)["pass"])
     def test_page_error_prevents_acceptance(self):
         c=case();c["errors"]=["browser error"];self.assertFalse(evaluate(c)["pass"])
+
+    def test_source_binding_requires_real_event_token_record_and_native_sequence(self):
+        c=case();c["source_binding"]={"before_journal":[{"token":"older","record":"A"}],
+           "after_journal":[{"token":"older","record":"A"},{"token":"token","record":"B"}],
+           "token_field":"token","record_field":"record","expected_record":"B",
+           "native_events":[{"type":t,"trusted":True} for t in ("pointerdown","pointerup","click")]}
+        self.assertTrue(evaluate(c,True)["pass"])
+        for field,value in (("token","wrong"),("record","wrong")):
+            d=copy.deepcopy(c);d["source_binding"]["after_journal"][-1][field]=value
+            self.assertFalse(evaluate(d,True)["pass"])
+        d=copy.deepcopy(c);d["source_binding"]["after_journal"][0]["record"]="changed"
+        self.assertFalse(evaluate(d,True)["pass"])
+        d=copy.deepcopy(c);d["source_binding"]["native_events"][1]["trusted"]=False
+        self.assertFalse(evaluate(d,True)["pass"])
+        with self.assertRaises(KeyError):evaluate(case(),True)

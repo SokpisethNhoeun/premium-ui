@@ -24,10 +24,37 @@ def within(inner,outer,tol=.35):
     a,c,d,e=rect(outer,"bounds")
     return a-tol<=l and c-tol<=t and r<=d+tol and b<=e+tol
 
-def evaluate(case):
+def source_binding(case, token):
+    """Bind the rendered receipt to the real accepted write, not a derived label.
+    Extract flat token/record field names from the actual authority event schema.
+    This validates the supplied raw observations, not their provenance."""
+    source=case["source_binding"]
+    before=source["before_journal"]; after=source["after_journal"]
+    if not isinstance(before,list) or not isinstance(after,list) or not all(isinstance(e,dict) for e in before+after):
+        raise ValueError("raw ordered authority event arrays required")
+    token_key=source["token_field"]; record_key=source["record_field"]; record=source["expected_record"]
+    if not all(isinstance(v,str) and v for v in (token_key,record_key,record)) or token_key==record_key:
+        raise ValueError("distinct actual token and record schema fields required")
+    native=source["native_events"]
+    if not isinstance(native,list) or not all(isinstance(e,dict) for e in native):
+        raise ValueError("source physical activation observations required")
+    if [e.get("type") for e in native]!=["pointerdown","pointerup","click"] or not all(e.get("trusted") is True for e in native):
+        return False,"source is not one trusted native pointer activation"
+    if len(after)!=len(before)+1 or after[:-1]!=before:
+        return False,"source did not append exactly one authority event"
+    if after[-1].get(token_key)!=token or after[-1].get(record_key)!=record:
+        return False,"accepted source event token/record does not bind to live receipt"
+    if any(e.get(token_key)==token for e in before):
+        return False,"source token was already present in earlier authority"
+    return True,None
+
+def evaluate(case, require_source=False):
     label=case["label"]; token=case["receipt_token"]; viewport=case["viewport"]; frames=case["frames"]
     if not isinstance(label,str) or not label or not isinstance(token,str) or not token:
         raise ValueError("nonempty case label and actual accepted token required")
+    if require_source or "source_binding" in case:
+        bound, reason=source_binding(case,token)
+        if not bound:return {"label":label,"pass":False,"reason":reason}
     if not isinstance(case.get("errors"),list):raise ValueError("explicit observed browser error list required")
     if case["errors"]:return {"label":label,"pass":False,"reason":"browser page errors observed"}
     bounds=rect(viewport,"viewport")
@@ -86,11 +113,11 @@ def evaluate(case):
             "scope":"actual recorded first and subsequent eligibility/geometry only; physical writes and focus verified separately"}
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("observations");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("observations");p.add_argument("--require-source-binding",action="store_true",help="Require raw source journal prefix, appended accepted token/record and native source pointer sequence");a=p.parse_args()
     try:
         cases=json.load(open(a.observations,encoding="utf-8"))
         if not isinstance(cases,list) or not cases:raise ValueError("nonempty raw case array required")
-        rows=[evaluate(c) for c in cases]
+        rows=[evaluate(c,a.require_source_binding) for c in cases]
         if len({r["label"] for r in rows})!=len(rows):raise ValueError("duplicate labels")
         print(json.dumps(rows,indent=2));return 0 if all(r["pass"] for r in rows) else 1
     except (OSError,ValueError,KeyError,TypeError,IndexError) as e:

@@ -384,3 +384,5 @@ Latest focus hardening: preserve exact accepted close decision after pending foc
 Latest dependent-confirmation QA: exact old layers release, real local wheel and immediate native same-token refusal, with a fresh visible local status and unchanged authority.
 
 Latest recovery quality: paired full-authority same-record and distinct-record inverse/no-op cases; keep a reserved original actionable receipt through later Save, with a separate durable exact recovery for that later operation.
+
+Latest evidence: bind the actual rendered receipt to its originating accepted journal event; scope product structural CSS to named owner classes so it cannot inadvertently resize portal-library viewports. Keep first eligible foreground geometry, native refusal and actual route handoff as separate checks.
