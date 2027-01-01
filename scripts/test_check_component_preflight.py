@@ -263,3 +263,61 @@ class RangeCellContentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             p=Path(td)/"Range.tsx";p.write_text("import {RangeCalendar as C} from 'another-lib'; <C.Cell date={date}/>")
             self.assertTrue(range_cell_content_errors(td,["Range.tsx"]))
+
+
+class RangeStyleBindingTests(unittest.TestCase):
+    def setup_sources(self,td):
+        from pathlib import Path
+        p=Path(td)
+        (p/"Range.tsx").write_text("import {RangeCalendar as C} from '@heroui/react'; <C className='premium-range-contrast'/>")
+        (p/"entry.tsx").write_text("import './styles.css';")
+        (p/"styles.css").write_text('@import "@heroui/styles/css"; @import "./heroui-3.2-range-contrast.css";')
+        (p/"heroui-3.2-range-contrast.css").write_text(".premium-range-contrast .range-calendar__cell-button { color: black; }")
+        return p
+    def test_actual_alias_binding_and_real_css_graph(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            self.setup_sources(td)
+            self.assertEqual(range_style_binding_errors(td,["Range.tsx"],["entry.tsx"]),[])
+    def test_unbound_actual_caller_despite_css(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p=self.setup_sources(td);(p/"Range.tsx").write_text("import {RangeCalendar as C} from '@heroui/react'; <C/>")
+            self.assertTrue(any("lacks literal" in e for e in range_style_binding_errors(td,["Range.tsx"],["entry.tsx"])))
+    def test_missing_base_and_orphan_adapter(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p=self.setup_sources(td);(p/"entry.tsx").write_text("import '@heroui/styles';")
+            errors=range_style_binding_errors(td,["Range.tsx"],["entry.tsx"])
+            self.assertTrue(any("base stylesheet" in e for e in errors))
+            self.assertTrue(any("adapter import" in e for e in errors))
+    def test_missing_one_of_two_direct_callers(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p=self.setup_sources(td);(p/"Range.tsx").write_text("import {RangeCalendar} from '@heroui/react'; <RangeCalendar className='premium-range-contrast'/><RangeCalendar/>")
+            self.assertTrue(range_style_binding_errors(td,["Range.tsx"],["entry.tsx"]))
+    def test_css_root_vendor_and_local_adapter(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p=self.setup_sources(td);(p/"styles.css").write_text('@import "@heroui/styles"; @import "./heroui-3.2-range-contrast.css";')
+            self.assertEqual(range_style_binding_errors(td,["Range.tsx"],["styles.css"]),[])
+    def test_compiled_browser_css_not_source(self):
+        from check_component_preflight import range_built_style_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"built.css";p.write_text(".premium-range-contrast .range-calendar__cell-button{color:#000}.range-calendar__header-cell{color:#111}")
+            self.assertEqual(range_built_style_errors(td,["built.css"]),[])
+            p.write_text(".premium-range-contrast .range-calendar__cell-button{@apply text-foreground}.range-calendar__header-cell{color:#111}")
+            self.assertTrue(any("unresolved @apply" in e for e in range_built_style_errors(td,["built.css"])))
+    def test_comment_and_source_only_adapter_do_not_count(self):
+        from check_component_preflight import range_style_binding_errors
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            p=self.setup_sources(td);(p/"styles.css").write_text('/* @import "@heroui/styles/css"; */')
+            self.assertTrue(range_style_binding_errors(td,["Range.tsx"],["entry.tsx"]))

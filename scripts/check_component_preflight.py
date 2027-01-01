@@ -381,6 +381,85 @@ def range_cell_content_errors(root, sources):
     return errors
 
 
+def range_style_binding_errors(root, callers, entries):
+    """Narrow static preflight for the exact bundled 3.2.9 range adapter.
+
+    Require explicit real caller and application entry sources. Follow only
+    direct local CSS imports, not arbitrary project file presence. Require a
+    literal adapter class on the actual named/aliased RangeCalendar root.
+    A parent-scope or dynamic composition needs an explicit manual DOM trace.
+    Runtime paint, build, version, contrast and state distinction remain separate.
+    """
+    root=Path(root).resolve()
+    errors=[]
+    for values,label in ((callers,"caller"),(entries,"entry")):
+        if not isinstance(values,list) or not values or len(set(values))!=len(values):
+            raise ValueError(f"Distinct actual calendar {label} sources required")
+    for relative in callers:
+        path=source_path(root,relative)
+        if not path.is_file():
+            errors.append(f"{relative}: actual RangeCalendar caller missing");continue
+        text=without_comments(path.read_text());aliases=[]
+        for imports in re.findall(r"""\bimport\s*\{([^{}]*)\}\s*from\s*['"]@heroui/react['"]""",text,re.S):
+            for part in imports.split(","):
+                match=re.fullmatch(r"\s*RangeCalendar(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*",part)
+                if match:aliases.append(match.group(1) or "RangeCalendar")
+        tags=[(alias,tag) for alias in aliases for tag in jsx_opening_tags(text,alias)]
+        if not tags:
+            errors.append(f"{relative}: no direct actual named RangeCalendar root; trace wrapper manually")
+        for alias,tag in tags:
+            cls=re.search(r"""\bclassName\s*=\s*(?:\{\s*)?(['"])(.*?)\1""",tag,re.S)
+            if not cls or "premium-range-contrast" not in cls[2].split():
+                errors.append(f"{relative}: actual <{alias}> lacks literal premium-range-contrast binding; file presence is not a bound scope")
+    base_names={"@heroui/react/styles","@heroui/styles/css"}
+    seen=set();base=False;adapter=False
+    def visit(path):
+        nonlocal base,adapter
+        if path in seen:return
+        seen.add(path)
+        if not path.is_file():
+            errors.append(f"{path.relative_to(root)}: declared stylesheet or entry missing");return
+        text=without_comments(path.read_text())
+        if path.suffix.lower()==".css":
+            imports=set(re.findall(r"""@import\s+(?:url\(\s*)?['"]([^'"]+)['"]""",text))
+        else:
+            imports=apparent_imports(text)
+        if imports & base_names or (path.suffix.lower()==".css" and "@heroui/styles" in imports):base=True
+        if path.name=="heroui-3.2-range-contrast.css" and path.suffix==".css":
+            # Reached through a stylesheet import; merely supplying this file as
+            # a root is not sufficient. Marked on visiting the import below.
+            if ".premium-range-contrast" not in text or ".range-calendar__cell-button" not in text:
+                errors.append(f"{path.relative_to(root)}: adapter stylesheet missing actual scoped selectors")
+        for imp in imports:
+            if not imp.startswith(".") or not imp.endswith(".css"):continue
+            target=(path.parent/imp).resolve()
+            if not target.is_relative_to(root):
+                errors.append(f"{path.relative_to(root)}: stylesheet import escapes project");continue
+            if target.name=="heroui-3.2-range-contrast.css" and target.is_file():adapter=True
+            visit(target)
+    for relative in entries:visit(source_path(root,relative))
+    if not base:errors.append("Actual declared entry stylesheet graph lacks supported HeroUI base stylesheet import")
+    if not adapter:errors.append("Actual declared entry stylesheet graph lacks local bundled range contrast adapter import")
+    return errors
+
+
+def range_built_style_errors(root, outputs):
+    """Check explicitly named actual browser CSS artifacts, not source CSS."""
+    if not isinstance(outputs,list) or not outputs or len(set(outputs))!=len(outputs):
+        raise ValueError("Distinct built browser CSS outputs required")
+    root=Path(root).resolve();errors=[];texts=[]
+    for relative in outputs:
+        path=source_path(root,relative)
+        if not path.is_file() or path.suffix.lower()!=".css":
+            errors.append(f"{relative}: actual built CSS missing");continue
+        text=without_comments(path.read_text());texts.append(text)
+        if re.search(r"@apply\b",text):
+            errors.append(f"{relative}: unresolved @apply in browser CSS; verify actual Tailwind/style compilation")
+    joined="\n".join(texts)
+    if ".premium-range-contrast" not in joined or ".range-calendar__cell-button" not in joined or ".range-calendar__header-cell" not in joined:
+        errors.append("Actual built CSS lacks apparent scoped adapter or maintained range roles")
+    return errors
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -391,6 +470,9 @@ def main(argv=None):
     parser.add_argument("--account-menu", action="store_true", help="Also require distinct account-menu owner row; implies workspace-shell")
     parser.add_argument("--heroui-v3-range-modal", action="store_true", help="Require actual documented HeroUI v3 range popover portal binding inside a maintained Radix modal")
     parser.add_argument("--heroui-range-cell-source", action="append", help="Actual HeroUI RangeCalendar caller source; repeat per source, detects direct indicator-only children")
+    parser.add_argument("--heroui-range-style-caller", action="append", help="Actual direct RangeCalendar caller using the bundled contrast adapter; repeat")
+    parser.add_argument("--heroui-range-style-entry", action="append", help="Actual application entry source or imported root stylesheet; trace only local CSS imports")
+    parser.add_argument("--heroui-range-built-css", action="append", help="Explicit actual browser CSS output; checks unresolved @apply and apparent range scope/roles (after build)")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
@@ -404,6 +486,10 @@ def main(argv=None):
             coverage.extend(temporal_modal_errors(args.project, rows))
         if args.heroui_range_cell_source:
             coverage.extend(range_cell_content_errors(args.project,args.heroui_range_cell_source))
+        if args.heroui_range_style_caller or args.heroui_range_style_entry:
+            coverage.extend(range_style_binding_errors(args.project,args.heroui_range_style_caller,args.heroui_range_style_entry))
+        if args.heroui_range_built_css:
+            coverage.extend(range_built_style_errors(args.project,args.heroui_range_built_css))
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2
