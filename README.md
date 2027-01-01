@@ -358,3 +358,5 @@ Contributions with reproducible UI failures, concrete before/after evidence, and
 Latest acceptance refinements: test actual short-height month-boundary navigation and exact Apply, selected-editor no-op acknowledgement, and destination-heading focus after dirty navigation separately from route correctness.
 
 Latest owner refinements: scoped enabled range navigation color pair; exact inner-calendar Escape return and opt-in local outcome reveal recipes. Repeated independently frozen defects stay open despite controlled fixes.
+
+Latest range ownership improvement: explicit non-clipping Dialog, separate scrolling form body and live portal sibling, calibrated short-height placement/sticky header, and actual caller/compiled CSS check. Guard and receipt rechecks remain evidence-driven.

@@ -1,0 +1,41 @@
+/* Opt in for an actual short-height Radix/shadcn Dialog containing
+   a HeroUI 3.2.x RangeCalendar portal. Calibrate values to your current
+   owner, popup and form. Do not apply to all dialogs. */
+.premium-range-dialog-owner[data-slot="dialog-content"] {
+  overflow: visible;
+  min-width: 0;
+  gap: 0;
+}
+.premium-range-dialog-owner .premium-range-dialog-body {
+  display: grid;
+  min-width: 0;
+  max-height: calc(100dvh - var(--premium-range-form-reserve, 66px));
+  overflow: auto;
+}
+.premium-range-dialog-owner .premium-range-portal-host {
+  min-width: 0;
+  height: 0;
+}
+.premium-range-dialog-owner .date-range-picker__popover {
+  width: min(var(--premium-range-popup-width), calc(100vw - var(--premium-range-popup-inline-clearance)));
+  max-height: min(var(--premium-range-popup-height), calc(100dvh - var(--premium-range-popup-block-clearance)));
+  overflow: auto;
+}
+.premium-range-dialog-owner .range-calendar__header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--premium-range-header-surface);
+  padding-block: var(--premium-range-header-padding, 3px);
+}
+.premium-range-dialog-owner .range-calendar__nav-button {
+  min-width: var(--premium-range-nav-size, 36px);
+  min-height: var(--premium-range-nav-size, 36px);
+}
+@media (max-height: 600px) {
+  .premium-range-dialog-owner.premium-range-short-top[data-slot="dialog-content"] {
+    top: var(--premium-range-short-top, 12px);
+    translate: -50% 0;
+    --tw-translate-y: 0;
+  }
+}
