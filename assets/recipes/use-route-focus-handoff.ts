@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
-type Owner = { key: string; element: HTMLElement | null };
+import { createRouteReleaseBarrier, type RouteOwner, type RouteReleaseBarrier } from "./route-release-barrier";
 type Request = {
   destination: string;
   invoker: Element | null;
-  owners: Owner[];
+  owners: RouteOwner[];
 };
 type Intent = {
   id: number;
   request: Request;
-  waiting: Set<string>;
+  barrier: RouteReleaseBarrier;
   heading: HTMLElement | null;
   cancelled: boolean;
 };
@@ -36,10 +35,10 @@ export function useRouteFocusHandoff(
   const intent = useRef<Intent | null>(null);
   // Old actual close callbacks must still suppress obsolete opener restoration
   // after a newer intent replaces them. Owners are bounded by actual releases.
-  const releases = useRef(new Map<number, Set<string>>());
+  const releases = useRef(new Map<number, RouteReleaseBarrier>());
 
   function finish(p: Intent) {
-    if (intent.current !== p || !p.heading || p.waiting.size) return;
+    if (intent.current !== p || !p.heading || p.barrier.waitingCount) return;
     intent.current = null;
     if (p.cancelled || current.current() !== p.request.destination ||
         !p.heading.isConnected) return;
@@ -53,12 +52,9 @@ export function useRouteFocusHandoff(
 
   function begin(request: Request) {
     const id = ++serial.current;
-    if (request.owners.some(owner => !owner.key) ||
-        new Set(request.owners.map(owner => owner.key)).size !== request.owners.length)
-      throw new Error("Unique actual focus owners are required");
-    const waiting = new Set(request.owners.map(owner => owner.key));
-    if (waiting.size) releases.current.set(id, waiting);
-    intent.current = { id, request, waiting, heading: null, cancelled: false };
+    const barrier = createRouteReleaseBarrier(request.owners);
+    if (barrier.callbackCount) releases.current.set(id, barrier);
+    intent.current = { id, request, barrier, heading: null, cancelled: false };
     return id;
   }
 
@@ -67,14 +63,18 @@ export function useRouteFocusHandoff(
     if (!p || p.id !== id || p.request.destination !== destination ||
         current.current() !== destination) return false;
     p.heading = heading;
+    // Optional exact early path: both pre-captured actual old nodes must be
+    // disconnected, body modality gone and this destination committed.
+    // Callback suppression obligations remain until each real callback arrives.
+    if (heading.isConnected) p.barrier.releaseDisconnected(heading.ownerDocument);
     finish(p);
     return true;
   }
 
   function release(id: number, owner: string) {
-    const waiting = releases.current.get(id);
-    if (!waiting?.delete(owner)) return false;
-    if (!waiting.size) releases.current.delete(id);
+    const barrier = releases.current.get(id);
+    if (!barrier?.release(owner)) return false;
+    if (!barrier.callbackCount) releases.current.delete(id);
     const p = intent.current;
     if (p?.id === id) finish(p);
     return true;

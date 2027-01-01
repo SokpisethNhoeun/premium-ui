@@ -49,6 +49,11 @@ def evaluate(root,row):
     if mapped!=hook.with_suffix("").resolve():return ["import does not map to named hook file"]
     if not src.is_file() or not hook.is_file():return ["actual caller or hook source absent"]
     t=without_comments(src.read_text());errors=[]
+    hook_text=without_comments(hook.read_text())
+    if re.search(r"from\s*(['\"])\./route-release-barrier\1",hook_text):
+        barrier=hook.parent/"route-release-barrier.ts"
+        if not barrier.is_file() or not re.search(r"export\s+function\s+createRouteReleaseBarrier\s*\(",without_comments(barrier.read_text())):
+            errors.append("named route-release-barrier sibling dependency missing or unbound")
     im=re.findall(r"\bimport\s*\{([^}]*)\}\s*from\s*(['\"])"+re.escape(imp)+r"\2",t,re.S)
     if not any("useRouteFocusHandoff" in [x.strip() for x in names.split(",")] for names,_ in im):
         errors.append("actual named useRouteFocusHandoff import missing")

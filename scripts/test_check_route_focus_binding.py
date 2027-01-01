@@ -9,6 +9,11 @@ class BindingTests(unittest.TestCase):
         self.src.write_text('import {useRouteFocusHandoff} from "./use-route-focus-handoff"; const routeFocus=useRouteFocusHandoff(()=>route,foreground); function leave(){routeFocus.begin({destination:target,owners:[{key:owner,element:guardContent.current}]});} function layout(){routeFocus.commit(id,target,heading.current)} const x=<DialogContent ref={guardContent} onCloseAutoFocus={e=>{e.preventDefault();routeFocus.release(id,owner)}}/>;')
     def tearDown(self):self.tmp.cleanup()
     def test_exact(self):self.assertEqual(evaluate(self.root,self.row),[])
+    def test_new_barrier_dependency_must_ship_with_hook(self):
+        self.hook.write_text('import {createRouteReleaseBarrier} from "./route-release-barrier"; export function useRouteFocusHandoff(){}')
+        self.assertTrue(any("sibling dependency" in x for x in evaluate(self.root,self.row)))
+        (self.root/"src/route-release-barrier.ts").write_text("export function createRouteReleaseBarrier(){}")
+        self.assertEqual(evaluate(self.root,self.row),[])
     def test_copy_without_invocation(self):
         self.src.write_text(self.src.read_text().replace("routeFocus=useRouteFocusHandoff","routeFocus=other"))
         self.assertTrue(any("invoked" in e for e in evaluate(self.root,self.row)))

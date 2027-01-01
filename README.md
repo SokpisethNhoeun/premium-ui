@@ -378,3 +378,5 @@ Latest acceptance additions: exact released-editor selection fast path and activ
 Latest acceptance hardening: original source-center feedback activation must maintain uninterrupted initial readiness for 150ms. Native continuation traces can require exact immutable receipt lineage (`--exact-token`), and controlled compact command lanes must preserve the later Save/Restore/dependency workflow rather than merely relocating the overlap.
 
 Latest overlay acceptance addition: actual native Content/Overlay release binding for aliased maintained owners, separate from destination focus and real interaction. Verify ordinary dismissal and deliberate accepted Keep separately.
+
+Latest focus hardening: preserve exact accepted close decision after pending focus is consumed; audit actual old unmount autofocus and retain callback obligations independently from optional detached-owner first-frame heading release.
