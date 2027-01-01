@@ -39,19 +39,22 @@ def attr(tag, key):
             if depth==0:return tag[pos+1:i]
     return None
 
-def has_all(expr, source):
+def has_all(expr, source, tokens=TOKENS):
     if expr is None:return False
     if re.fullmatch(r"[A-Za-z_$][\w$]*",expr.strip()):
         key=expr.strip()
         matches=re.findall(r"\b(?:const|let)\s+"+re.escape(key)+r"\s*=([^;\n]+)",source)
         if len(matches)!=1:return False
         expr=matches[0]
-    return all(re.search(r"(?<![\w-])"+re.escape(x)+r"(?![\w-])",expr) for x in TOKENS)
+    return all(re.search(r"(?<![\w-])"+re.escape(x)+r"(?![\w-])",expr) for x in tokens)
 
 def evaluate(root, item):
-    if not isinstance(item,dict) or set(item) not in ({"caller","owner","kind","import"},{"caller","owner","kind","import","alias_root"}):
+    if not isinstance(item,dict) or not {"caller","owner","kind","import"}<=set(item) or not set(item)<={"caller","owner","kind","import","alias_root","purpose","caller_ref"}:
         raise ValueError("binding requires caller, owner, kind, import")
+    purpose=item.get("purpose","committed-release")
+    if purpose not in ("committed-release","guard-keep-exit"):raise ValueError("unsupported binding purpose")
     kind=item["kind"]
+    if purpose=="guard-keep-exit" and kind!="Dialog":raise ValueError("guard-keep-exit requires Dialog")
     if kind not in ("Sheet","Dialog"):raise ValueError("kind must be Sheet or Dialog")
     caller=source_path(root,item["caller"]);owner=source_path(root,item["owner"]);imp=item["import"]
     if not isinstance(imp,str):raise ValueError("owner import must be a string")
@@ -60,7 +63,7 @@ def evaluate(root, item):
     elif imp.startswith("@/") and "alias_root" in item:
         alias=source_path(root,item["alias_root"])
         config=json.loads((root/"tsconfig.json").read_text())
-        expected=str(alias.relative_to(root))+"/*"
+        expected=(str(alias.relative_to(root))+"/*").removeprefix("./")
         found=config.get("compilerOptions",{}).get("paths",{}).get("@/*",[])
         if not isinstance(found,list) or [x.removeprefix("./") for x in found]!=[expected]:
             return ["declared alias root is not the actual unique tsconfig @/* mapping"]
@@ -75,10 +78,15 @@ def evaluate(root, item):
     imports=re.findall(r"\bimport\s*\{([^}]*)\}\s*from\s*(['\"])"+re.escape(imp)+r"\2",t,re.S)
     if not any(tag in [x.strip() for x in names.split(",")] for names,_ in imports):errors.append("direct unaliased owner import not established")
     callers=jsx_opening_tags(t,tag)
+    if "caller_ref" in item:
+        ref=item["caller_ref"]
+        if not isinstance(ref,str) or not re.fullmatch(r"[A-Za-z_$][\w$]*",ref):raise ValueError("caller_ref must be an exact static JSX ref")
+        callers=[tag for tag in callers if attr(tag,"ref")==ref]
     if len(callers)!=1:return errors+["require exactly one direct caller per binding; manually trace ambiguous invocations"]
     c=callers[0]
-    if not has_all(attr(c,"className"),t):errors.append("actual Content caller lacks both committed-release and motion-owner class tokens")
-    if not has_all(attr(c,"overlayClassName"),t):errors.append("actual Overlay caller lacks both committed-release and motion-owner class tokens")
+    tokens=("premium-guard-exit-owner",) if purpose=="guard-keep-exit" else TOKENS
+    if not has_all(attr(c,"className"),t,tokens):errors.append("actual Content caller lacks required "+purpose+" class tokens")
+    if not has_all(attr(c,"overlayClassName"),t,tokens):errors.append("actual Overlay caller lacks required "+purpose+" class tokens")
     # The owned wrapper must forward className to each separate maintained primitive.
     forwarded=jsx_opening_tags(o,overlay)
     if len(forwarded)!=1 or attr(forwarded[0],"className")!="overlayClassName":
@@ -89,12 +97,18 @@ def evaluate(root, item):
             errors.append("actual "+p+" primitive cannot be traced to forwarded className")
     return errors
 
-def css_errors(root,paths):
+def css_errors(root,paths,guard=False):
     text="\n".join(source_path(root,p).read_text() for p in paths)
     errs=[]
     # Accept CSS optimizer quoting/spacing variation; require actual emitted selector.
     if not re.search(r"\.premium-committed-release\s*\[data-state\s*=\s*['\"]?closed['\"]?\]",text):errs.append("emitted CSS missing scoped committed closed class")
     if not re.search(r"prefers-reduced-motion\s*:\s*reduce",text) or ".premium-overlay-motion-owner" not in text:errs.append("emitted CSS missing reduced-motion owner selector")
+    if guard:
+        rules=re.findall(r"\.premium-guard-exit-owner\s*\[data-state\s*=\s*['\"]?closed['\"]?\]\s*\{([^{}]+)\}",text)
+        if len(rules)!=1 or not re.search(r"pointer-events\s*:\s*none\s*!important",rules[0] if rules else ""):
+            errs.append("emitted CSS missing single closed guard pointer-none rule")
+        elif re.search(r"(?:animation(?:-[\w-]+)?|transition(?:-[\w-]+)?)\s*:",rules[0]):
+            errs.append("guard pointer-only rule must preserve normal exit animation and transition")
     return errs
 
 def main():
@@ -103,7 +117,7 @@ def main():
         root=args.project.resolve();rows=json.loads(args.bindings.read_text())
         if not isinstance(rows,list) or not rows:raise ValueError("nonempty binding list required")
         results=[{"binding":r,"errors":evaluate(root,r)} for r in rows]
-        style=css_errors(root,args.built_css) if args.built_css else []
+        style=css_errors(root,args.built_css,guard=any(r.get("purpose")=="guard-keep-exit" for r in rows)) if args.built_css else []
         print(json.dumps({"bindings":results,"css_errors":style,"scope":"lexical/static only; verify actual owner instances and real browser events"},indent=2))
         return 1 if style or any(r["errors"] for r in results) else 0
     except (ValueError,TypeError,OSError) as e:

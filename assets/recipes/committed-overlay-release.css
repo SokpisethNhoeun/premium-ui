@@ -18,3 +18,12 @@
     transition: none !important;
   }
 }
+
+/* A specific guard's Keep/edit-dismissal can animate visually after allowing
+   another deliberate navigation. Bind this to both actual guard layers;
+   the closed occurrence must not hit-test over the next action. The old body
+   lock must actually release, and a new owner keeps normal modal protection.
+   Unlike committed-release, this does not suppress the normal exit animation. */
+.premium-guard-exit-owner[data-state="closed"] {
+  pointer-events: none !important;
+}

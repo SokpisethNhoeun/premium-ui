@@ -43,4 +43,23 @@ class BindingTests(unittest.TestCase):
         f=self.root/"compiled.css";f.write_text('.premium-committed-release[data-state=closed]{pointer-events:none!important}@media(prefers-reduced-motion:reduce){.premium-overlay-motion-owner{animation:none!important}}')
         self.assertEqual(css_errors(self.root,["compiled.css"]),[])
         f.write_text('.premium-overlay-motion-owner{}');self.assertTrue(css_errors(self.root,["compiled.css"]))
+    def guard_fixture(self):
+        self.row["kind"]="Dialog"; self.row["purpose"]="guard-keep-exit"; self.row["caller_ref"]="guardElement"
+        self.owner.write_text(self.owner.read_text().replace("Sheet","Dialog"))
+        self.caller.write_text('import {DialogContent} from "./sheet"; const owner="premium-guard-exit-owner "+motionOwner; const a=<DialogContent ref={accountElement} className="other" />; const b=<DialogContent ref={guardElement} className={owner} overlayClassName={owner}/>')
+    def test_guard_named_ref_selects_real_guard(self):
+        self.guard_fixture();self.assertEqual(evaluate(self.root,self.row),[])
+    def test_guard_missing_overlay_marker(self):
+        self.guard_fixture();self.caller.write_text(self.caller.read_text().replace("overlayClassName={owner}",'overlayClassName="other"'))
+        self.assertTrue(any("Overlay caller" in e for e in evaluate(self.root,self.row)))
+    def test_guard_wrong_ref_rejected(self):
+        self.guard_fixture();self.row["caller_ref"]="otherElement";self.assertTrue(evaluate(self.root,self.row))
+    def test_guard_css_preserves_exit(self):
+        f=self.root/"output.css";base='.premium-committed-release[data-state=closed]{pointer-events:none!important}@media(prefers-reduced-motion:reduce){.premium-overlay-motion-owner{animation:none!important}}'
+        f.write_text(base+'.premium-guard-exit-owner[data-state=closed]{pointer-events:none!important}')
+        self.assertEqual(css_errors(self.root,["output.css"],guard=True),[])
+        f.write_text(base+'.premium-guard-exit-owner[data-state=closed]{pointer-events:none!important;animation:none!important}')
+        self.assertTrue(any("preserve" in e for e in css_errors(self.root,["output.css"],guard=True)))
+        f.write_text(base+'.premium-guard-exit-owner[data-state=closed]{pointer-events:auto}')
+        self.assertTrue(css_errors(self.root,["output.css"],guard=True))
 if __name__=="__main__":unittest.main()
