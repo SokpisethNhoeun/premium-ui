@@ -104,14 +104,39 @@ def jsx_opening_tags(text, tag):
     return tags
 
 def direct_sheet_top_class_tokens(tag,text):
-    """Literal class or exact supported shared-motion-const + static suffix.
+    """Literal class, unique immutable string, or supported shared-motion const + suffix.
     Only existing non-positioning motion classes are allowed in the shared
     constant. Arbitrary conditional classes need actual manual tracing.
     """
     literal=re.search(r"""\bclassName\s*=\s*(['"])(.*?)\1""",tag,re.S)
     if literal:return literal[2].split()
     composed=re.search(r"""\bclassName\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\+\s*(['"])(.*?)\2\s*\}""",tag,re.S)
-    if not composed:return None
+    if not composed:
+        # Static product prefix + unique shared motion literal + exact
+        # open-owner committed branch. No arbitrary expression evaluation.
+        prefix=re.search(r"""\bclassName\s*=\s*\{\s*(['"])([^'"]*)\1\s*\+\s*([A-Za-z_$][\w$]*)\s*\+\s*\(\s*[A-Za-z_$][\w$]*\s*\?\s*(['"])([^'"]*)\4\s*:\s*(['"])([^'"]*)\6\s*\)\s*\}""",tag)
+        if prefix:
+            literal,name,yes,no=prefix[2],prefix[3],prefix[5],prefix[7]
+            if not literal or not literal[-1].isspace() or yes!=" premium-committed-release" or no!="":return None
+            if len(re.findall(r"\b(?:const|let|var)\s+"+re.escape(name)+r"\b",text))!=1:return None
+            declarations=re.findall(r"\bconst\s+"+re.escape(name)+r"\s*=\s*([^;\n]+);",text)
+            if len(declarations)!=1:return None
+            value=re.fullmatch(r"""(['"])([^'"]*)\1""",declarations[0].strip())
+            if not value:return None
+            shared=value[2].split()
+            if not shared or not set(shared)<={"premium-overlay-motion-owner","premium-guard-exit-owner"}:return None
+            return literal.split()+shared+yes.split()
+        # A unique immutable plain string has the same static semantics as a
+        # direct literal. Never resolve arbitrary expressions or mutable aliases.
+        direct=re.search(r"\bclassName\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\}",tag)
+        if not direct:return None
+        name=direct[1]
+        if len(re.findall(r"\b(?:const|let|var)\s+"+re.escape(name)+r"\b",text))!=1:return None
+        declarations=re.findall(r"\bconst\s+"+re.escape(name)+r"\s*=\s*([^;\n]+);",text)
+        if len(declarations)!=1:return None
+        value=re.fullmatch(r"""(['"])([^'"]*)\1""",declarations[0].strip())
+        if not value:return None
+        return value[2].split()
     name,suffix=composed[1],composed[3]
     if not suffix or not suffix[0].isspace():return None
     if len(re.findall(r"\b(?:const|let|var)\s+"+re.escape(name)+r"\s*=",text))!=1:return None
@@ -155,7 +180,7 @@ def sheet_side_top_errors(root,binding):
     for tag in jsx_opening_tags(t,"SheetContent"):
         tokens=direct_sheet_top_class_tokens(tag,t)
         if tokens and marker in tokens:matches.append((tag,tokens))
-    if len(matches)!=1:return errors+["Expected exactly one literal or supported direct shared-motion SheetContent top marker caller"]
+    if len(matches)!=1:return errors+["Expected exactly one literal, immutable string or supported direct shared-motion SheetContent top marker caller"]
     tag,tokens=matches[0]
     if not re.search(r"""\bside\s*=\s*(['"])top\1""",tag):
         errors.append("Actual SheetContent must specify literal side=top")

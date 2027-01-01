@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readRecordText,planRecordTextSave} from '../assets/recipes/record-text-draft.ts';
+const a={id:'A',revision:4,note:'Confirmed handover'},other={recordId:'B',baseRevision:4,value:'Other note'};
+const plan=(r,d,loaded=true)=>planRecordTextSave(loaded,r,d,v=>v.trim());
+test('unhydrated seed is not editable authority',()=>{assert.deepEqual(readRecordText(false,a,null),{ready:false,value:'',ownsDraft:false});assert.equal(plan(a,null,false).kind,'blocked')});
+test('clean loaded record cannot be overwritten by missing or different-record draft',()=>{assert.equal(readRecordText(true,a,null).value,a.note);assert.equal(readRecordText(true,a,other).value,a.note);assert.equal(plan(a,null).kind,'noop');assert.equal(plan(a,other).kind,'noop')});
+test('intentional empty text is a real change, not an absence sentinel',()=>{const d={recordId:'A',baseRevision:4,value:''};assert.equal(readRecordText(true,a,d).value,'');assert.deepEqual(plan(a,d),{kind:'change',value:'',baseRevision:4})});
+test('normalized equality cannot increment a revision even on older draft',()=>{assert.equal(plan(a,{recordId:'A',baseRevision:3,value:' Confirmed handover  '}).kind,'noop')});
+test('stale dirty owner retained but needs conflict resolution before write',()=>{const d={recordId:'A',baseRevision:3,value:'Unsaved current note'};assert.equal(readRecordText(true,a,d).value,d.value);assert.equal(plan(a,d).kind,'conflict')});

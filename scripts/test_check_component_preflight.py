@@ -115,10 +115,39 @@ class PreflightTests(unittest.TestCase):
         row=self.sheet_top_row();f=self.root/"sidebar.tsx";f.write_text(f.read_text().replace('navsheet','navsheet translate-x-[-50%]'))
         self.assertFalse(checks(self.root,[row])[0][1])
 
+    def constant_sheet(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx"
+        f.write_text(f.read_text().replace('<SheetContent className="navsheet [&>button]:hidden"',
+                      'const localSheet="navsheet premium-overlay-motion-owner premium-committed-release"; <SheetContent className={localSheet}'))
+        return row,f
+    def test_sheet_side_top_unique_plain_constant(self):
+        row,f=self.constant_sheet()
+        self.assertTrue(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_constant_rejects_dynamic_value_or_mutable(self):
+        row,f=self.constant_sheet();text=f.read_text()
+        for bad in [text.replace('const localSheet','let localSheet'),
+                    text.replace('"navsheet premium-overlay-motion-owner premium-committed-release"','getClasses()'),
+                    text+' const localSheet="navsheet";']:
+            f.write_text(bad);self.assertFalse(checks(self.root,[row])[0][1])
+    def test_sheet_side_top_plain_constant_checks_position_and_literal_side(self):
+        row,f=self.constant_sheet();text=f.read_text()
+        for bad in [text.replace('navsheet premium','navsheet translate-y-[-50%] premium'),
+                    text.replace('side="top"','side="right"'),
+                    text.replace('side="top"','side={currentSide}')]:
+            f.write_text(bad);self.assertFalse(checks(self.root,[row])[0][1])
+
     def composed_sheet(self,row):
         f=self.root/"sidebar.tsx"
         text=f.read_text().replace('<SheetContent className="navsheet [&>button]:hidden"', 'const shared="premium-overlay-motion-owner premium-guard-exit-owner"+(sheet.occurrence.committed?" premium-committed-release":""); <SheetContent className={shared+" navsheet [&>button]:hidden"}')
         f.write_text(text);return f
+    def test_sheet_side_top_static_prefix_and_exact_release_branch(self):
+        row=self.sheet_top_row();f=self.root/"sidebar.tsx"
+        text=f.read_text().replace('<SheetContent className="navsheet [&>button]:hidden"',
+            """const owner="premium-overlay-motion-owner premium-guard-exit-owner"; <SheetContent className={'navsheet premium-stationary-sheet-motion '+owner+(committedSheet?' premium-committed-release':'')}""")
+        f.write_text(text)
+        self.assertTrue(checks(self.root,[row])[0][1])
+        for bad in [text.replace("motion '+owner","motion'+owner"),text.replace(" premium-committed-release"," translate-x-[-50%]"),text.replace('const owner="premium-overlay-motion-owner','const owner="translate-y-[-50%] premium-overlay-motion-owner'),text.replace('side="top"','side="right"')]:
+            f.write_text(bad);self.assertFalse(checks(self.root,[row])[0][1])
     def test_sheet_side_top_safe_direct_shared_motion_suffix(self):
         row=self.sheet_top_row();self.composed_sheet(row)
         self.assertTrue(checks(self.root,[row])[0][1])
