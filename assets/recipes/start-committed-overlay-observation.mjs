@@ -6,11 +6,11 @@
  * scroll or change the UI. Only for the bundled release class recipe.
  */
 export function startCommittedOverlayObservation({content,overlay,command,kind,durationMs=450}){
- if(!["route","keep"].includes(kind)||durationMs<250||durationMs>2000)throw Error("Specify committed route/Keep and a 250–2000ms observation window.");
+ if(!["route","keep","confirm"].includes(kind)||durationMs<250||durationMs>2000)throw Error("Specify committed route/Keep/confirm and a 250–2000ms observation window.");
  const one=s=>{const nodes=document.querySelectorAll(s);if(nodes.length!==1)throw Error("Name exactly one actual "+s);return nodes[0]};
  const c=one(content),o=one(overlay),a=one(command);
  if(c===o||!c.contains(a)||c.dataset.state!=="open"||o.dataset.state!=="open")throw Error("Capture separate actual open Content, Overlay, and contained accepted command.");
- const marker=kind==="route"?"premium-committed-release":"premium-guard-keep-release";
+ const marker=kind==="keep"?"premium-guard-keep-release":"premium-committed-release";
  const describe=n=>({connected:n.isConnected,state:n.dataset.state??null,marker:n.classList.contains(marker),motionOwner:n.classList.contains("premium-overlay-motion-owner"),pointer:n.isConnected?getComputedStyle(n).pointerEvents:null,animation:n.isConnected?getComputedStyle(n).animationName:null});
  const result={kind,command,distinct:c!==o,pre:{content:describe(c),overlay:describe(o)},events:[],frames:[],mutations:[],complete:false};
  window.__premiumCommittedOverlay=result;

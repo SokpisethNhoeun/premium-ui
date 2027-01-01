@@ -8,7 +8,7 @@ from check_geometry import number
 OWNERS=("content","overlay")
 def evaluate(row):
     label=row["label"];kind=row["kind"];command=row["command"]
-    if kind not in ("route","keep") or not isinstance(command,str) or not command:raise ValueError("exact command and supported release required")
+    if kind not in ("route","keep","confirm") or not isinstance(command,str) or not command:raise ValueError("exact command and supported release required")
     if row["distinct"] is not True or row["complete"] is not True:raise ValueError("two distinct actual captured nodes and completed trace required")
     if not isinstance(row["errors"],list):raise ValueError("observed browser errors required")
     events=row["events"];frames=row["frames"];mutations=row["mutations"]

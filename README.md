@@ -380,3 +380,5 @@ Latest acceptance hardening: original source-center feedback activation must mai
 Latest overlay acceptance addition: actual native Content/Overlay release binding for aliased maintained owners, separate from destination focus and real interaction. Verify ordinary dismissal and deliberate accepted Keep separately.
 
 Latest focus hardening: preserve exact accepted close decision after pending focus is consumed; audit actual old unmount autofocus and retain callback obligations independently from optional detached-owner first-frame heading release.
+
+Latest dependent-confirmation QA: exact old layers release, real local wheel and immediate native same-token refusal, with a fresh visible local status and unchanged authority.

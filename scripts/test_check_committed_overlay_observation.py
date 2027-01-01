@@ -9,6 +9,10 @@ def fixture():
             "frames":[dict(copy.deepcopy(f),ms=t) for t in (15,32,49)],"mutations":[],"complete":True,"errors":[]}
 class Tests(unittest.TestCase):
     def test_explicit_dual_marker(self):self.assertTrue(evaluate(fixture())["pass"])
+    def test_accepted_confirmation_same_actual_dual_marker_contract(self):
+        c=fixture();c["kind"]="confirm";self.assertTrue(evaluate(c)["pass"])
+        c["frames"][0]["overlay"].update(connected=True,pointer="auto")
+        self.assertFalse(evaluate(c)["pass"])
     def test_unbound_wrapper_prop_is_not_actual_overlay(self):
         c=fixture();c["frames"][0]["overlay"]["marker"]=False
         self.assertFalse(evaluate(c)["checks"]["actual_overlay_binding"])
