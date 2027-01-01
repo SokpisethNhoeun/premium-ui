@@ -372,3 +372,5 @@ Latest checks: measure full positioned calendar bounds separately from date succ
 Latest safeguards: verify installed client React runtime identity before component expansion, and measure the first eligible reduced receipt backing, actual Undo and concurrent foreground actions.
 
 Latest acceptance additions: raw first-eligible receipt frame observation (full painted SVG and simultaneous editor/actions), actual normal pacing binding diagnostic, and product-specific short-height foreground clearance.
+
+Latest acceptance additions: exact released-editor selection fast path and activation-anchored Sheet departure trace separating first pointer clearance from first exact H1 and later focus.
