@@ -49,8 +49,39 @@ def source_errors(source, expected_ref=None, expected_setter=None):
     return errors
 
 
-def check(source, entry, emitted):
+def exact_return_errors(source):
+    """Opt-in check of the bundled literal exact-inner-Escape return caller."""
+    from check_component_preflight import without_comments, jsx_opening_tags
+    source = without_comments(source)
+    errors = []
+    imported = re.search(r"import\s*\{[^{}]*\buseNestedCalendarReturnFocus\b[^{}]*\}\s*from\s*['\"][^'\"]*use-nested-calendar-return-focus(?:\.tsx?)?['\"]", source)
+    call = re.search(r"\bconst\s+(\w+)\s*=\s*useNestedCalendarReturnFocus\s*\(\s*\{([^{}]*)\}\s*\)", source)
+    if not imported or not call:
+        return ["actual named nested calendar return helper import/call missing (manual trace for equivalent)"]
+    binding, args = call.groups()
+    trigger = re.search(r"(?:^|,)\s*trigger\s*(?::\s*(\w+))?\s*(?:,|$)", args)
+    portal_arg = re.search(r"(?:^|,)\s*portal\s*(?::\s*(\w+))?\s*(?:,|$)", args)
+    if not trigger or not portal_arg or not all(re.search(r"\b"+key+r"\s*:", args) for key in ("outerOpen", "innerOpen")):
+        errors.append("actual return helper open states/portal/trigger not apparent")
+    else:
+        ref, portal = trigger[1] or "trigger", portal_arg[1] or "portal"
+        if not re.search(r"<DateRangePicker\.Trigger\b[^>]*\bref\s*=\s*\{\s*"+re.escape(ref)+r"\s*\}", source):
+            errors.append("actual calendar trigger not bound to return helper ref")
+        if not re.search(r"<DateRangePicker\.Popover\b[^>]*\bUNSTABLE_portalContainer\s*=\s*\{\s*"+re.escape(portal)+r"(?:\s*\?\?\s*undefined)?\s*\}", source):
+            errors.append("actual calendar portal not bound to return helper state")
+    dialogs = [tag for tag in jsx_opening_tags(source, "DialogContent")
+               if re.search(r"\bclassName\s*=\s*['\"][^'\"]*\bpremium-range-dialog-owner\b", tag)]
+    dialog = dialogs[0] if len(dialogs)==1 else ""
+    if not dialog or not re.search(r"\bonEscapeKeyDown\s*=", dialog) or not re.search(r"\bownsNestedCalendarEscape\s*\(", dialog) or not re.search(r"\b"+re.escape(binding)+r"\.markInnerEscape\s*\(", dialog):
+        errors.append("actual outer Escape handler lacks inner ownership and matching return mark")
+    if not re.search(r"\b"+re.escape(binding)+r"\.invalidate\s*\(", source):
+        errors.append("actual return helper new occurrence invalidation missing")
+    return errors
+
+
+def check(source, entry, emitted, exact_return=False):
     errors = source_errors(source)
+    if exact_return: errors.extend(exact_return_errors(source))
     if not re.search(r"\b(?:import\s*|@import\s*)[\"'][^\"']*range-dialog-owner\.css[\"']", entry):
         errors.append("actual source entry does not import range-dialog-owner.css")
     if any(m not in emitted for m in MARKERS) or ".range-calendar__header" not in emitted:
@@ -63,9 +94,10 @@ def main():
     p.add_argument("--source", required=True, type=Path)
     p.add_argument("--entry", required=True, type=Path)
     p.add_argument("--compiled", required=True, type=Path, nargs="+")
+    p.add_argument("--exact-return", action="store_true", help="Check bundled literal exact inner Escape return helper, actual trigger/portal and handler; manually trace equivalents")
     args = p.parse_args()
     errors = check(args.source.read_text(), args.entry.read_text(),
-                   "\n".join(f.read_text() for f in args.compiled))
+                   "\n".join(f.read_text() for f in args.compiled), args.exact_return)
     if errors:
         for error in errors: print("FAIL:", error)
         print("Manual source trace required for unsupported composed patterns; physical QA always required.")

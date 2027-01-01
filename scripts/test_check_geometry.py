@@ -22,6 +22,13 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(self.cases(dict(name="page",kind="width",client=305,scroll=305),
                                     dict(name="row icon",kind="containment",outer=box(31,20,274,100),inner=box(259,45,279,65))), [True, False])
 
+    def test_positioned_popup_width_is_not_viewport_containment(self):
+        viewport=box(0,0,320,520)
+        self.assertEqual(self.cases(
+            dict(name="actual positioned popup escaped",kind="containment",outer=viewport,inner=box(31,126,325,424)),
+            dict(name="actual calibrated popup",kind="containment",outer=viewport,inner=box(31,126,305,424))
+        ),[False,True])
+
     def clip_case(self, mode="axis15"):
         b=box(100,20,144,64);dx=6.6 if mode=="axis15" else 5;dy=dx
         points=[("center",122,42),("left",100+dx,42),("right",144-dx,42),("top",122,20+dy),("bottom",122,64-dy)]

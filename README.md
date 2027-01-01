@@ -366,3 +366,5 @@ Latest interaction refinements: explicit stationary reduced-motion top Sheet ent
 Latest refinements: actual same-dialog sibling trigger return, date-field opt-in fit, measured normal Sileo action pacing with its library morph preserved. Independent composition failures remain tracked.
 
 Latest integration safeguards: consistent direct/sibling date-modal preflight and explicit actionable receipt host/ref/marker checks; optional scoped immediate retirement for an explicitly accepted Keep when real rapid reentry fails.
+
+Latest checks: measure full positioned calendar bounds separately from date success, use the opt-in exact inner-Escape caller preflight for the literal return recipe, and verify actual actionable receipt bindings before passive focus QA.
