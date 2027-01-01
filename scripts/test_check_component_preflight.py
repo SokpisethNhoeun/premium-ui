@@ -202,11 +202,24 @@ class TemporalModalBindingTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         with tempfile.TemporaryDirectory() as td:
-            p=Path(td)/"Range.tsx";p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={setPortal}><DateRangePicker.Popover UNSTABLE_portalContainer={portal ?? undefined}/></DialogContent>")
+            p=Path(td)/"Range.tsx";p.write_text("const [portal,setPortal]=useState(null); <DialogTrigger/><DialogContent ref={setPortal}><DateRangePicker.Popover UNSTABLE_portalContainer={portal ?? undefined}/></DialogContent>")
             row={"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"},"temporal_modal_binding":{"source":"Range.tsx","portal_ref":"portal","portal_setter":"setPortal"}}
             self.assertEqual(temporal_modal_errors(td,[row]),[])
             p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={setPortal}><DateRangePicker.Popover/></DialogContent>")
             self.assertTrue(any("Popover portal" in e for e in temporal_modal_errors(td,[row])))
+    def test_forwarded_node_and_explicit_close_binding(self):
+        from check_component_preflight import temporal_modal_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx"
+            row={"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"},"temporal_modal_binding":{"source":"Range.tsx","portal_ref":"portal","portal_setter":"setPortal"}}
+            p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={node=>setPortal(node)} onCloseAutoFocus={restoreOpener}><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}/></DialogContent>")
+            self.assertEqual(temporal_modal_errors(td,[row]),[])
+            p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={setPortal as any}><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}/></DialogContent>")
+            errors=temporal_modal_errors(td,[row]);self.assertTrue(any("as any" in e for e in errors));self.assertTrue(any("outer opener" in e for e in errors))
+            p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={node=>setPortal(elsewhere)}><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}/></DialogContent>")
+            self.assertTrue(any("setter binding" in e for e in temporal_modal_errors(td,[row])))
     def test_missing_binding_does_not_pass(self):
         from check_component_preflight import temporal_modal_errors
         self.assertTrue(temporal_modal_errors('.', [{"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"}}]))

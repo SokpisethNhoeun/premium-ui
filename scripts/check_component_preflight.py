@@ -332,7 +332,18 @@ def temporal_modal_errors(root, rows):
     if not source.is_file():return ["HeroUI v3 modal: caller source missing"]
     text=without_comments(source.read_text());r=re.escape(ref);s=re.escape(setter);errors=[]
     if not re.search(r"\[\s*"+r+r"\s*,\s*"+s+r"\s*\]\s*=\s*useState",text):errors.append("temporal portal ref/setter state binding missing")
-    if not re.search(r"<DialogContent\b[^>]*\bref\s*=\s*\{\s*"+s+r"\s*\}",text):errors.append("actual DialogContent ref={portal_setter} binding missing")
+    content=jsx_opening_tags(text,"DialogContent")
+    direct=r"\bref\s*=\s*\{\s*"+s+r"\s*\}"
+    # Restrict alternatives to a simple, statically apparent callback forwarding
+    # the same node; this is not a generic TypeScript/JSX parser.
+    forward=r"\bref\s*=\s*\{\s*\(?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)?\s*=>\s*"+s+r"\s*\(\s*\1\s*\)\s*\}"
+    bound=[t for t in content if re.search(direct,t) or re.search(forward,t)]
+    if not bound:
+        unsafe=any(re.search(r"\bref\s*=\s*\{\s*"+s+r"\s+as\s+any\s*\}",t) for t in content)
+        errors.append("actual DialogContent setter found via as any; use a type-compatible ref or explicit forwarding callback and verify actual portal" if unsafe else "actual DialogContent portal setter binding missing or not statically recognized")
+    if not jsx_opening_tags(text,"DialogTrigger") and not any(re.search(r"\bonCloseAutoFocus\s*=",t) for t in bound):
+        errors.append("actual temporal outer opener has no apparent maintained DialogTrigger or explicit close-autofocus binding; verify exact return")
+
     if not re.search(r"<DateRangePicker\.Popover\b[^>]*\bUNSTABLE_portalContainer\s*=\s*\{\s*"+r+r"(?:\s*\?\?\s*undefined)?\s*\}",text):errors.append("actual nested DateRangePicker.Popover portal binding missing")
     return errors
 
