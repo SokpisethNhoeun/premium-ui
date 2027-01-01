@@ -20,3 +20,16 @@
     transition: none !important;
   }
 }
+
+/* A reduced-duration slide can still paint a translated first frame.
+   This opt-in top sheet has fixed top/inset geometry, not transform-centered
+   placement. Do not apply the transform reset to centered dialogs. */
+@media (prefers-reduced-motion: reduce) {
+  .premium-stationary-sheet-motion[data-slot="sheet-content"][data-state="open"],
+  .premium-stationary-sheet-motion[data-slot="sheet-content"][data-state="closed"] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}

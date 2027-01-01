@@ -11,7 +11,7 @@ import { useEffect, useRef, type RefObject } from "react";
  * Legacy HTMLElement/null callers retain their behavior. No authority writes.
  * Verify the installed owner's actual state/focus and unobscured target.
  */
-export type ReceiptFocusPlan = { exact: HTMLElement | null; fallback: HTMLElement | null };
+export type ReceiptFocusPlan = { exact: HTMLElement | null; fallback: HTMLElement | null; revealOwnedObstruction?: boolean };
 
 export function useReceiptFocusHandoff(
   hostRef: RefObject<HTMLElement | null>,
@@ -23,7 +23,7 @@ export function useReceiptFocusHandoff(
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    let tracked: { button: HTMLElement; token: string; receipt: Element | null; revealed: boolean } | null = null;
+    let tracked: { button: HTMLElement; token: string; receipt: Element | null; revealed: boolean; occlusionRevealed: boolean } | null = null;
     let frame = 0;
 
     const onFocus = (event: FocusEvent) => {
@@ -33,7 +33,7 @@ export function useReceiptFocusHandoff(
       if (action && host.contains(action)) {
         const marker = action.closest("[data-sileo-toast]")?.querySelector("[data-recovery-token]");
         const token = marker?.getAttribute("data-recovery-token");
-        tracked = token ? { button: action, token, receipt: action.closest("[data-sileo-toast]"), revealed: false } : null;
+        tracked = token ? { button: action, token, receipt: action.closest("[data-sileo-toast]"), revealed: false, occlusionRevealed: false } : null;
       } else if (element !== document.body && element !== document.documentElement) {
         tracked = null;
         cancelAnimationFrame(frame);
@@ -83,7 +83,7 @@ export function useReceiptFocusHandoff(
               }
               const clipped=rect.left<left-.25||rect.top<top-.25||rect.right>right+.25||rect.bottom>bottom+.25;
               const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
-              return {clipped,visible:!clipped&&exact.contains(hit)};
+              return {clipped,visible:!clipped&&exact.contains(hit),covered:!!hit&&!!owner.receipt?.contains(hit)};
             };
             let status=measure();
             // Natural Tab traversal can leave the exact eligible recovery outside
@@ -96,11 +96,22 @@ export function useReceiptFocusHandoff(
               if(active!==owner.button&&active!==document.body&&active!==document.documentElement){tracked=null;return;}
               status=measure();
             }
+            // A fully in-clip exact target can still sit behind its own receipt.
+            // At most once, reveal above that actual obstruction. No repeated
+            // scroll loops; measure and recheck actual focus ownership afterward.
+            if (plan.revealOwnedObstruction && !status.visible && status.covered && !owner.occlusionRevealed) {
+              owner.occlusionRevealed = true;
+              exact.scrollIntoView({block:"start",inline:"nearest",behavior:"instant"});
+              if(tracked!==owner)return;
+              const active=document.activeElement;
+              if(active!==owner.button&&active!==document.body&&active!==document.documentElement){tracked=null;return;}
+              status=measure();
+            }
             // Only after the scoped reveal do we distinguish actually obstructed
             // from merely offscreen; a genuinely covered exact action waits for
             // the actual receipt exit. Do not consume it by forcing a fallback.
             if(!status.visible&&owner.receipt?.isConnected)return;
-            destination = exact;
+            destination = status.visible ? exact : plan.fallback;
           } else {
             destination = plan.fallback;
           }

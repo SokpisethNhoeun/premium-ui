@@ -1,0 +1,7 @@
+/* Opt-in local end travel for the actual recovery-ledger content wrapper.
+   Set the active marker based on durable recovery availability, not on frame
+   measurements, toast animation or hover; map reserve from physical QA.
+   Keep the native scroll owner and normal idle spacing. */
+.premium-recovery-tail[data-recovery-tail-active="true"] {
+  padding-block-end: var(--premium-recovery-tail-reserve);
+}
