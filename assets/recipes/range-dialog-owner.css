@@ -79,3 +79,17 @@
   min-height:44px;
   justify-content:center;
 }
+
+/* Opt in for actual directly measured fixed owner where a compiled transform
+   and an individual translate double-center the dialog. This is an alternative
+   to premium-range-short-top, never combine both. Preserve portal siblings. */
+.premium-range-dialog-owner.premium-range-inset-center[data-slot="dialog-content"] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: var(--premium-range-dialog-width, min(420px, calc(100vw - 24px)));
+  top: var(--premium-range-short-top, 12px);
+  transform: none;
+  translate: none;
+}
