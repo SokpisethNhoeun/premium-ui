@@ -386,3 +386,5 @@ Latest dependent-confirmation QA: exact old layers release, real local wheel and
 Latest recovery quality: paired full-authority same-record and distinct-record inverse/no-op cases; keep a reserved original actionable receipt through later Save, with a separate durable exact recovery for that later operation.
 
 Latest evidence: bind the actual rendered receipt to its originating accepted journal event; scope product structural CSS to named owner classes so it cannot inadvertently resize portal-library viewports. Keep first eligible foreground geometry, native refusal and actual route handoff as separate checks.
+
+Latest interaction hardening: whole-workflow error monitoring after accepted writes, actual fixed-selector token lookup, and stationary durable recovery identity through subsequent operations. Capture real mounted Sileo viewport CSSOM before expanding a slice.

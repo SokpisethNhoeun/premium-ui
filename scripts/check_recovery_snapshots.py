@@ -69,7 +69,7 @@ def evaluate_noop_observation(observation, reloaded_records):
         "no_uncaught_application_error":errors==[],
     }
 
-def evaluate(case, allow_single_record=False, require_noop=False, require_noop_outcome=False):
+def evaluate(case, allow_single_record=False, require_noop=False, require_noop_outcome=False, require_clean_workflow=False):
     require_noop=require_noop or require_noop_outcome
     label=case["label"]
     if not isinstance(label,str) or not label.strip():raise ValueError("case label required")
@@ -111,16 +111,21 @@ def evaluate(case, allow_single_record=False, require_noop=False, require_noop_o
             histories.append(es)
         increments=[delta["operation"],delta["later"],delta["recovery"],0]+([0] if len(keys)==6 else [])
         steps["append_only_event_identity"]=all(len(y)==len(x)+inc and y[:len(x)]==x for x,y,inc in zip(histories,histories[1:],increments))
+    if require_clean_workflow or "workflow_page_errors" in case:
+        errors=case.get("workflow_page_errors")
+        if not isinstance(errors,list) or not all(isinstance(e,str) for e in errors):
+            raise ValueError("explicit actual whole-workflow page error list required")
+        steps["no_uncaught_error_across_workflow"]=not errors
     if require_noop_outcome:
         steps.update(evaluate_noop_observation(case.get("no_op_observation"),reloaded))
     return {"label":label,"record_scope":scope,"pass":all(steps.values()),"steps":steps}
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("input");ap.add_argument("--require-noop",action="store_true");ap.add_argument("--require-noop-outcome",action="store_true");ap.add_argument("--allow-single-record",action="store_true");args=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument("input");ap.add_argument("--require-noop",action="store_true");ap.add_argument("--require-noop-outcome",action="store_true");ap.add_argument("--allow-single-record",action="store_true");ap.add_argument("--require-clean-workflow",action="store_true",help="Require captured page errors from before the first action through final replay, not just the no-op.");args=ap.parse_args()
     try:
         with open(args.input,encoding="utf-8") as f:cases=json.load(f)
         if not isinstance(cases,list) or not cases:raise ValueError("nonempty case array required")
-        rows=[evaluate(c,args.allow_single_record,args.require_noop,args.require_noop_outcome) for c in cases]
+        rows=[evaluate(c,args.allow_single_record,args.require_noop,args.require_noop_outcome,args.require_clean_workflow) for c in cases]
         if len({x["label"] for x in rows})!=len(rows):raise ValueError("duplicate labels")
         print(json.dumps(rows,indent=2));return 0 if all(x["pass"] for x in rows) else 1
     except (ValueError,KeyError,TypeError,OSError) as e:

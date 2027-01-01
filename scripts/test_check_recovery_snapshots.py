@@ -98,4 +98,14 @@ class Tests(unittest.TestCase):
         x=self.outcome_fixture();x["no_op_observation"]["activation"]["trusted"]=False;x["no_op_observation"]["acknowledgement"]["visible"]=False
         r=evaluate(x,require_noop_outcome=True)
         self.assertFalse(r["steps"]["unchanged_actual_activation"]);self.assertFalse(r["steps"]["fresh_visible_accessible_noop_acknowledgement"])
+    def test_clean_workflow_rejects_error_after_confirmed_write_even_if_authority_correct(self):
+        c=fixture()
+        with self.assertRaises(ValueError):evaluate(c,require_clean_workflow=True)
+        c["workflow_page_errors"]=[]
+        self.assertTrue(evaluate(c,require_clean_workflow=True)["pass"])
+        c["workflow_page_errors"]=["SyntaxError: invalid selector after Save"]
+        r=evaluate(c,require_clean_workflow=True)
+        self.assertTrue(r["steps"]["independent_later_acceptance"])
+        self.assertFalse(r["pass"])
+
 if __name__=="__main__":unittest.main()

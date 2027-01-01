@@ -15,3 +15,11 @@ class ScopeTests(unittest.TestCase):
     def test_unobserved_actual_owner_rejected(self):
         a=case();a["tag"]="DIV"
         with self.assertRaises(ValueError):evaluate(a)
+
+    def test_complete_capture_requires_explicit_accessibility_and_conditional_state(self):
+        a=case()
+        with self.assertRaises(ValueError):evaluate(a,True)
+        a.update(inaccessible=[],unresolved=[]);a["rules"][0]["rules"][1]=["section","box-sizing:border-box"]
+        self.assertTrue(evaluate(a,True)["pass"])
+        a["inaccessible"]=[{"href":"blocked.css"}]
+        self.assertFalse(evaluate(a,True)["pass"])
