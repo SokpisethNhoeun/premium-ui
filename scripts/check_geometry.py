@@ -54,6 +54,7 @@ def checks(cases):
             "overlay-stability": ({"viewport", "overlay", "background_before", "background_open", "background_after", "anchor_max_top", "scroll_before", "scroll_after"}, {"tolerance"}),
             "overlay-scroll": ({"scroll_before", "scroll_open", "scroll_after", "layout_before", "layout_open", "layout_after"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
+            "interactive-clip": ({"viewport","clip","target","expected_target","hits","sample_mode"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
             "capsule-peers": ({"peers", "minimum"}, {"tolerance"}),
@@ -165,6 +166,34 @@ def checks(cases):
             il,it,ir,ib = rect(case["inner"], f"{name}.inner")
             excess = max(0.0, l-il, t-it, ir-r, ib-b)
             passed, detail = excess <= tol, f"max edge escape {excess:g}px (allowed {tol:g}px)"
+        elif kind == "interactive-clip":
+            vl,vt,vr,vb = rect(case["viewport"], f"{name}.viewport")
+            cl,ct,cr,cb = rect(case["clip"], f"{name}.clip")
+            l,t,r,b = rect(case["target"], f"{name}.target")
+            if not(vl-tol<=cl<cr<=vr+tol and vt-tol<=ct<cb<=vb+tol):
+                raise ValueError(f"{name}: effective target clip must be in viewport")
+            expected=case["expected_target"]
+            if not isinstance(expected,str) or not expected.strip():raise ValueError(f"{name}: named owner required")
+            mode=case["sample_mode"]
+            if mode=="axis15":dx,dy=(r-l)*.15,(b-t)*.15
+            elif mode=="inset5":dx,dy=min(5,(r-l)/5),min(5,(b-t)/5)
+            else:raise ValueError(f"{name}: sample mode must be axis15 or inset5")
+            mx,my=(l+r)/2,(t+b)/2
+            points={"center":(mx,my),"left":(l+dx,my),"right":(r-dx,my),"top":(mx,t+dy),"bottom":(mx,b-dy)}
+            hits=case["hits"];seen_pts=set();misses=[]
+            if not isinstance(hits,list) or len(hits)!=5:raise ValueError(f"{name}: five distinct actual axial observations required")
+            for hit in hits:
+                if not isinstance(hit,dict) or set(hit)!={"point","x","y","target"}:raise ValueError(f"{name}: malformed hit")
+                k=hit["point"]
+                if k not in points or k in seen_pts:raise ValueError(f"{name}: duplicate or nonaxial point")
+                seen_pts.add(k);x,y=points[k]
+                if max(abs(number(hit["x"],f"{name}.x")-x),abs(number(hit["y"],f"{name}.y")-y))>.75:
+                    raise ValueError(f"{name}: actual sample does not match observed rectangle")
+                if not isinstance(hit["target"],str) or not hit["target"]:raise ValueError(f"{name}: actual hit owner required")
+                if hit["target"]!=expected:misses.append(k+"→"+hit["target"])
+            excess=max(0,vl-l,vt-t,r-vr,b-vb,cl-l,ct-t,r-cr,b-cb)
+            passed=excess<=tol and not misses
+            detail=f"whole target escape {excess:g}px (allowed {tol:g}px), axial hit misses: {', '.join(misses) or 'none'}"
         elif kind == "alignment":
             positions = case["positions"]
             if not isinstance(positions, list) or len(positions) < 2:
@@ -227,7 +256,7 @@ def checks(cases):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
-        "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), "
+        "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), interactive-clip(viewport,clip,target,expected_target,hits,sample_mode[,tolerance]), "
         "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "

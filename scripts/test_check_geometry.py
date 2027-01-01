@@ -22,6 +22,25 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(self.cases(dict(name="page",kind="width",client=305,scroll=305),
                                     dict(name="row icon",kind="containment",outer=box(31,20,274,100),inner=box(259,45,279,65))), [True, False])
 
+    def clip_case(self, mode="axis15"):
+        b=box(100,20,144,64);dx=6.6 if mode=="axis15" else 5;dy=dx
+        points=[("center",122,42),("left",100+dx,42),("right",144-dx,42),("top",122,20+dy),("bottom",122,64-dy)]
+        return dict(name="full",kind="interactive-clip",viewport=box(0,0,320,520),clip=box(10,10,300,200),target=b,expected_target="date",sample_mode=mode,hits=[dict(point=k,x=x,y=y,target="date") for k,x,y in points],tolerance=.5)
+    def test_interactive_clip_rejects_partial_even_all_five_hits(self):
+        c=self.clip_case()
+        self.assertEqual(self.cases(c,dict(c,name="partially clipped",clip=box(10,22,300,62))),[True,False])
+    def test_inset5_and_actual_hit_identity(self):
+        c=self.clip_case("inset5");wrong=[dict(x,target="other") if x["point"]=="center" else x for x in c["hits"]]
+        self.assertEqual(self.cases(c,dict(c,name="wrong",hits=wrong)),[True,False])
+    def test_interactive_clip_requires_current_rect_and_distinct_axis_points(self):
+        c=self.clip_case()
+        for h in [c["hits"][:4],[c["hits"][0]]*5,[dict(x,x=x["x"]+10) for x in c["hits"]]]:
+            with self.assertRaises(ValueError):checks([dict(c,hits=h)])
+    def test_interactive_clip_requires_actual_viewport_clip(self):
+        c=self.clip_case()
+        with self.assertRaises(ValueError):checks([dict(c,clip=box(0,0,330,520))])
+    def test_interactive_clip_accepts_fractional_render_rounding_not_two_pixels(self):
+        c=self.clip_case();self.assertEqual(self.cases(dict(c,name="rounding",clip=box(10,20.4,300,200)),dict(c,name="actual clip",clip=box(10,22,300,200))),[True,False])
     def test_alignment_tolerates_fractional_rounding_not_wrap(self):
         self.assertEqual(self.cases(dict(name="small delta",kind="alignment",positions=[100,100.25,100.4],tolerance=.5),
                                     dict(name="wrapped title",kind="alignment",positions=[228,242,228],tolerance=1)), [True,False])

@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Whole interactive containment and nested reopen focus | Measured header/trigger/popup geometry48/48 controlled, actual no-op glyph12/12, rapid nested owner focus24/24; local ordinary Select24/24. |
 | Same-value Select and safe immediate continuation | Scoped all-close Select48/48 controlled; measured full source/continuation lane36/36, narrow date trigger12/12 and nested retirement Escape/Apply6/6 controlled. |
 | Per-owner committed Select and later consequential action coverage | Actual caller/hook/stylesheet preflight; controlled immediate Select→Hold12/12 and keyboard lifecycle12/12. Later dependency physical lane corrected12/12, exact original Undo refusal; ordinary date-dialog reentry corrected12/12. |
 | Ordinary Sheet exit and actual focus settlement | Actual dual-layer ordinary caller preflight, controlled immediate/+240ms physical reopen16/16 with correct new Escape and preserved draft. Separate actual retirement from a premature timing sample. |
