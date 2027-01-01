@@ -55,6 +55,7 @@ def checks(cases):
             "overlay-scroll": ({"scroll_before", "scroll_open", "scroll_after", "layout_before", "layout_open", "layout_after"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "interactive-clip": ({"viewport","clip","target","expected_target","hits","sample_mode"}, {"tolerance"}),
+            "compound-control": ({"control","clip","value","indicator","expected_label","actual_label","client","scroll","direction","minimum_gap"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
             "capsule-peers": ({"peers", "minimum"}, {"tolerance"}),
@@ -194,6 +195,29 @@ def checks(cases):
             excess=max(0,vl-l,vt-t,r-vr,b-vb,cl-l,ct-t,r-cr,b-cb)
             passed=excess<=tol and not misses
             detail=f"whole target escape {excess:g}px (allowed {tol:g}px), axial hit misses: {', '.join(misses) or 'none'}"
+        elif kind == "compound-control":
+            # An actual selected-value text Range and trailing indicator are
+            # separately measured; correct whole-trigger hits alone miss ink overflow.
+            ctl=rect(case["control"], f"{name}.control")
+            clip=rect(case["clip"], f"{name}.clip")
+            val=rect(case["value"], f"{name}.value")
+            icon=rect(case["indicator"], f"{name}.indicator")
+            for key in ("expected_label","actual_label"):
+                if not isinstance(case[key],str) or not case[key].strip():
+                    raise ValueError(f"{name}: nonempty selected label identities required")
+            if case["direction"] not in ("ltr","rtl"):
+                raise ValueError(f"{name}: actual inline direction required")
+            client=number(case["client"],f"{name}.client",1)
+            scroll=number(case["scroll"],f"{name}.scroll",1)
+            gap_min=number(case["minimum_gap"],f"{name}.minimum_gap",0)
+            def escape(inner,outer):
+                return max(0,outer[0]-inner[0],outer[1]-inner[1],inner[2]-outer[2],inner[3]-outer[3])
+            excess=max(escape(ctl,clip),escape(val,ctl),escape(icon,ctl),scroll-client,0)
+            gap=icon[0]-val[2] if case["direction"]=="ltr" else val[0]-icon[2]
+            label_matches=case["expected_label"]==case["actual_label"]
+            passed=excess<=tol and gap>=gap_min-tol and label_matches
+            detail=(f"compound containment/scroll escape {excess:g}px (allowed {tol:g}px); "
+                    f"actual trailing gap {gap:g}px (required {gap_min:g}px); label match={label_matches}")
         elif kind == "alignment":
             positions = case["positions"]
             if not isinstance(positions, list) or len(positions) < 2:
@@ -257,7 +281,7 @@ def checks(cases):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), interactive-clip(viewport,clip,target,expected_target,hits,sample_mode[,tolerance]), "
-        "containment(outer,inner[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
+        "containment(outer,inner[,tolerance]), compound-control(control,clip,value,indicator,expected_label,actual_label,client,scroll,direction,minimum_gap[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "feedback-clearance requires viewport, target, receipt rects, expected_target, feedback_active, operation_scroll, scripted_scroll and five actual hit objects (point,x,y,target) at center/axis flanks. See acceptance workflow; this does not execute or replace real pointer tests. Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))

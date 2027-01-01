@@ -41,6 +41,23 @@ class GeometryTests(unittest.TestCase):
         with self.assertRaises(ValueError):checks([dict(c,clip=box(0,0,330,520))])
     def test_interactive_clip_accepts_fractional_render_rounding_not_two_pixels(self):
         c=self.clip_case();self.assertEqual(self.cases(dict(c,name="rounding",clip=box(10,20.4,300,200)),dict(c,name="actual clip",clip=box(10,22,300,200))),[True,False])
+    def compound_case(self):
+        return dict(name="compound",kind="compound-control",control=box(19,215,115,259),clip=box(0,49,320,520),value=box(26,226,91,244),indicator=box(94,229,109,244),expected_label="North Fork",actual_label="North Fork",client=94,scroll=94,direction="ltr",minimum_gap=1,tolerance=.25)
+    def test_compound_checks_real_value_and_indicator(self):
+        c=self.compound_case()
+        self.assertEqual(self.cases(c,dict(c,name="icon escaped",indicator=box(96,229,116.75,244)),dict(c,name="wrong text",actual_label="North"),dict(c,name="overflow",scroll=97),dict(c,name="overlap",indicator=box(90,229,105,244))),[True,False,False,False,False])
+    def test_compound_clipped_parent_despite_fitting_children(self):
+        c=self.compound_case()
+        self.assertEqual(self.cases(dict(c,clip=box(0,216,320,520))),[False])
+    def test_compound_rtl_trailing_side(self):
+        c=self.compound_case()
+        rtl=dict(c,direction="rtl",value=box(43,226,108,244),indicator=box(25,229,40,244))
+        self.assertEqual(self.cases(rtl,dict(rtl,name="wrong direction",direction="ltr")),[True,False])
+    def test_compound_rejects_missing_and_hidden_glyph(self):
+        c=self.compound_case()
+        for bad in [dict(c,indicator=box(0,0,0,0)),dict(c,actual_label=""),dict(c,direction="auto"),dict(c,minimum_gap=-1)]:
+            with self.assertRaises(ValueError):checks([bad])
+
     def test_alignment_tolerates_fractional_rounding_not_wrap(self):
         self.assertEqual(self.cases(dict(name="small delta",kind="alignment",positions=[100,100.25,100.4],tolerance=.5),
                                     dict(name="wrapped title",kind="alignment",positions=[228,242,228],tolerance=1)), [True,False])

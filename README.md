@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Compound Select geometry and late owner focus | Actual label/icon containment16/24 frozen →24/24 controlled, exact Hold24/24. Short-height calendar arrows/Apply12/12; old guard Keep/Leave and new input8/8 each controlled. |
 | Actual Sileo adapter binding and ordinary date return | Frozen narrow receipt clipped and four Undo targets unreachable; controlled full paint and exact actual Undo12/12, ordinary date Escape focus12/12. Added direct host/import/emitted CSS check. |
 | Logical mobile sidebar provider and stable feedback lane | Fresh mobile menu crash8/8; controlled actual open8/8, rapid reopen16/16, Keep/Leave8/8 each; direct Audit early/painted24/24, exact 320 lane stability8/8; wider lane shifts remain. Added narrow direct source diagnostic, runtime transfer pending. |
 | Whole interactive containment and nested reopen focus | Measured header/trigger/popup geometry48/48 controlled, actual no-op glyph12/12, rapid nested owner focus24/24; local ordinary Select24/24. |
