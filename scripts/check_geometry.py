@@ -56,6 +56,7 @@ def checks(cases):
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "interactive-clip": ({"viewport","clip","target","expected_target","hits","sample_mode"}, {"tolerance"}),
             "compound-control": ({"control","clip","value","indicator","expected_label","actual_label","client","scroll","direction","minimum_gap"}, {"tolerance"}),
+            "multiline-compound-action": ({"control","value_ranges","indicator","action_before","action_after","expected_label","actual_label","direction","minimum_gap"}, {"tolerance"}),
             "alignment": ({"positions", "tolerance"}, set()),
             "target": ({"rect", "minimum"}, set()),
             "capsule-peers": ({"peers", "minimum"}, {"tolerance"}),
@@ -218,6 +219,31 @@ def checks(cases):
             passed=excess<=tol and gap>=gap_min-tol and label_matches
             detail=(f"compound containment/scroll escape {excess:g}px (allowed {tol:g}px); "
                     f"actual trailing gap {gap:g}px (required {gap_min:g}px); label match={label_matches}")
+        elif kind == "multiline-compound-action":
+            # Real loaded text Ranges; one rectangle per rendered line/fragment.
+            # Separate from the pointer/clip/scroll acceptance checks.
+            control = rect(case["control"], f"{name}.control")
+            icon = rect(case["indicator"], f"{name}.indicator")
+            before = rect(case["action_before"], f"{name}.action_before")
+            after = rect(case["action_after"], f"{name}.action_after")
+            raw = case["value_ranges"]
+            if not isinstance(raw, list) or not raw:
+                raise ValueError(f"{name}: nonempty actual selected text Ranges required")
+            values = [rect(r, f"{name}.value_ranges[{i}]") for i,r in enumerate(raw)]
+            if any(not isinstance(case[k],str) or not case[k].strip() for k in ("expected_label","actual_label")):
+                raise ValueError(f"{name}: nonempty selected label identities required")
+            direction=case["direction"]
+            if direction not in ("ltr","rtl"):
+                raise ValueError(f"{name}: actual inline direction required")
+            min_gap=number(case["minimum_gap"],f"{name}.minimum_gap",0)
+            escape=max(max(0,control[0]-r[0],control[1]-r[1],r[2]-control[2],r[3]-control[3]) for r in values+[icon])
+            gap=min(icon[0]-r[2] if direction=="ltr" else r[0]-icon[2] for r in values)
+            drift=max(abs(a-b) for a,b in zip(before,after))
+            label_matches=case["expected_label"]==case["actual_label"]
+            passed=escape<=tol and gap>=min_gap-tol and drift<=tol and label_matches
+            detail=(f"{len(values)} actual range fragments; containment escape {escape:g}px; "
+                    f"trailing gap {gap:g}px (required {min_gap:g}px); neighbor drift {drift:g}px "
+                    f"(allowed {tol:g}px); label match={label_matches}")
         elif kind == "alignment":
             positions = case["positions"]
             if not isinstance(positions, list) or len(positions) < 2:
@@ -281,7 +307,7 @@ def checks(cases):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
         "Input is a JSON array. Each case has name and kind: width(client,scroll[,tolerance]), interactive-clip(viewport,clip,target,expected_target,hits,sample_mode[,tolerance]), "
-        "containment(outer,inner[,tolerance]), compound-control(control,clip,value,indicator,expected_label,actual_label,client,scroll,direction,minimum_gap[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
+        "containment(outer,inner[,tolerance]), compound-control(control,clip,value,indicator,expected_label,actual_label,client,scroll,direction,minimum_gap[,tolerance]), multiline-compound-action(control,value_ranges,indicator,action_before,action_after,expected_label,actual_label,direction,minimum_gap[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
         "feedback-clearance requires viewport, target, receipt rects, expected_target, feedback_active, operation_scroll, scripted_scroll and five actual hit objects (point,x,y,target) at center/axis flanks. See acceptance workflow; this does not execute or replace real pointer tests. Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))

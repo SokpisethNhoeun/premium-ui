@@ -58,6 +58,30 @@ class GeometryTests(unittest.TestCase):
         for bad in [dict(c,indicator=box(0,0,0,0)),dict(c,actual_label=""),dict(c,direction="auto"),dict(c,minimum_gap=-1)]:
             with self.assertRaises(ValueError):checks([bad])
 
+    def multiline_case(self):
+        return dict(name="loaded multiline",kind="multiline-compound-action",control=box(20,100,175,188),
+                    value_ranges=[box(29,107,145,125),box(29,124,120,143),box(29,142,141,161),box(29,159,130,177)],
+                    indicator=box(154,138,168,152),action_before=box(182,144,286,188),
+                    action_after=box(182,144,286,188),expected_label="Long warehouse receiving location",
+                    actual_label="Long warehouse receiving location",direction="ltr",minimum_gap=2,tolerance=.25)
+    def test_multiline_detects_vertical_label_escape_even_when_action_still_hit(self):
+        c=self.multiline_case(); bad=c["value_ranges"][:-1]+[box(29,170,130,189)]
+        self.assertEqual(self.cases(c,dict(c,name="clipped text",value_ranges=bad)),[True,False])
+    def test_multiline_detects_action_shift_and_indicator_gap_separately(self):
+        c=self.multiline_case()
+        self.assertEqual(self.cases(c,dict(c,name="action moved",action_after=box(182,147.69,286,191.69)),
+                                    dict(c,name="overlapping trailing slot",indicator=box(144,138,158,152))),[True,False,False])
+    def test_multiline_rejects_empty_hidden_or_missing_actual_ranges(self):
+        c=self.multiline_case()
+        for raw in ([],None,[box(0,0,0,0)]):
+            with self.assertRaises(ValueError): checks([dict(c,value_ranges=raw)])
+    def test_multiline_compares_full_label_and_all_fragments_rtl(self):
+        c=self.multiline_case()
+        rtl=dict(c,direction="rtl",indicator=box(26,138,40,152),
+                 value_ranges=[box(49,107,164,125),box(47,124,162,143)])
+        self.assertEqual(self.cases(rtl,dict(rtl,name="wrong value",actual_label="Long warehouse"),
+                                    dict(rtl,name="one fragment overlaps",value_ranges=[box(39,107,164,125),box(47,124,162,143)])),[True,False,False])
+
     def test_alignment_tolerates_fractional_rounding_not_wrap(self):
         self.assertEqual(self.cases(dict(name="small delta",kind="alignment",positions=[100,100.25,100.4],tolerance=.5),
                                     dict(name="wrapped title",kind="alignment",positions=[228,242,228],tolerance=1)), [True,False])

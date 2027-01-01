@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Full multiline selected label and semantic continuation | Actual four-line Select and stable neighbor geometry 8/12→12/12 controlled; expanded journal route 12/12, account logical return 12/12 pointer/keyboard. Early timing 11/12 qualified. |
 | KPI glyph separation and nested logical focus | Actual narrow KPI ranges8/12→12/12 controlled; nested Keep0/12→12/12; mobile account menu/return with scoped layer correction12/12 pointer and keyboard. |
 | Stationary menu motion and keyboard focus clearance | Actual normal menu movement corrected8/8, rapid and dirty/keyboard paths verified; sticky toolbar genuine Tab and Enter had covered focus12/12→unobscured12/12. Added named focus checker and narrow optimizer compatibility. |
 | Same-value Select branch and independent durable history | Frozen body lock/same-value misses24/24; controlled actual changed/same pointer/Enter36/36 exact Hold. Two independent durable-history and first-day-focus matrices passed. |
