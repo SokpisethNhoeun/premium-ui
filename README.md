@@ -321,3 +321,5 @@ MIT license for the original skill text. Written guidance is independently synth
 Contributions with reproducible UI failures, concrete before/after evidence, and improvements to the acceptance criteria are welcome.
 
 - **Version-specific composition:** compile the installed HeroUI major and exercise actual date/calendar pointer hit, nested Escape and focus before route repetition; see [temporal and mobile-overlay recipes](references/temporal-overlay-recipes.md).
+
+- **Complete record recovery:** use the typed whole-record inverse return when replacing a record, not a partial patch cast; verify all fields, identity and reload.

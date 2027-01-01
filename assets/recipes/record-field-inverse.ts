@@ -69,3 +69,16 @@ export function inverseRecordPatch(current: BusinessRecord, delta: RecordDelta):
   }
   return Object.fromEntries(delta.map(change => [change.field, structuredClone(change.before)]));
 }
+
+/**
+ * Safer default when the caller replaces one complete authoritative record
+ * (e.g. inside records.map). Returns the current complete typed projection
+ * merged with the validated inverse patch, or null. Do not replace a whole
+ * application store with this record. The caller still owns token consumption,
+ * dependency checks and the atomic write. Use inverseRecordPatch only when
+ * the write interface explicitly expects a partial patch.
+ */
+export function restoreWholeRecord<T extends BusinessRecord>(current: T, delta: RecordDelta): T | null {
+  const patch = inverseRecordPatch(current, delta);
+  return patch === null ? null : { ...current, ...patch };
+}

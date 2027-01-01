@@ -58,3 +58,16 @@ test("reverses changes from trusted projection including nullable nested values"
   const delta=captureRecordDelta({date:null,size:0},{date:"2027-01-01",size:0});
   assert.deepEqual(inverseRecordPatch({date:"2027-01-01",size:5},delta),{date:null});
 });
+
+import {restoreWholeRecord} from "../assets/recipes/record-field-inverse.ts";
+test("whole-record replacement preserves identity, unchanged and later edited fields",()=>{
+  const before={id:"H-21",status:"Requested",crew:"A",priority:"Normal",note:"earlier",dates:["2027-01-01","2027-01-03"]};
+  const accepted={...before,status:"Assigned",crew:"B",priority:"Urgent"};
+  const delta=captureRecordDelta(before,accepted);
+  const current={...accepted,note:"later"};
+  const result=restoreWholeRecord(current,delta);
+  assert.deepEqual(result,{...before,note:"later"});
+  assert.deepEqual(Object.keys(result).sort(),Object.keys(current).sort());
+  assert.equal(current.status,"Assigned");
+  assert.equal(restoreWholeRecord({...current,crew:"C"},delta),null);
+});
