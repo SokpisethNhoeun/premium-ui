@@ -1,0 +1,15 @@
+/* Premium UI — scoped HeroUI 3.0 Calendar header and navigation only.
+   Attach class to the actual Calendar/DatePicker popover owner; provide all
+   three contrasting product tokens. Do not recolor global TH/text-muted.
+   RangeCalendar, date cells and other versions must be independently traced. */
+.premium-calendar-header-contrast [data-slot="calendar-header-cell"] {
+  color: var(--premium-calendar-weekday-ink);
+}
+.premium-calendar-header-contrast [data-slot="calendar-nav-button"],
+.premium-calendar-header-contrast [data-slot="calendar-nav-button-icon"] {
+  color: var(--premium-calendar-nav-ink);
+}
+.premium-calendar-header-contrast [data-slot="calendar-nav-button"]:hover {
+  color: var(--premium-calendar-nav-ink);
+  background-color: var(--premium-calendar-nav-hover-surface);
+}

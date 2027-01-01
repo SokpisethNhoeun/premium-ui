@@ -7,7 +7,7 @@ import { useEffect, useRef, type RefObject } from "react";
  * Each receipt must carry a data-recovery-token marker inside its owner.
  * Resolver may return an explicit eligible exact control plus a same-context
  * fallback. Do not discard a valid exact target merely because its own older
- * receipt still paints above it. The helper waits for actual owner changes.
+ * receipt still paints above it. The helper reveals a clipped eligible action once, then waits for actual owner changes only if still obstructed.
  * Legacy HTMLElement/null callers retain their behavior. No authority writes.
  * Verify the installed owner's actual state/focus and unobscured target.
  */
@@ -23,7 +23,7 @@ export function useReceiptFocusHandoff(
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    let tracked: { button: HTMLElement; token: string; receipt: Element | null } | null = null;
+    let tracked: { button: HTMLElement; token: string; receipt: Element | null; revealed: boolean } | null = null;
     let frame = 0;
 
     const onFocus = (event: FocusEvent) => {
@@ -33,7 +33,7 @@ export function useReceiptFocusHandoff(
       if (action && host.contains(action)) {
         const marker = action.closest("[data-sileo-toast]")?.querySelector("[data-recovery-token]");
         const token = marker?.getAttribute("data-recovery-token");
-        tracked = token ? { button: action, token, receipt: action.closest("[data-sileo-toast]") } : null;
+        tracked = token ? { button: action, token, receipt: action.closest("[data-sileo-toast]"), revealed: false } : null;
       } else if (element !== document.body && element !== document.documentElement) {
         tracked = null;
         cancelAnimationFrame(frame);
@@ -72,14 +72,34 @@ export function useReceiptFocusHandoff(
           if (exact?.isConnected && exact.getClientRects().length &&
               !exact.matches(":disabled,[aria-disabled=true]") &&
               getComputedStyle(exact).visibility !== "hidden") {
-            const rect = exact.getBoundingClientRect();
-            const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-            const visible = rect.left >= 0 && rect.top >= 0 &&
-              rect.right <= innerWidth && rect.bottom <= innerHeight && exact.contains(hit);
-            // A collapsing/exiting receipt may temporarily cover its own
-            // valid durable action. Do not consume the intent by focusing H1.
-            // Observer will run again as that actual receipt changes/removes.
-            if (!visible && owner.receipt?.isConnected) return;
+            const measure = () => {
+              const rect=exact.getBoundingClientRect();
+              let left=0, top=0, right=innerWidth, bottom=innerHeight;
+              for(let parent=exact.parentElement;parent&&parent!==document.body&&parent!==document.documentElement;parent=parent.parentElement){
+                const style=getComputedStyle(parent), r=parent.getBoundingClientRect();
+                const clip=(v:string)=>/^(auto|scroll|hidden|clip|overlay)$/.test(v);
+                if(clip(style.overflowX)){left=Math.max(left,r.left+parent.clientLeft);right=Math.min(right,r.left+parent.clientLeft+parent.clientWidth)}
+                if(clip(style.overflowY)){top=Math.max(top,r.top+parent.clientTop);bottom=Math.min(bottom,r.top+parent.clientTop+parent.clientHeight)}
+              }
+              const clipped=rect.left<left-.25||rect.top<top-.25||rect.right>right+.25||rect.bottom>bottom+.25;
+              const hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+              return {clipped,visible:!clipped&&exact.contains(hit)};
+            };
+            let status=measure();
+            // Natural Tab traversal can leave the exact eligible recovery outside
+            // its own scrollport. Reveal once on owned expiry, not every frame.
+            if(status.clipped&&!owner.revealed){
+              owner.revealed=true;
+              exact.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});
+              if(tracked!==owner)return;
+              const active=document.activeElement;
+              if(active!==owner.button&&active!==document.body&&active!==document.documentElement){tracked=null;return;}
+              status=measure();
+            }
+            // Only after the scoped reveal do we distinguish actually obstructed
+            // from merely offscreen; a genuinely covered exact action waits for
+            // the actual receipt exit. Do not consume it by forcing a fallback.
+            if(!status.visible&&owner.receipt?.isConnected)return;
             destination = exact;
           } else {
             destination = plan.fallback;

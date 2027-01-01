@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Passive focus reveal and calendar header paint | Actual clipped exact target 1.6s→14–16ms controlled; true occlusion waits for paint; scoped HeroUI single Calendar header/nav contrast12/12. |
 | Clean loaded drafts and actual overlay focus | Reload/no-edit corruption0/12→12/12 controlled; same/alternate guard exact H1 controlled24/24; first phone menu4/8→8/8; passive expiry independently verified. |
 | Actual action discovery and focus/receipt lifecycle | Four new caller-audit tests; controlled rapid guard12/12, full narrow receipt bounds12/12 and same expanded Next→Undo12/12. Independent KPI/guard paths each12/12. |
 | Full multiline selected label and semantic continuation | Actual four-line Select and stable neighbor geometry 8/12→12/12 controlled; expanded journal route 12/12, account logical return 12/12 pointer/keyboard. Early timing 11/12 qualified. |
