@@ -387,9 +387,17 @@ def temporal_modal_errors(root, rows):
     # the same node; this is not a generic TypeScript/JSX parser.
     forward=r"\bref\s*=\s*\{\s*\(?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\)?\s*=>\s*"+s+r"\s*\(\s*\1\s*\)\s*\}"
     bound=[t for t in content if re.search(direct,t) or re.search(forward,t)]
-    if not bound:
+    # Both documented topologies are supported: actual direct Content ref,
+    # or the explicit non-clipping outer owner and in-dialog portal sibling.
+    # Reuse the dedicated lexical sibling gate instead of contradicting it.
+    sibling=[t for t in content if re.search(r"""\bclassName\s*=\s*["'][^"']*\bpremium-range-dialog-owner\b""",t)]
+    if not bound and sibling:
+        from check_range_dialog_owner import source_errors
+        errors.extend(source_errors(text,expected_ref=ref,expected_setter=setter))
+        bound=sibling
+    elif not bound:
         unsafe=any(re.search(r"\bref\s*=\s*\{\s*"+s+r"\s+as\s+any\s*\}",t) for t in content)
-        errors.append("actual DialogContent setter found via as any; use a type-compatible ref or explicit forwarding callback and verify actual portal" if unsafe else "actual DialogContent portal setter binding missing or not statically recognized")
+        errors.append("actual DialogContent setter found via as any; use a type-compatible ref or explicit forwarding callback and verify actual portal" if unsafe else "actual DialogContent or explicit sibling portal setter binding missing or not statically recognized")
     if not jsx_opening_tags(text,"DialogTrigger") and not any(re.search(r"\bonCloseAutoFocus\s*=",t) for t in bound):
         errors.append("actual temporal outer opener has no apparent maintained DialogTrigger or explicit close-autofocus binding; verify exact return")
 

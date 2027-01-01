@@ -10,7 +10,7 @@ from pathlib import Path
 MARKERS = ("premium-range-dialog-owner", "premium-range-dialog-body", "premium-range-portal-host")
 
 
-def check(source, entry, emitted):
+def source_errors(source, expected_ref=None, expected_setter=None):
     errors = []
     # Select only explicit literal className declarations on the named JSX tags.
     def tag_for(tag, marker):
@@ -39,6 +39,18 @@ def check(source, entry, emitted):
             pop = re.search(r"<DateRangePicker\.Popover\b[^>]*?\bUNSTABLE_portalContainer\s*=\s*\{\s*(\w+)(?:\s*\?\?\s*undefined)?\s*\}", source)
             if not state or not pop or state[1] != pop[1]:
                 errors.append("actual Popover portal prop not bound to same literal host state")
+            elif (expected_ref is not None and state[1] != expected_ref) or (expected_setter is not None and ref[1] != expected_setter):
+                errors.append("actual sibling portal does not match the named modal ref/setter")
+        if not all(re.search(pattern, between) for pattern in (
+            r"<DateField\.Group\b", r"""<DateField\.Input\b[^>]*\bslot\s*=\s*["']start["']""",
+            r"""<DateField\.Input\b[^>]*\bslot\s*=\s*["']end["']""", r"<DateRangePicker\.Trigger\b"
+        )):
+            errors.append("actual compound DateField.Group/start/end/trigger anchor missing")
+    return errors
+
+
+def check(source, entry, emitted):
+    errors = source_errors(source)
     if not re.search(r"\b(?:import\s*|@import\s*)[\"'][^\"']*range-dialog-owner\.css[\"']", entry):
         errors.append("actual source entry does not import range-dialog-owner.css")
     if any(m not in emitted for m in MARKERS) or ".range-calendar__header" not in emitted:

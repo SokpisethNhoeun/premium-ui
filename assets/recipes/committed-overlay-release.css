@@ -28,3 +28,14 @@
 .premium-guard-exit-owner[data-state="closed"] {
   pointer-events: none !important;
 }
+
+
+/* Optional intentionally retired, explicitly accepted Keep decision.
+   Bind to both actual closing Content/Overlay of this exact occurrence only
+   when measured ordinary visual exit blocks deliberate rapid reentry.
+   Preserve the draft, incoming animation, and ordinary Escape/Cancel motion. */
+.premium-guard-keep-release[data-state="closed"] {
+  pointer-events: none !important;
+  animation: none !important;
+  transition: none !important;
+}

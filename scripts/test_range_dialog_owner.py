@@ -5,7 +5,7 @@ SOURCE = '''
 const [portal,setPortal] = useState<HTMLDivElement|null>(null);
 <DialogContent className="premium-range-dialog-owner">
 <div className="premium-range-dialog-body">
-<DateRangePicker><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}>
+<DateRangePicker><DateField.Group><DateField.Input slot="start"/><DateField.Input slot="end"/><DateRangePicker.Trigger/></DateField.Group><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}>
 <RangeCalendar/></DateRangePicker.Popover></DateRangePicker>
 </div><div ref={setPortal} className="premium-range-portal-host"/>
 </DialogContent>'''
@@ -21,6 +21,8 @@ class RangeDialogOwnerTests(unittest.TestCase):
         self.assertTrue(check(SOURCE.replace('portal??undefined', 'other??undefined'), ENTRY, CSS))
     def test_missing_body(self):
         self.assertTrue(check(SOURCE.replace('premium-range-dialog-body', 'other'), ENTRY, CSS))
+    def test_missing_compound_anchor(self):
+        self.assertTrue(check(SOURCE.replace("DateField.Group", "div"), ENTRY, CSS))
     def test_missing_css(self):
         self.assertTrue(check(SOURCE, 'import "./other.css"', CSS))
         self.assertTrue(check(SOURCE, ENTRY, '.range-calendar__header{}'))

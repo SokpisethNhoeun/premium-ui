@@ -269,6 +269,23 @@ class TemporalModalBindingTests(unittest.TestCase):
             errors=temporal_modal_errors(td,[row]);self.assertTrue(any("as any" in e for e in errors));self.assertTrue(any("outer opener" in e for e in errors))
             p.write_text("const [portal,setPortal]=useState(null); <DialogContent ref={node=>setPortal(elsewhere)}><DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}/></DialogContent>")
             self.assertTrue(any("setter binding" in e for e in temporal_modal_errors(td,[row])))
+    def test_explicit_sibling_portal_supported_without_conflicting_direct_ref_rule(self):
+        from check_component_preflight import temporal_modal_errors
+        import tempfile
+        from pathlib import Path
+        source = """const [portal,setPortal]=useState(null);
+        <DialogTrigger/><DialogContent className="premium-range-dialog-owner">
+        <div className="premium-range-dialog-body"><DateRangePicker><DateField.Group><DateField.Input slot="start"/><DateField.Input slot="end"/><DateRangePicker.Trigger/></DateField.Group>
+        <DateRangePicker.Popover UNSTABLE_portalContainer={portal??undefined}/></DateRangePicker></div><div className="premium-range-portal-host" ref={setPortal}/></DialogContent>"""
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx"
+            row={"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"},"temporal_modal_binding":{"source":"Range.tsx","portal_ref":"portal","portal_setter":"setPortal"}}
+            p.write_text(source)
+            self.assertEqual(temporal_modal_errors(td,[row]),[])
+            p.write_text(source.replace("ref={setPortal}","ref={otherSetter}"))
+            self.assertTrue(temporal_modal_errors(td,[row]))
+            p.write_text(source.replace("DateField.Group","div"))
+            self.assertTrue(temporal_modal_errors(td,[row]))
     def test_missing_binding_does_not_pass(self):
         from check_component_preflight import temporal_modal_errors
         self.assertTrue(temporal_modal_errors('.', [{"family":"date-range-picker","packages":{"@heroui/react":"3.2.9"}}]))

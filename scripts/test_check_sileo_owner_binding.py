@@ -16,6 +16,18 @@ class SileoOwnerTests(unittest.TestCase):
     def tearDown(self):self.tmp.cleanup()
     def result(self):return check(self.p,"main.tsx",["main.tsx"],["built.css"])
     def test_bound_alias_and_css(self):self.assertTrue(self.result()["pass"])
+    def test_actionable_host_ref_and_token_and_hook(self):
+        source=self.source.replace("import { Toaster as Receipt }", "import { Toaster as Receipt, sileo }")
+        source="import { useReceiptFocusHandoff as handoff } from './use-receipt-focus-handoff';"+source.replace('className="premium-feedback-host"','className="premium-feedback-host" ref={hostRef}')
+        source+="const hostRef=useRef(null); handoff(hostRef, token=>find(token));sileo.success({description:<span data-recovery-token={token}>Operation</span>,button:{title:'Undo'}});"
+        self.caller.write_text(source)
+        self.assertTrue(check(self.p,"main.tsx",["main.tsx"],["built.css"],actionable=True)["pass"])
+        for bad in (source.replace("handoff(hostRef,","handoff(other,"),source.replace("data-recovery-token","data-token"),source.replace("ref={hostRef}","")):
+            self.caller.write_text(bad)
+            self.assertFalse(check(self.p,"main.tsx",["main.tsx"],["built.css"],actionable=True)["pass"])
+    def test_actionable_is_explicit(self):
+        self.assertTrue(self.result()["pass"])
+        self.assertFalse(check(self.p,"main.tsx",["main.tsx"],["built.css"],actionable=True)["pass"])
     def test_copy_is_not_import(self):
         self.caller.write_text(self.source.replace("import './sileo-0.1.6.css';",""))
         self.assertFalse(self.result()["pass"])

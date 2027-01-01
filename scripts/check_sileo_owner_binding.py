@@ -9,7 +9,7 @@ import argparse,json,re
 from pathlib import Path
 from check_component_preflight import source_path,without_comments,apparent_imports,jsx_opening_tags
 
-def check(root, caller, entries, outputs):
+def check(root, caller, entries, outputs, actionable=False):
     root=Path(root).resolve()
     t=without_comments(source_path(root,caller).read_text())
     aliases=[]
@@ -27,6 +27,24 @@ def check(root, caller, entries, outputs):
         end=t.find("</div>",h)
         if not (h<=a<end):
             errors.append("Actual Toaster is not directly inside the declared host")
+    if actionable:
+        host_ref=None
+        if len(host_tags)==1:
+            ref=re.search(r"\bref\s*=\s*\{\s*([A-Za-z_$][\w$]*)\s*\}",host_tags[0])
+            if ref:host_ref=ref.group(1)
+        if not host_ref:
+            errors.append("Actionable receipt actual host ref missing")
+        bindings=[]
+        for names in re.findall(r"""\bimport\s*\{([^{}]*)\}\s*from\s*['"][^'"]*use-receipt-focus-handoff(?:\.tsx?)?['"]""",t):
+            for name in names.split(","):
+                match=re.fullmatch(r"\s*useReceiptFocusHandoff(?:\s+as\s+([\w$]+))?\s*",name)
+                if match:bindings.append(match.group(1) or "useReceiptFocusHandoff")
+        if not host_ref or not any(re.search(r"\b"+re.escape(alias)+r"\s*\(\s*"+re.escape(host_ref)+r"\s*,",t) for alias in bindings):
+            errors.append("Actual imported receipt focus helper not called with the actual host ref")
+        if not re.search(r"<[A-Za-z_$][^<>]*?\bdata-recovery-token\s*=\s*\{[^{}]+\}",t):
+            errors.append("Actual JSX immutable data-recovery-token marker missing")
+        if not re.search(r"\bsileo\s*\.\s*(?:action|success|error|warning|info|show)\s*\(",t):
+            errors.append("Direct actual sileo call not recognized; trace approved alternate caller")
     seen=set();base=False;adapter=False
     def visit(p):
         nonlocal base,adapter
@@ -59,7 +77,7 @@ def check(root, caller, entries, outputs):
                 errors.append(f"Built CSS lacks apparent scoped {role}/{prop} rule")
     return {"pass":not errors,"errors":errors,"scope":"literal direct JSX and source/compiled CSS hints; actual paint, focus, token and pointer runtime checks separate"}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);a=p.parse_args()
-    try:r=check(a.project,a.caller,a.entry,a.built_css);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);p.add_argument("--actionable",action="store_true",help="Also require literal actual host ref, imported recovery focus hook and immutable JSX token marker for actionable receipts");a=p.parse_args()
+    try:r=check(a.project,a.caller,a.entry,a.built_css,actionable=a.actionable);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
     except (ValueError,OSError,TypeError) as e:print("INVALID:",e);return 2
 if __name__=="__main__":raise SystemExit(main())

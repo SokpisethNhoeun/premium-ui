@@ -364,3 +364,5 @@ Latest range ownership improvement: explicit non-clipping Dialog, separate scrol
 Latest interaction refinements: explicit stationary reduced-motion top Sheet entry and optional measured durable recovery tail travel with one-time owned reveal. Continue verifying actual receipt paint and simultaneous consequential actions.
 
 Latest refinements: actual same-dialog sibling trigger return, date-field opt-in fit, measured normal Sileo action pacing with its library morph preserved. Independent composition failures remain tracked.
+
+Latest integration safeguards: consistent direct/sibling date-modal preflight and explicit actionable receipt host/ref/marker checks; optional scoped immediate retirement for an explicitly accepted Keep when real rapid reentry fails.
