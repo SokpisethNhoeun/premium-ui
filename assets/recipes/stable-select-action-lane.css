@@ -1,0 +1,31 @@
+/* Optional local measured action lane for a maintained Select and adjacent mutation.
+   Choose a pre-existing stacked branch by actual container width, not the currently
+   selected label's intrinsic width. Bind the two markers to actual controls.
+   Adjust the local breakpoint and action size for the real longest labels. */
+.premium-select-action-shell {
+  container: premium-select-lane / inline-size;
+  min-inline-size: 0;
+}
+.premium-stable-select-action-lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--premium-select-lane-gap, 6px);
+  min-inline-size: 0;
+}
+.premium-stable-select-action-lane [data-select-lane-trigger] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.premium-stable-select-action-lane [data-select-lane-action] {
+  min-inline-size: var(--premium-select-action-min, 0px);
+}
+@container premium-select-lane (max-width: 360px) {
+  .premium-stable-select-action-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .premium-stable-select-action-lane [data-select-lane-action] {
+    inline-size: 100%;
+  }
+}

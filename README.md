@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Stable compound Select action lane | Optional local container-query grid/stack strategy; controlled medium and longest visible names12/12 each, exact old-center accepted mutation. |
 | Accepted guard focus binding audit | Named actual captured owner, begin/commit/release and close callback preflight; controlled H1 24/24 and immediate editor focus 24/24. Fresh actual receipt and whole leaf matrices13/13 and14/14. |
 | Pre-activation receipt lane verification | Actual trusted source pointer against settled wrapper/paint, stable clip and named same-painted pointer continuation; controlled 12 short reserved and one tall direct lane. Guard focus and late calendar/leaf containment evidence recorded. |
 | Optional receipt-safe scrollport | Measured non-overlapping workspace scrollport; controlled active receipt next/input/Save/Undo12/12 physical and12/12 keyboard, with genuine local reveal only for clipped targets. |
