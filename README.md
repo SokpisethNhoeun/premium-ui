@@ -354,3 +354,5 @@ Contributions with reproducible UI failures, concrete before/after evidence, and
 - **Version-specific composition:** compile the installed HeroUI major and exercise actual date/calendar pointer hit, nested Escape and focus before route repetition; see [temporal and mobile-overlay recipes](references/temporal-overlay-recipes.md).
 
 - **Complete record recovery:** use the typed whole-record inverse return when replacing a record, not a partial patch cast; verify all fields, identity and reload.
+
+Latest acceptance refinements: test actual short-height month-boundary navigation and exact Apply, selected-editor no-op acknowledgement, and destination-heading focus after dirty navigation separately from route correctness.
