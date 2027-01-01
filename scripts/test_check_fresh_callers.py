@@ -51,6 +51,20 @@ class Callers(unittest.TestCase):
         self.assertFalse(self.check(s,actionable=True)["pass"])
     def test_non_actionable_not_invented(self):
         self.assertTrue(self.check('<Toaster/>')["pass"])
+    def test_detect_direct_imported_action_even_without_optional_flag(self):
+        r=self.check('import {sileo,Toaster} from "sileo"; sileo.action({title:"Changed",button:{title:"Undo"}}); <Toaster/>')
+        self.assertTrue(r["actionable_feedback_detected"])
+        self.assertFalse(r["pass"])
+        self.assertEqual(len(r["findings"]),3)
+    def test_detect_named_alias_literal_success_button(self):
+        s='import {sileo as notify,Toaster} from "sileo"; notify.success({title:"Saved", description: `Updated ${id}`, button: {title:"Undo",onClick:()=>restore(id)}}); <Toaster/>'
+        r=self.check(s);self.assertTrue(r["actionable_feedback_detected"]);self.assertFalse(r["pass"])
+    def test_do_not_treat_passive_feedback_or_source_example_as_actionable(self):
+        s='import {sileo,Toaster} from "sileo"; sileo.success({title:"Saved", description:"button: Undo"}); const example="sileo.action({button:{}})"; <Toaster/>'
+        r=self.check(s);self.assertFalse(r["actionable_feedback_detected"]);self.assertTrue(r["pass"])
+    def test_direct_imported_action_with_actual_bindings_passes(self):
+        s='import {sileo,Toaster} from "sileo"; import {useReceiptFocusHandoff} from "recipe"; useReceiptFocusHandoff(host,resolve); sileo.action({button:{title:"Undo"}}); <div ref={host} className="premium-feedback-host"><Toaster/></div><span data-recovery-token={token}/>'
+        r=self.check(s);self.assertTrue(r["actionable_feedback_detected"]);self.assertTrue(r["pass"])
     def test_missing_file_and_escape(self):
         with self.assertRaises(ValueError):audit(self.root,["Missing.tsx"])
         with self.assertRaises(ValueError):audit(self.root,["../outside.tsx"])

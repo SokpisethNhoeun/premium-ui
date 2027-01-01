@@ -34,6 +34,47 @@ def deviation_keys(rows):
     return keys
 
 
+
+def direct_sileo_action(text):
+    """Narrow detection of named direct Sileo imports/calls.
+    Quoted source examples are ignored. Indirect configs and wrappers still
+    need explicit --actionable-feedback and actual owner inspection.
+    """
+    names=set()
+    for group in re.findall(r"\bimport\s*\{([^{}]*)\}\s*from\s*['\"]sileo['\"]",text):
+        for name in group.split(","):
+            alias=re.fullmatch(r"\s*sileo(?:\s+as\s+([\w$]+))?\s*",name)
+            if alias:names.add(alias.group(1) or "sileo")
+    if not names:return False
+    # Ignore literal text and templates while retaining source punctuation.
+    masked=list(text)
+    i=0
+    while i<len(text):
+        q=text[i]
+        if q not in ("'",'"',chr(96)):
+            i+=1;continue
+        masked[i]=" ";i+=1
+        while i<len(text):
+            ch=text[i];masked[i]=" ";i+=1
+            if ch=="\\" and i<len(text):
+                masked[i]=" ";i+=1
+            elif ch==q:break
+    code="".join(masked)
+    for name in names:
+        for m in re.finditer(r"(?<![\w$.])"+re.escape(name)+r"\s*\.\s*(action|success|error|warning|info|show)\s*\(",code):
+            if m.group(1)=="action":return True
+            rest=code[m.end():].lstrip()
+            if not rest.startswith("{"):continue
+            depth=0
+            for i,ch in enumerate(rest):
+                if ch in "{[(":depth+=1
+                elif ch in "}])":
+                    depth-=1
+                    if depth==0:break
+                elif depth==1 and ch=="b" and re.match(r"button\s*:",rest[i:]) and (i==0 or not (rest[i-1].isalnum() or rest[i-1] in "_$")):
+                    return True
+    return False
+
 def audit(root, callers, workspace=False, deviations=(), actionable_feedback=False):
     root=Path(root).resolve()
     if not isinstance(callers,list) or not callers or len(set(callers))!=len(callers):
@@ -76,7 +117,8 @@ def audit(root, callers, workspace=False, deviations=(), actionable_feedback=Fal
             if not any(jsx_opening_tags(text,name) for text in joined):
                 # Approval must apply to the explicit caller-set identity, not a generic waiver.
                 finding(source,"workspace-sidebar",f"no apparent <{name}> caller across supplied workspace files")
-    if actionable_feedback:
+    detected_actionable=any(direct_sileo_action(t) for t in joined)
+    if actionable_feedback or detected_actionable:
         source=";".join(callers)
         if not any(jsx_opening_tags(t,"Toaster") for t in joined):
             finding(source,"receipt-focus","no apparent actual Toaster caller")
@@ -89,7 +131,7 @@ def audit(root, callers, workspace=False, deviations=(), actionable_feedback=Fal
     for source,family in approved-used:
         results.append({"source":source,"family":family,"pass":False,"reason":"unused or mismatched deviation; remove or review scope"})
     return {"scope":"lexical actual caller audit only; runtime and owner inventory separate","callers":callers,
-            "findings":results,"pass":all(x["pass"] for x in results)}
+            "actionable_feedback_detected":detected_actionable,"findings":results,"pass":all(x["pass"] for x in results)}
 
 
 def main():
@@ -97,7 +139,7 @@ def main():
     p.add_argument("project",type=Path)
     p.add_argument("--caller",action="append",required=True)
     p.add_argument("--workspace-shell",action="store_true")
-    p.add_argument("--actionable-feedback",action="store_true",help="Declared actionable Sileo feedback must bind passive focus owner, marker and ref-bound host")
+    p.add_argument("--actionable-feedback",action="store_true",help="Explicitly declare indirect actionable Sileo feedback; literal direct imported action calls are also detected. Require passive focus owner, token and ref-bound host")
     p.add_argument("--approved-deviations",type=Path)
     a=p.parse_args()
     try:
