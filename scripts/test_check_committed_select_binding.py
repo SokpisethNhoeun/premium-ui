@@ -77,6 +77,17 @@ function Other(){return <Select/>}
     def test_both_purposes_check_actual_emitted_rules(self):
         self.all_close()
         self.assertTrue(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["committed-value","all-close"]))
+    def test_safe_minified_selector_group_either_order(self):
+        c='.premium-select-committed[data-slot=select-content][data-state=closed]'
+        a=c.replace("premium-select-committed","premium-select-release-on-close")
+        for selectors in (c+","+a,a+", "+c):
+            merged=selectors+'{transition:none!important;animation:none!important}'
+            (self.root/"adapter.css").write_text(merged);(self.root/"built.css").write_text(merged)
+            self.assertEqual(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["committed-value","all-close"]),[])
+    def test_group_with_open_or_global_scope_rejected(self):
+        for prefix in ("[data-state=closed]",".premium-select-committed[data-slot=select-trigger][data-state=closed]"):
+            (self.root/"built.css").write_text(prefix+","+self.rule)
+            self.assertTrue(any("emitted" in e for e in self.style()))
     def test_nested_indented_helper_does_not_truncate_actual_function(self):
         self.all_close();s=self.caller.read_text().replace(' const scopeExit=',' function localHelper(){return null}\n const scopeExit=')
         self.assertEqual(self.errors(s),[])

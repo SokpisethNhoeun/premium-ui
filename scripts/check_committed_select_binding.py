@@ -110,8 +110,21 @@ def style_errors(root,layout,entry,adapter,built,purposes=("committed-value",)):
     if not any(imp.startswith(".") and (e.parent/imp).resolve()==a for _,imp in imports):
         errors.append("actual CSS entry lacks direct committed-select adapter import")
     def rule(text,marker):
-        match=re.search(r"\."+re.escape(marker)+r"\s*\[data-slot\s*=\s*['\"]?select-content['\"]?\]\s*\[data-state\s*=\s*['\"]?closed['\"]?\]\s*\{([^{}]+)\}",text)
-        return bool(match and re.search(r"\banimation\s*:\s*none\s*!important",match[1]) and re.search(r"\btransition\s*:\s*none\s*!important",match[1]))
+        # Production minifiers may merge the two known owner-specific closed
+        # rules into one selector group. Accept exact members only; do not
+        # accept a group that also resets an open trigger or global closed rule.
+        suffix=r"\s*\[data-slot\s*=\s*['\"]?select-content['\"]?\]\s*\[data-state\s*=\s*['\"]?closed['\"]?\]"
+        known=("premium-select-committed","premium-select-release-on-close")
+        for selector,body in re.findall(r"([^{}]+)\{([^{}]+)\}",without_comments(text)):
+            members=[x.strip() for x in selector.strip().split(",")]
+            identity=[]
+            for member in members:
+                exact=[k for k in known if re.fullmatch(r"\."+re.escape(k)+suffix,member)]
+                if len(exact)!=1:break
+                identity.append(exact[0])
+            if len(identity)!=len(members) or marker not in identity:continue
+            if re.search(r"\banimation\s*:\s*none\s*!\s*important",body) and re.search(r"\btransition\s*:\s*none\s*!\s*important",body):return True
+        return False
     for purpose in set(purposes):
         marker="premium-select-release-on-close" if purpose=="all-close" else "premium-select-committed"
         if not a.is_file() or not rule(a.read_text(),marker):errors.append("actual local adapter lacks closed-only animation and transition retirement for "+marker)
