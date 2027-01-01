@@ -35,3 +35,20 @@
     color: var(--premium-range-hover-ink);
   }
 }
+
+
+/* Actual enabled 3.2.9 nav slots, not generic muted icon tokens.
+   Keep arrow dimensions and focus treatment owned by the product/library. */
+.premium-range-contrast [data-slot="range-calendar-nav-button"]:not([disabled],[aria-disabled="true"],[data-disabled="true"]) {
+  color: var(--premium-range-weekday-ink);
+}
+.premium-range-contrast [data-slot="range-calendar-nav-button"]:not([disabled],[aria-disabled="true"],[data-disabled="true"]) svg {
+  color: inherit;
+  stroke: currentColor;
+}
+@media (hover:hover) {
+  .premium-range-contrast [data-slot="range-calendar-nav-button"]:not([disabled],[aria-disabled="true"],[data-disabled="true"]):hover {
+    color: var(--premium-range-hover-ink);
+    background-color: var(--premium-range-hover);
+  }
+}

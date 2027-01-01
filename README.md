@@ -356,3 +356,5 @@ Contributions with reproducible UI failures, concrete before/after evidence, and
 - **Complete record recovery:** use the typed whole-record inverse return when replacing a record, not a partial patch cast; verify all fields, identity and reload.
 
 Latest acceptance refinements: test actual short-height month-boundary navigation and exact Apply, selected-editor no-op acknowledgement, and destination-heading focus after dirty navigation separately from route correctness.
+
+Latest owner refinements: scoped enabled range navigation color pair; exact inner-calendar Escape return and opt-in local outcome reveal recipes. Repeated independently frozen defects stay open despite controlled fixes.
