@@ -58,4 +58,30 @@ function Other(){return <Select/>}
     def test_wrong_owner_mapping(self):
         self.row["owner_import"]="./different"
         self.assertTrue(any("does not map" in e for e in evaluate(self.root,self.row)))
+    def all_close(self):
+        self.row.pop("hook");self.row.pop("hook_import")
+        self.row.update(purpose="all-close",reason="Actual same value and Escape exit lock",trigger_attribute="id")
+        self.caller.write_text(self.source.replace('data-testid="scope"','id="scope"').replace('className={"popover "+scopeExit.contentClassName}','className="popover premium-select-release-on-close"'))
+        alt=self.rule.replace("premium-select-committed","premium-select-release-on-close")
+        (self.root/"adapter.css").write_text(alt);(self.root/"built.css").write_text(alt)
+    def test_all_close_actual_literal_and_style(self):
+        self.all_close();self.assertEqual(evaluate(self.root,self.row),[])
+        self.assertEqual(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["all-close"]),[])
+    def test_all_close_marker_missing_or_wrong_layer(self):
+        self.all_close();s=self.caller.read_text()
+        self.assertTrue(self.errors(s.replace("premium-select-release-on-close","premium-select-committed")))
+        self.assertTrue(any("trigger" in e for e in self.errors(s.replace('id="scope"','id="scope" className="premium-select-release-on-close"'))))
+    def test_all_close_needs_explicit_reason(self):
+        self.all_close();self.row.pop("reason")
+        with self.assertRaises(ValueError):evaluate(self.root,self.row)
+    def test_both_purposes_check_actual_emitted_rules(self):
+        self.all_close()
+        self.assertTrue(style_errors(self.root,"layout.tsx","globals.css","adapter.css",["built.css"],["committed-value","all-close"]))
+    def test_nested_indented_helper_does_not_truncate_actual_function(self):
+        self.all_close();s=self.caller.read_text().replace(' const scopeExit=',' function localHelper(){return null}\n const scopeExit=')
+        self.assertEqual(self.errors(s),[])
+    def test_all_close_static_label_and_value_required(self):
+        self.all_close();s=self.caller.read_text()
+        self.assertTrue(any("SelectValue" in e for e in self.errors(s.replace("<SelectValue>{label(scope)}</SelectValue>","<SelectValue/>"))))
+        self.assertTrue(any("controlled" in e for e in self.errors(s.replace("value={scope} ",""))))
 if __name__=="__main__":unittest.main()

@@ -4,3 +4,12 @@
   animation: none !important;
   transition: none !important;
 }
+
+/* Alternative for a measured rapid-action Select whose retained modal lock
+   also blocks same-value selection or ordinary Escape reentry. The actual
+   marked Content retires on every close, not on opening; no state mutation.
+   Do not add this class to every Select or use it on a trigger. */
+.premium-select-release-on-close[data-slot="select-content"][data-state="closed"] {
+  animation: none !important;
+  transition: none !important;
+}

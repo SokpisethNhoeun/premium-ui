@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Same-value Select and safe immediate continuation | Scoped all-close Select48/48 controlled; measured full source/continuation lane36/36, narrow date trigger12/12 and nested retirement Escape/Apply6/6 controlled. |
 | Per-owner committed Select and later consequential action coverage | Actual caller/hook/stylesheet preflight; controlled immediate Select→Hold12/12 and keyboard lifecycle12/12. Later dependency physical lane corrected12/12, exact original Undo refusal; ordinary date-dialog reentry corrected12/12. |
 | Ordinary Sheet exit and actual focus settlement | Actual dual-layer ordinary caller preflight, controlled immediate/+240ms physical reopen16/16 with correct new Escape and preserved draft. Separate actual retirement from a premature timing sample. |
 | Version-aware modal release and compact editor/header geometry | Actual guarded H1 corrected16/16 controlled; scoped short-phone whole editor16/16 and full stable source inverse. Installed pointer policy diagnostic and 320px header/hover controlled fixes; fresh ownership32+48 and direct input transfer. |
