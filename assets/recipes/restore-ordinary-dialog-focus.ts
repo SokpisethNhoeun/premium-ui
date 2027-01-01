@@ -1,0 +1,27 @@
+/**
+ * Ordinary close only, from the actual primitive's close-auto-focus callback.
+ * The caller must fence the occurrence and any newer owner, and deliberately
+ * choose the logical fallback from the unchanged workflow (not a new route).
+ */
+export function restoreOrdinaryDialogFocus({
+  current, invoker, fallback,
+}: {
+  current: boolean;
+  invoker: HTMLElement | null;
+  fallback: HTMLElement | null;
+}): boolean {
+  if (!current) return false;
+  const doc = invoker?.ownerDocument ?? fallback?.ownerDocument;
+  if (!doc) return false;
+  const active = doc.activeElement;
+  if (active && active.isConnected && active !== doc.body && active !== invoker) {
+    return false; // A new deliberate foreground target owns focus.
+  }
+  const target = invoker?.isConnected ? invoker : fallback;
+  if (!target || !target.isConnected || target.ownerDocument !== doc ||
+      target.matches(":disabled,[aria-disabled=true]") ||
+      target.closest("[inert],[hidden]") ||
+      !target.getClientRects().length) return false;
+  target.focus({ preventScroll: true });
+  return doc.activeElement === target;
+}
