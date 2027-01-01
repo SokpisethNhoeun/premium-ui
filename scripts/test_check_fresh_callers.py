@@ -10,9 +10,9 @@ class Callers(unittest.TestCase):
         self.addCleanup(self._temp.cleanup)
         self.root=Path(self._temp.name)
 
-    def check(self,source,workspace=False,deviations=()):
+    def check(self,source,workspace=False,deviations=(),actionable=False):
         (self.root/"App.tsx").write_text(source)
-        return audit(self.root,["App.tsx"],workspace,deviations)
+        return audit(self.root,["App.tsx"],workspace,deviations,actionable)
 
     def test_native_select_not_hidden_by_peer_library_select(self):
         r=self.check("<Select/><select value={x}><option>Choice</option></select>")
@@ -40,6 +40,17 @@ class Callers(unittest.TestCase):
         self.assertFalse(self.check("<Select/>",deviations=[d])["pass"])
         d["approved"]=False
         with self.assertRaises(ValueError):self.check("<select/>",deviations=[d])
+    def test_actionable_missing_actual_binding_and_token(self):
+        r=self.check('<div className="premium-feedback-host"><Toaster/></div> sileo.action({button:{title:"Undo"}})',actionable=True)
+        self.assertEqual(len(r["findings"]),3);self.assertFalse(r["pass"])
+    def test_bound_caller(self):
+        s='import {useReceiptFocusHandoff} from "recipe"; useReceiptFocusHandoff(host,resolve); <div ref={host} className="premium-feedback-host"><Toaster/></div><span data-recovery-token={token}/>'
+        self.assertTrue(self.check(s,actionable=True)["pass"])
+    def test_import_only_is_not_actual_binding(self):
+        s='import {useReceiptFocusHandoff} from "recipe"; <div ref={host} className="premium-feedback-host"><Toaster/></div><span data-recovery-token={token}/>'
+        self.assertFalse(self.check(s,actionable=True)["pass"])
+    def test_non_actionable_not_invented(self):
+        self.assertTrue(self.check('<Toaster/>')["pass"])
     def test_missing_file_and_escape(self):
         with self.assertRaises(ValueError):audit(self.root,["Missing.tsx"])
         with self.assertRaises(ValueError):audit(self.root,["../outside.tsx"])

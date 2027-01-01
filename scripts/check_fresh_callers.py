@@ -3,7 +3,8 @@
 Supply actual application-owned JSX/TSX callers, not maintained UI source or
 generated/vendor code. Detect literal native choice/temporal controls overlooked
 by an owner plan, and optionally require apparent SidebarProvider/Sidebar use
-and literal top global Sheet caller when identifiable. Dynamic composition and
+and literal top global Sheet caller when identifiable. For declared actionable
+Sileo receipts additionally check apparent focus-handoff binding, marker and host. Dynamic composition and
 ambiguous JSX still require owner-plan review and actual browser QA.
 Approved scoped deviations: JSON list of {source,family,reason,approved:true};
 only user-confirmed exceptions may be recorded. This cannot infer approval.
@@ -33,7 +34,7 @@ def deviation_keys(rows):
     return keys
 
 
-def audit(root, callers, workspace=False, deviations=()):
+def audit(root, callers, workspace=False, deviations=(), actionable_feedback=False):
     root=Path(root).resolve()
     if not isinstance(callers,list) or not callers or len(set(callers))!=len(callers):
         raise ValueError("list distinct actual application caller paths")
@@ -75,6 +76,16 @@ def audit(root, callers, workspace=False, deviations=()):
             if not any(jsx_opening_tags(text,name) for text in joined):
                 # Approval must apply to the explicit caller-set identity, not a generic waiver.
                 finding(source,"workspace-sidebar",f"no apparent <{name}> caller across supplied workspace files")
+    if actionable_feedback:
+        source=";".join(callers)
+        if not any(jsx_opening_tags(t,"Toaster") for t in joined):
+            finding(source,"receipt-focus","no apparent actual Toaster caller")
+        if not any(re.search(r"\bimport\s*\{[^}]*\buseReceiptFocusHandoff\b[^}]*\}\s*from",t,re.S) and re.search(r"\buseReceiptFocusHandoff\s*\(",t) for t in joined):
+            finding(source,"receipt-focus","actionable receipt lacks apparent imported and invoked useReceiptFocusHandoff starter; verify equivalent scoped implementation if approved")
+        if not any(re.search(r"\bdata-recovery-token\s*=",t) for t in joined):
+            finding(source,"receipt-focus","no apparent immutable recovery token marker on actual caller")
+        if not any(re.search(r"\bref\s*=",tag) and "premium-feedback-host" in tag for t in joined for tag in jsx_opening_tags(t,"div")):
+            finding(source,"receipt-focus","no apparent ref-bound premium-feedback-host div; verify actual alternative host")
     for source,family in approved-used:
         results.append({"source":source,"family":family,"pass":False,"reason":"unused or mismatched deviation; remove or review scope"})
     return {"scope":"lexical actual caller audit only; runtime and owner inventory separate","callers":callers,
@@ -86,11 +97,12 @@ def main():
     p.add_argument("project",type=Path)
     p.add_argument("--caller",action="append",required=True)
     p.add_argument("--workspace-shell",action="store_true")
+    p.add_argument("--actionable-feedback",action="store_true",help="Declared actionable Sileo feedback must bind passive focus owner, marker and ref-bound host")
     p.add_argument("--approved-deviations",type=Path)
     a=p.parse_args()
     try:
         d=json.loads(a.approved_deviations.read_text()) if a.approved_deviations else []
-        r=audit(a.project,a.caller,a.workspace_shell,d)
+        r=audit(a.project,a.caller,a.workspace_shell,d,a.actionable_feedback)
         print(json.dumps(r,indent=2))
         return 0 if r["pass"] else 1
     except (ValueError,TypeError,OSError) as e:
