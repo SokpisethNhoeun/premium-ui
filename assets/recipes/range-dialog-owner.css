@@ -91,5 +91,5 @@
   width: var(--premium-range-dialog-width, min(420px, calc(100vw - 24px)));
   top: var(--premium-range-short-top, 12px);
   transform: none;
-  translate: none;
+  translate: none !important;
 }

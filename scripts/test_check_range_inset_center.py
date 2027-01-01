@@ -17,3 +17,10 @@ class InsetCenterTests(unittest.TestCase):
         self.assertTrue(evaluate(SRC+SRC,CSS))
     def test_shadcn_literal_owner_supported(self):
         self.assertEqual(evaluate('<DialogContent className="premium-range-dialog-owner premium-range-inset-center"/>',CSS),[])
+
+    def test_shadcn_default_independent_translate_neutral(self):
+        x='<DialogContent className="premium-range-dialog-owner premium-range-inset-center translate-x-0 translate-y-0"/>'
+        y=CSS.replace('translate(0)','none;translate:none!important')
+        self.assertEqual(evaluate(x,y,True),[])
+        self.assertTrue(evaluate(x,CSS,True))
+        self.assertTrue(evaluate(x.replace('translate-y-0',''),y,True))
