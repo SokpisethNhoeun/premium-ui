@@ -229,3 +229,37 @@ class TemporalModalBindingTests(unittest.TestCase):
     def test_documented_alternative_requires_reason(self):
         from check_component_preflight import temporal_modal_errors
         self.assertTrue(temporal_modal_errors('.', [{"family":"date-range-picker","deviation_approved":True}]))
+
+
+class RangeCellContentTests(unittest.TestCase):
+    def test_direct_alias_indicator_only_is_blocked(self):
+        from check_component_preflight import range_cell_content_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx"
+            p.write_text("import {RangeCalendar as C} from '@heroui/react'; <C.Cell date={date}><C.CellIndicator/></C.Cell>")
+            self.assertTrue(any("decorative CellIndicator" in e for e in range_cell_content_errors(td,["Range.tsx"])))
+            p.write_text("import {RangeCalendar as C} from '@heroui/react'; <C.Cell date={date}/>")
+            self.assertEqual(range_cell_content_errors(td,["Range.tsx"]),[])
+    def test_real_text_plus_indicator_requires_runtime_not_lexical_rejection(self):
+        from check_component_preflight import range_cell_content_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx";p.write_text("import {RangeCalendar} from '@heroui/react'; <RangeCalendar.Cell date={date}>{date.day}<RangeCalendar.CellIndicator/></RangeCalendar.Cell>")
+            self.assertEqual(range_cell_content_errors(td,["Range.tsx"]),[])
+    def test_unknown_wrapper_is_not_pass(self):
+        from check_component_preflight import range_cell_content_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx";p.write_text("import {RangeCalendar as C} from '@heroui/react'; <DateCell/>")
+            self.assertTrue(range_cell_content_errors(td,["Range.tsx"]))
+    def test_other_library_same_alias_is_not_proof(self):
+        from check_component_preflight import range_cell_content_errors
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td)/"Range.tsx";p.write_text("import {RangeCalendar as C} from 'another-lib'; <C.Cell date={date}/>")
+            self.assertTrue(range_cell_content_errors(td,["Range.tsx"]))

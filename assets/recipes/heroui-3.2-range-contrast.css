@@ -1,0 +1,37 @@
+/* HeroUI React/Styles 3.2.9 range calendar. Attach .premium-range-contrast
+   to the actual rendered RangeCalendar (or its actual popover owner).
+   Provide these scoped color tokens from the product's current theme:
+   --premium-range-ink, --premium-range-weekday-ink,
+   --premium-range-hover, --premium-range-hover-ink,
+   --premium-range-track, --premium-range-track-ink,
+   --premium-range-cap, --premium-range-cap-ink,
+   --premium-range-today, --premium-range-today-ink.
+   Preserve library geometry, disabled semantics, focus and motion.
+   Verify computed foreground against actual painted backing at runtime. */
+.premium-range-contrast .range-calendar__header-cell {
+  color: var(--premium-range-weekday-ink);
+}
+.premium-range-contrast .range-calendar__cell:not([data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) .range-calendar__cell-button {
+  color: var(--premium-range-ink);
+}
+.premium-range-contrast .range-calendar__cell[data-today="true"]:not([data-selected="true"],[data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) .range-calendar__cell-button {
+  background-color: var(--premium-range-today);
+  color: var(--premium-range-today-ink);
+}
+.premium-range-contrast .range-calendar__cell[data-selected="true"]:not([data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) {
+  background-color: var(--premium-range-track);
+}
+.premium-range-contrast .range-calendar__cell[data-selected="true"]:not([data-selection-start="true"],[data-selection-end="true"],[data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) .range-calendar__cell-button {
+  background-color: transparent;
+  color: var(--premium-range-track-ink);
+}
+.premium-range-contrast .range-calendar__cell:is([data-selection-start="true"],[data-selection-end="true"]):not([data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) .range-calendar__cell-button {
+  background-color: var(--premium-range-cap);
+  color: var(--premium-range-cap-ink);
+}
+@media (hover:hover) {
+  .premium-range-contrast .range-calendar__cell:is(:hover,[data-hovered="true"]):not([data-selected="true"],[data-today="true"],[data-disabled="true"],[data-unavailable="true"],[data-outside-month="true"],[aria-disabled="true"]) .range-calendar__cell-button {
+    background-color: var(--premium-range-hover);
+    color: var(--premium-range-hover-ink);
+  }
+}

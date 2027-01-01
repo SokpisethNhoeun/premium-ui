@@ -347,6 +347,40 @@ def temporal_modal_errors(root, rows):
     if not re.search(r"<DateRangePicker\.Popover\b[^>]*\bUNSTABLE_portalContainer\s*=\s*\{\s*"+r+r"(?:\s*\?\?\s*undefined)?\s*\}",text):errors.append("actual nested DateRangePicker.Popover portal binding missing")
     return errors
 
+def range_cell_content_errors(root, sources):
+    """Detect a concrete HeroUI compound Cell with decorative-only children.
+
+    Explicit actual caller sources required; named imports and direct JSX only.
+    A pass is not rendered text, custom-content, or accessibility proof.
+    """
+    if not isinstance(sources,list) or not sources or len(set(sources))!=len(sources):
+        raise ValueError("Distinct actual range-calendar caller sources required")
+    errors=[]
+    for relative in sources:
+        path=source_path(Path(root).resolve(),relative)
+        if not path.is_file():
+            errors.append(f"{relative}: actual range-calendar caller missing");continue
+        text=without_comments(path.read_text())
+        aliases=[]
+        for imports in re.findall(r"""\bimport\s*\{([^{}]*)\}\s*from\s*['"]@heroui/react['"]""",text,re.S):
+            for part in imports.split(","):
+                match=re.fullmatch(r"\s*RangeCalendar(?:\s+as\s+([A-Za-z_$][\w$]*))?\s*",part)
+                if match:aliases.append(match.group(1) or "RangeCalendar")
+        found=False
+        for alias in aliases:
+            tag=re.escape(alias)
+            if re.search(r"<"+tag+r"\.Cell(?=[\s/>])",text):found=True
+            # Narrow direct indicator-only children, possibly multiple indicators.
+            # The official Cell renders formattedDate only when children is absent.
+            pattern=(r"<"+tag+r"\.Cell\b(?!\.)[^>]*>(?:\s*<"+tag+
+                     r"\.CellIndicator\b[^>]*?/>\s*)+</"+tag+r"\.Cell\s*>")
+            if re.search(pattern,text,re.S):
+                errors.append(f"{relative}: actual <{alias}.Cell> has only decorative CellIndicator children; default formatted day numeral is replaced")
+        if not found:
+            errors.append(f"{relative}: no direct named HeroUI RangeCalendar.Cell caller found; trace custom/namespace wrapper manually")
+    return errors
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
@@ -356,6 +390,7 @@ def main(argv=None):
     parser.add_argument("--workspace-shell", action="store_true", help="Require distinct canonical sidebar and mobile-navigation owner rows for a fresh compatible workspace")
     parser.add_argument("--account-menu", action="store_true", help="Also require distinct account-menu owner row; implies workspace-shell")
     parser.add_argument("--heroui-v3-range-modal", action="store_true", help="Require actual documented HeroUI v3 range popover portal binding inside a maintained Radix modal")
+    parser.add_argument("--heroui-range-cell-source", action="append", help="Actual HeroUI RangeCalendar caller source; repeat per source, detects direct indicator-only children")
     args = parser.parse_args(argv)
     try:
         rows = json.loads(args.plan.read_text())
@@ -367,6 +402,8 @@ def main(argv=None):
             coverage.extend(workspace_shell_errors(rows, account=args.account_menu))
         if args.heroui_v3_range_modal:
             coverage.extend(temporal_modal_errors(args.project, rows))
+        if args.heroui_range_cell_source:
+            coverage.extend(range_cell_content_errors(args.project,args.heroui_range_cell_source))
     except (ValueError, TypeError, OSError) as error:
         print(f"Invalid preflight plan: {error}")
         return 2
