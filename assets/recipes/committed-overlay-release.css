@@ -1,0 +1,20 @@
+/* Mark ONLY the independently rendered Content and Overlay of the specific
+   maintained owner occurrence after a changed-route selection or accepted
+   Apply. This intentionally retires that committed close immediately, while
+   preserving normal entrance and ordinary noncommitted dismissal.
+   Not a global body pointer override or a substitute for actual owner release
+   and destination focus coordination. See temporal-overlay-recipes.md. */
+.premium-committed-release[data-state="closed"] {
+  pointer-events: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Bind this additional class to both actual layers of this owner at all times.
+   Reduced-motion preference covers the separate Overlay as well as Content. */
+@media (prefers-reduced-motion: reduce) {
+  .premium-overlay-motion-owner {
+    animation: none !important;
+    transition: none !important;
+  }
+}

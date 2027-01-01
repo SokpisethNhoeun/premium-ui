@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Committed owner release and actual month-day reveal | Bundled scoped Content/Overlay retirement and HeroUI real month-arrow local-scroll starter; controlled immediate destination typing 8/8 and early-day after month change + immediate date reopen 12/12. Distinguish true retirement from mounted overlap. |
 | Named guarded route acceptance | Actual old owner overlap, exact new occurrence, destination H1 after true release and nonempty persisted authority; controlled same/different matrix24/24. 248 Python tests plus 8 Node inverse tests. |
 | Capture the full business-record inverse | Bundled pure record-field delta helper, exact controlled browser 12/12 inverse/reload/no-op plus 12/12 dependent refusal. Eight Node helper tests; server transaction and fresh transfer still require independent proof. |
 | Actual guard ownership and readable calendar states | Bundled Dialog occurrence hook (24/24 controlled real decisions), HeroUI 3.2.9 contrast pairs (two controlled apps, all observed enabled roles ≥6.64:1), and actual aliased Cell content preflight. 240 helper tests; fresh transfer remains pending. |
