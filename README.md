@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| KPI glyph separation and nested logical focus | Actual narrow KPI ranges8/12→12/12 controlled; nested Keep0/12→12/12; mobile account menu/return with scoped layer correction12/12 pointer and keyboard. |
 | Stationary menu motion and keyboard focus clearance | Actual normal menu movement corrected8/8, rapid and dirty/keyboard paths verified; sticky toolbar genuine Tab and Enter had covered focus12/12→unobscured12/12. Added named focus checker and narrow optimizer compatibility. |
 | Same-value Select branch and independent durable history | Frozen body lock/same-value misses24/24; controlled actual changed/same pointer/Enter36/36 exact Hold. Two independent durable-history and first-day-focus matrices passed. |
 | First-open calendar focus and direct Sheet composition gate | Actual nested first focus0/24 selected →24/24 controlled, exact inner/outer return24/24; safe shared-motion top Sheet preflight10/11→11/11 on unchanged source. |

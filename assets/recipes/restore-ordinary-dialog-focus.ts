@@ -25,3 +25,24 @@ export function restoreOrdinaryDialogFocus({
   target.focus({ preventScroll: true });
   return doc.activeElement === target;
 }
+
+/**
+ * Optional event-bound microtask for a measured nested maintained modal
+ * whose installed focus scope resumes its parent after dispatching the actual
+ * close-autofocus callback. Call only from that callback, after preventing
+ * the obsolete default. Capture original owner/target and accepted-versus-
+ * ordinary intent in the caller; recheck the exact current occurrence.
+ * No arbitrary timer or repeat focus request.
+ */
+export function deferOrdinaryDialogFocus({
+  isCurrent, invoker, fallback,
+}: {
+  isCurrent: () => boolean;
+  invoker: HTMLElement | null;
+  fallback: HTMLElement | null;
+}): Promise<boolean> {
+  if (!isCurrent()) return Promise.resolve(false);
+  return Promise.resolve().then(() => restoreOrdinaryDialogFocus({
+    current: isCurrent(), invoker, fallback,
+  }));
+}
