@@ -370,3 +370,5 @@ Latest integration safeguards: consistent direct/sibling date-modal preflight an
 Latest checks: measure full positioned calendar bounds separately from date success, use the opt-in exact inner-Escape caller preflight for the literal return recipe, and verify actual actionable receipt bindings before passive focus QA.
 
 Latest safeguards: verify installed client React runtime identity before component expansion, and measure the first eligible reduced receipt backing, actual Undo and concurrent foreground actions.
+
+Latest acceptance additions: raw first-eligible receipt frame observation (full painted SVG and simultaneous editor/actions), actual normal pacing binding diagnostic, and product-specific short-height foreground clearance.

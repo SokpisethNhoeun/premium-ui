@@ -38,6 +38,17 @@ class SileoOwnerTests(unittest.TestCase):
         self.assertFalse(result(reduced.replace("reduce","no-preference")))
         self.assertFalse(result(reduced.replace("content-visibility:visible","content-visibility:auto")))
         self.assertFalse(result(reduced.replace("pointer-events:none","pointer-events:auto")))
+    def test_normal_ready_requires_actual_host_and_compiled_media(self):
+        base=self.source.replace('className="premium-feedback-host"','className="premium-feedback-host premium-feedback-paced-action"')+"sileo.action({autopilot:{expand:0}});"
+        normal='@media(prefers-reduced-motion:no-preference){.premium-feedback-host.premium-feedback-paced-action [data-sileo-content][data-visible=true]{animation:premium-sileo-paced-content 100ms}.premium-feedback-host.premium-feedback-paced-action [data-sileo-content][data-visible=true] [data-sileo-button]{animation:premium-sileo-action-eligibility 390ms}}'
+        def result(src,css):
+            self.caller.write_text(src);self.css.write_text(self.rules+css)
+            return check(self.p,"main.tsx",["main.tsx"],["built.css"],normal_ready=True)["pass"]
+        self.assertTrue(result(base,normal))
+        self.assertFalse(result(base.replace(" premium-feedback-paced-action",""),normal))
+        self.assertFalse(result(base.replace("expand:0","expand:60"),normal))
+        self.assertFalse(result(base,normal.replace("no-preference","reduce")))
+        self.assertFalse(result(base,normal.replace("premium-sileo-action-eligibility","other")))
     def test_copy_is_not_import(self):
         self.caller.write_text(self.source.replace("import './sileo-0.1.6.css';",""))
         self.assertFalse(self.result()["pass"])

@@ -9,7 +9,7 @@ import argparse,json,re
 from pathlib import Path
 from check_component_preflight import source_path,without_comments,apparent_imports,jsx_opening_tags
 
-def check(root, caller, entries, outputs, actionable=False, reduced_ready=False):
+def check(root, caller, entries, outputs, actionable=False, reduced_ready=False, normal_ready=False):
     root=Path(root).resolve()
     t=without_comments(source_path(root,caller).read_text())
     aliases=[]
@@ -96,9 +96,29 @@ def check(root, caller, entries, outputs, actionable=False, reduced_ready=False)
             errors.append("Actual reduced emitted CSS lacks scoped inner description measurement rule")
         if not scoped_rule(gate,[r"\bvisibility\s*:\s*hidden\b",r"\bpointer-events\s*:\s*none\b"]):
             errors.append("Actual reduced emitted CSS lacks scoped pre-ready action visibility/pointer gate")
+    if normal_ready:
+        # The bundled normal pacing recipe is an opt-in literal host. Do not
+        # confuse a copied CSS file or an ordinary Toaster with actual binding.
+        if len(host_tags)!=1 or not re.search(r"\bclassName\s*=\s*['\"][^'\"]*\bpremium-feedback-paced-action\b",host_tags[0]):
+            errors.append("Actual Toaster host lacks literal normal-paced marker")
+        if not re.search(r"\bautopilot\s*:\s*\{[^{}]*\bexpand\s*:\s*0\b",t):
+            errors.append("Actual caller lacks apparent explicit zero-delay expansion for bundled pacing; manually trace equivalent")
+        blocks=[]
+        for start in re.finditer(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{", css):
+            depth=1
+            for i in range(start.end(),len(css)):
+                if css[i]=="{":depth+=1
+                elif css[i]=="}":depth-=1
+                if depth==0:blocks.append(css[start.end():i]);break
+        rules=re.findall(r"([^{}]+)\{([^{}]+)\}","\n".join(blocks))
+        bound=r"\.premium-feedback-host\.premium-feedback-paced-action\s+\[data-sileo-content\]\[data-visible\s*=\s*['\"]?true['\"]?\]"
+        if not any(re.search(bound,sel) and re.search(r"\banimation\s*:[^;]*premium-sileo-paced-content",dec) for sel,dec in rules):
+            errors.append("Actual normal-media compiled content pacing animation missing")
+        if not any(re.search(bound+r"\s+\[data-sileo-button\]",sel) and re.search(r"\banimation\s*:[^;]*premium-sileo-action-eligibility",dec) for sel,dec in rules):
+            errors.append("Actual normal-media compiled action eligibility animation missing")
     return {"pass":not errors,"errors":errors,"scope":"literal direct JSX and source/compiled CSS hints; actual paint, focus, token and pointer runtime checks separate"}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);p.add_argument("--actionable",action="store_true",help="Also require literal actual host ref, imported recovery focus hook and immutable JSX token marker for actionable receipts");p.add_argument("--reduced-ready",action="store_true",help="Check actual emitted current literal reduced receipt inner measurement and pre-ready action gate; verify physical backing separately");a=p.parse_args()
-    try:r=check(a.project,a.caller,a.entry,a.built_css,actionable=a.actionable,reduced_ready=a.reduced_ready);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("project");p.add_argument("caller");p.add_argument("--entry",action="append",required=True);p.add_argument("--built-css",action="append",required=True);p.add_argument("--actionable",action="store_true",help="Also require literal actual host ref, imported recovery focus hook and immutable JSX token marker for actionable receipts");p.add_argument("--reduced-ready",action="store_true",help="Check actual emitted current literal reduced receipt inner measurement and pre-ready action gate; verify physical backing separately");p.add_argument("--normal-ready",action="store_true",help="Check literal bundled normal-paced host/zero-delay caller and actual emitted normal animations; manually trace equivalents");a=p.parse_args()
+    try:r=check(a.project,a.caller,a.entry,a.built_css,actionable=a.actionable,reduced_ready=a.reduced_ready,normal_ready=a.normal_ready);print(json.dumps(r,indent=2));return 0 if r["pass"] else 1
     except (ValueError,OSError,TypeError) as e:print("INVALID:",e);return 2
 if __name__=="__main__":raise SystemExit(main())
