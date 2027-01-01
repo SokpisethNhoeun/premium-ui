@@ -112,6 +112,8 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Named guarded route acceptance | Actual old owner overlap, exact new occurrence, destination H1 after true release and nonempty persisted authority; controlled same/different matrix24/24. 248 Python tests plus 8 Node inverse tests. |
+| Capture the full business-record inverse | Bundled pure record-field delta helper, exact controlled browser 12/12 inverse/reload/no-op plus 12/12 dependent refusal. Eight Node helper tests; server transaction and fresh transfer still require independent proof. |
 | Actual guard ownership and readable calendar states | Bundled Dialog occurrence hook (24/24 controlled real decisions), HeroUI 3.2.9 contrast pairs (two controlled apps, all observed enabled roles ≥6.64:1), and actual aliased Cell content preflight. 240 helper tests; fresh transfer remains pending. |
 | Named action clearance during active feedback | Added [surface checker](scripts/check_feedback_surface.py): predeclared navigation/dialog destination, actual same painted receipt, true local wheel reveal for clipped controls, exact no-write authority. Controlled 24/24; independent transfer pending. 236 skill tests. |
 | Ready-to-use Sileo 0.1.6 owner adapter | Bundled original scoped CSS validated in two controlled applications: paint/contrast/exact Undo 24/24, mounted theme 16/16, real normal and reduced expiry motion 8/8 each. Replaces misleading width-only starter. |
