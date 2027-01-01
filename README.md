@@ -112,6 +112,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Logical mobile sidebar provider and stable feedback lane | Fresh mobile menu crash8/8; controlled actual open8/8, rapid reopen16/16, Keep/Leave8/8 each; direct Audit early/painted24/24, exact 320 lane stability8/8; wider lane shifts remain. Added narrow direct source diagnostic, runtime transfer pending. |
 | Whole interactive containment and nested reopen focus | Measured header/trigger/popup geometry48/48 controlled, actual no-op glyph12/12, rapid nested owner focus24/24; local ordinary Select24/24. |
 | Same-value Select and safe immediate continuation | Scoped all-close Select48/48 controlled; measured full source/continuation lane36/36, narrow date trigger12/12 and nested retirement Escape/Apply6/6 controlled. |
 | Per-owner committed Select and later consequential action coverage | Actual caller/hook/stylesheet preflight; controlled immediate Select→Hold12/12 and keyboard lifecycle12/12. Later dependency physical lane corrected12/12, exact original Undo refusal; ordinary date-dialog reentry corrected12/12. |
