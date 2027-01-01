@@ -1,0 +1,34 @@
+import tempfile,unittest
+from pathlib import Path
+from check_sileo_owner_binding import check
+class SileoOwnerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.p=Path(self.tmp.name)
+        self.caller=self.p/"main.tsx"
+        self.css=self.p/"built.css"
+        self.adapter=self.p/"sileo-0.1.6.css"
+        self.source="import { Toaster as Receipt } from 'sileo'; import 'sileo/styles.css'; import './sileo-0.1.6.css'; const Test=()=> <div className=\"premium-feedback-host\"><Receipt/></div>;"
+        self.rules=".premium-feedback-host [data-sileo-viewport]{zoom:.82}.premium-feedback-host [data-sileo-body],.premium-feedback-host [data-sileo-pill]{fill:#000}.premium-feedback-host [data-sileo-button]{min-height:56px}.premium-feedback-host [data-sileo-content]{opacity:1}"
+        self.adapter.write_text(self.rules)
+        self.caller.write_text(self.source)
+        self.css.write_text(self.rules)
+    def tearDown(self):self.tmp.cleanup()
+    def result(self):return check(self.p,"main.tsx",["main.tsx"],["built.css"])
+    def test_bound_alias_and_css(self):self.assertTrue(self.result()["pass"])
+    def test_copy_is_not_import(self):
+        self.caller.write_text(self.source.replace("import './sileo-0.1.6.css';",""))
+        self.assertFalse(self.result()["pass"])
+    def test_not_rendered_inside_host(self):
+        self.caller.write_text(self.source.replace("<Receipt/></div>","</div><Receipt/>"))
+        self.assertFalse(self.result()["pass"])
+    def test_missing_actual_base_import(self):
+        self.caller.write_text(self.source.replace("import 'sileo/styles.css';",""))
+        self.assertFalse(self.result()["pass"])
+    def test_not_emitted(self):
+        self.css.write_text(self.rules.replace("zoom:.82","max-width:100%"))
+        self.assertFalse(self.result()["pass"])
+    def test_unscoped_emitted_rules(self):
+        self.css.write_text(self.rules.replace(".premium-feedback-host ",""))
+        self.assertFalse(self.result()["pass"])
+if __name__=="__main__":unittest.main()
