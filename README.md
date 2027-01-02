@@ -6,14 +6,14 @@
 
 Skill name: `premium-ui`
 
-A library-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps.
+A catalog-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps. It uses [Premium UI Components](https://premiumui.shop/) as the first source for compatible components, blocks, AI demos and statistics, with narrow maintained fallbacks only for genuine gaps.
 
 Premium UI is an independent open-source skill with its own quality standards, designed to adapt to each product's identity and workflows.
 
 ## What it does
 
 - Converts product requirements and known backend/API contracts into coherent flows, design tokens, and reusable components.
-- Automatically selects suitable maintained libraries including OpenAI Apps SDK UI, shadcn/ui, Radix, HeroUI, Lucide, Motion, Recharts, assistant-ui and the Vercel AI SDK, selected to fit the task.
+- Maps each UI need to an exact available Premium UI component or block, checks its editable code and installed dependencies, and preserves working existing owners. Uses maintained alternatives only when the catalog cannot meet the actual requirement.
 - Guides AI and interactive UI: choice pickers, cards, forms, charts, tables, date ranges, action feedback and more.
 - Checks mobile and desktop interactions, dark/light themes, accessible focus, layout stability, loading/error states, and reduced motion.
 - Provides a research-backed catalog of 20 advanced UX techniques, including optimistic updates, undo, interruptible motion, and safe retry semantics.
@@ -27,6 +27,15 @@ For Codex or compatible agents, invoke `$premium-ui` followed by a description o
 > Use premium-ui to build an admin dashboard with an AI assistant, order list, payment review and responsive navigation. Use fictional fixtures and verify real interactions in light and dark mode.
 
 For an existing app, provide the source and, when available, an authorized preview/test URL. Ask for a focused UI upgrade or an explicitly scoped full presentation-layer redesign. The agent selects the routine mode automatically and asks before broad replacement unless you already authorized that exact scope. The skill does not grant authorization to deploy, connect live backends or modify production.
+
+## Catalog-first selection
+
+1. Identify the needed components and blocks from the product workflows.
+2. Search [the published Premium UI catalog](https://premiumui.shop/) or run `python scripts/find_premium_ui.py "select input"` from the skill folder to locate exact install IDs in the bundled snapshot.
+3. Inspect the selected preview and Get Code (CLI or editable manual source). Adapt it to the product contract, then verify actual interactions.
+4. For a genuinely missing or incompatible capability, document the gap and choose a maintained compatible fallback.
+
+Examples: a bounded single Select → `shared-select`; a sales orders register → `datatable-example-03`; subscription plans → `pricing-component-01`. See the [selection guide](references/premium-ui-catalog.md) for more.
 
 ## Automatic project modes
 

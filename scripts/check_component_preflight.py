@@ -325,7 +325,52 @@ def inventory_coverage_errors(rows, required):
     return errors
 
 
-def workspace_shell_errors(rows, account=False):
+def catalog_shell_errors(root, family, row, catalog, require_bindings):
+    """Verify narrow first-party shell plan; this is not semantic browser evidence."""
+    if root is None or not require_bindings:
+        return ["catalog shell requires --bindings and named actual source"]
+    if not isinstance(catalog, dict) or not isinstance(catalog.get("items"), list):
+        return ["catalog shell requires --catalog-index for the pinned public catalog"]
+    selected = row.get("catalog_id")
+    prefixes = {
+        "workspace-sidebar": ("application-shell-", "dashboard-shell-", "dashboard-sidebar-"),
+        "mobile-navigation": ("application-shell-", "dashboard-shell-", "dashboard-sidebar-", "sheet-", "drawer-"),
+        "account-menu": ("application-shell-", "dashboard-shell-", "dashboard-dropdown-", "dropdown-menu-"),
+    }
+    matches = [x for x in catalog["items"] if isinstance(x, dict) and x.get("id") == selected]
+    if not isinstance(selected, str) or len(matches) != 1 or not selected.startswith(prefixes[family]):
+        return ["catalog ID absent, ambiguous, or not a recognized shell-family candidate"]
+    if row.get("catalog_version") != catalog.get("source", {}).get("version") or not row.get("catalog_version"):
+        return ["catalog version must match the pinned index"]
+    root = Path(root).resolve()
+    sources = row.get("sources", [])
+    if not row.get("source_required") or not sources:
+        return ["catalog shell requires selected local source-distributed owner"]
+    owned = {source_path(root, p) for p in sources
+             if selected in Path(p).parts and Path(p).suffix.lower() in CODE_SUFFIXES}
+    if not owned or any(not p.is_file() for p in owned):
+        return ["catalog shell requires actual selected-ID source code"]
+    bindings = row.get("render_bindings")
+    if not bindings:
+        return ["catalog shell requires actual caller render bindings"]
+    errors = render_binding_errors(root, bindings)
+    for binding in bindings:
+        caller = source_path(root, binding["source"])
+        specifier = binding["import"]
+        if binding["source"] not in row.get("implementation_sources", []) or specifier not in row.get("required_imports", []):
+            errors.append("catalog shell caller and import must be included in the owner plan")
+        # Direct relative imports only; ambiguous aliases/wrappers need a separately reviewed route.
+        if not specifier.startswith("."):
+            errors.append("catalog shell requires a direct relative import of selected local owner")
+            continue
+        target = (caller.parent / specifier).resolve()
+        candidates = {target} | {Path(str(target) + suffix) for suffix in CODE_SUFFIXES} | {target / ("index" + suffix) for suffix in CODE_SUFFIXES}
+        if not (owned & candidates):
+            errors.append("catalog shell caller must import named selected local owner source")
+    return errors
+
+
+def workspace_shell_errors(rows, account=False, root=None, catalog=None, require_bindings=False):
     """Canonical coverage gate for a fresh compatible React/Next workspace shell.
 
     This checks declared families and binding intent, not framework inference,
@@ -337,12 +382,23 @@ def workspace_shell_errors(rows, account=False):
     if account:
         required["account-menu"] = {"DropdownMenu", "DropdownMenuContent"}
     errors = []
+    catalog_bindings = set()
     for family, tags in required.items():
         matches = [r for r in rows if r.get("family") == family]
         if len(matches) != 1:
             errors.append(f"{family}: expected exactly one dedicated owner row (found {len(matches)})")
             continue
         row = matches[0]
+        if "catalog_id" in row:
+            findings = catalog_shell_errors(root, family, row, catalog, require_bindings)
+            errors.extend(f"{family}: {e}" for e in findings)
+            # A single generic invocation is not a plan for each distinct owner.
+            for binding in row.get("render_bindings") or []:
+                signature = (binding.get("source"), binding.get("import"), binding.get("tag"))
+                if signature in catalog_bindings:
+                    errors.append(f"{family}: catalog render binding duplicates another family")
+                catalog_bindings.add(signature)
+            continue
         if row.get("deviation_approved") is True:
             if not isinstance(row.get("deviation_reason"), str) or not row["deviation_reason"].strip():
                 errors.append(f"{family}: approved deviation needs scoped reason")
@@ -576,6 +632,7 @@ def main(argv=None):
     parser.add_argument("plan", type=Path, help="JSON list: capability, owner, packages{name:actual version}, sources[relative paths], optional required_owner/deviation_approved")
     parser.add_argument("--bindings", action="store_true", help="Also check named implementation_sources and required_imports after build")
     parser.add_argument("--inventory", type=Path, help="Independent JSON list of applicable capability names from the screen/action inventory")
+    parser.add_argument("--catalog-index", type=Path, help="Pinned Premium UI metadata index for explicit catalog_id shell owners")
     parser.add_argument("--workspace-shell", action="store_true", help="Require distinct canonical sidebar and mobile-navigation owner rows for a fresh compatible workspace")
     parser.add_argument("--account-menu", action="store_true", help="Also require distinct account-menu owner row; implies workspace-shell")
     parser.add_argument("--heroui-v3-range-modal", action="store_true", help="Require actual documented HeroUI v3 range popover portal binding inside a maintained Radix modal")
@@ -592,7 +649,7 @@ def main(argv=None):
         results = checks(args.project, rows, require_bindings=args.bindings)
         coverage = inventory_coverage_errors(rows, json.loads(args.inventory.read_text())) if args.inventory else []
         if args.workspace_shell or args.account_menu:
-            coverage.extend(workspace_shell_errors(rows, account=args.account_menu))
+            coverage.extend(workspace_shell_errors(rows, account=args.account_menu, root=args.project, catalog=json.loads(args.catalog_index.read_text()) if args.catalog_index else None, require_bindings=args.bindings))
         if args.heroui_v3_range_modal:
             coverage.extend(temporal_modal_errors(args.project, rows))
         if args.heroui_range_cell_source:
