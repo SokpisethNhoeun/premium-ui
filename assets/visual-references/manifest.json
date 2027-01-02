@@ -1,86 +1,119 @@
 [
   {
-    "path": "01-responsive-layout.webp",
-    "sha256": "7d56e9a756757b9eabbf1ec18b346f71a879b0521a39035da1442869b93d2b52",
-    "bytes": 73560,
-    "origin": "Actual fictional Ahboy Studio V11 desktop/mobile composition; ahboy/PROVENANCE.md"
+    "path": "premium-ui/dashboard-sidebar-01.webp",
+    "sha256": "3a155c9b48c09a05cd1cee0eae60c285724b93511752b7d9e301891c80770411",
+    "bytes": 20966,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "dashboard-sidebar-01",
+    "preview_url": "https://premiumui.shop/#dashboard-sidebar-01",
+    "purpose": "Collapsible analytics navigation; inspect flat versus grouped route needs.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "02-controls-and-choice.webp",
-    "sha256": "a4d9eaced2ac21d0939a90467c824359fa4e4a2c2328218577e5ca85eec8c1cd",
-    "bytes": 55762,
-    "origin": "Original Premium UI illustrative board"
+    "path": "premium-ui/dashboard-sidebar-08.webp",
+    "sha256": "e111c3a7cc3da8ab28837feb7f885e926e7309c748adef0d255be1eaf0ca89ba",
+    "bytes": 22564,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "dashboard-sidebar-08",
+    "preview_url": "https://premiumui.shop/#dashboard-sidebar-08",
+    "purpose": "Workspace switching and navigation hierarchy; only if role/workspace needs it.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "03-overlay-confirmation-feedback.webp",
-    "sha256": "6d28fe6564a31271688508672dd13635c010060709b467de4568da1a2660ea1b",
-    "bytes": 61660,
-    "origin": "Original Premium UI illustrative board"
+    "path": "premium-ui/ai-assistant-04.webp",
+    "sha256": "3f0721ab4867d26f333a6e2a0a1b64ba397b57ae8b018aa248bde1ed2dc3dbda",
+    "bytes": 27484,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "ai-assistant-04",
+    "preview_url": "https://premiumui.shop/#ai-assistant-04",
+    "purpose": "Conversation, composer and tool context; not a mandatory app shell.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "04-forms-and-data.webp",
-    "sha256": "8b6c80609f8b8f590ac65c8563be6e61665bd2b712995b15a131c81805fb543e",
-    "bytes": 50276,
-    "origin": "Original Premium UI illustrative board"
+    "path": "premium-ui/ai-agent-application-01.webp",
+    "sha256": "07340afcb362012fc25a18d40cb070bd2310614c11d6f81ccc59778a7deea646",
+    "bytes": 33238,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "ai-agent-application-01",
+    "preview_url": "https://premiumui.shop/#ai-agent-application-01",
+    "purpose": "Project, temporary-chat and draft workspace anatomy.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "curated/unslop-dashboard-after.webp",
-    "sha256": "48067794f86b43dab20515b3810f245d67bff05d10bfa83c0f5885bee93cea52",
-    "bytes": 74724,
-    "origin": "Unslop, CC BY 4.0 (curated/ATTRIBUTION.md)"
+    "path": "premium-ui/ai-assistant-02.webp",
+    "sha256": "86549eda862085f7b0d0dbbdf55c1a7ccb94410cd1a80cc4c7d14746b1aacb5b",
+    "bytes": 22790,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "ai-assistant-02",
+    "preview_url": "https://premiumui.shop/#ai-assistant-02",
+    "purpose": "Review/approval action hierarchy and explicit decisions.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "curated/unslop-hero-after.webp",
-    "sha256": "92b2d796c5b6116a2039f5ca2b0f3edf700c92b41846b11b9501a4e32f72af6e",
-    "bytes": 223664,
-    "origin": "Unslop, CC BY 4.0 (curated/ATTRIBUTION.md)"
+    "path": "premium-ui/statistics-16.webp",
+    "sha256": "dd372e136acd0d2f1e46e31c79c266bcace7bbd41e3f283fc96a6dd6efce70e9",
+    "bytes": 25288,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "statistics-component-16",
+    "preview_url": "https://premiumui.shop/#statistics-16",
+    "purpose": "Operational information density and metric hierarchy.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "ahboy/01-dashboard-light.webp",
-    "sha256": "26bd98afbbbe5e8857001b999459bc3387df93dc67622169af9d948c5444df2c",
-    "bytes": 60948,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+    "path": "premium-ui/statistics-23.webp",
+    "sha256": "79d9348c6a2f6cdc05719d5536e85352500641e7de4f633737c254ffbe1c20c3",
+    "bytes": 17632,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "statistics-component-23",
+    "preview_url": "https://premiumui.shop/#statistics-23",
+    "purpose": "Alternative visual metric composition; compare against actual data.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "ahboy/02-dashboard-dark.webp",
-    "sha256": "70a6af9b0114b003c8177aad1726d17feeb81a6fec650f968f2204e4aac276ab",
-    "bytes": 63706,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
+    "path": "premium-ui/data-table-12.webp",
+    "sha256": "d839f262820c826b60fd941621e6358016934ed7802d72b635a3d532d3587d93",
+    "bytes": 30040,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "data-table-12",
+    "preview_url": "https://premiumui.shop/#data-table-12",
+    "purpose": "Alternative table layout and row action presentation.",
+    "viewport": [
+      1280,
+      850
+    ]
   },
   {
-    "path": "ahboy/03-orders-dropdown.webp",
-    "sha256": "84b153a2edd4e61194318a63f60d82f14a0ba8efad8821a8ea0b9233d9061a2f",
-    "bytes": 61342,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
-  },
-  {
-    "path": "ahboy/04-order-detail.webp",
-    "sha256": "bb0e3e408306c976bd5300e34a8fc8f046599d389d9122ab8767167dd9bb7b6c",
-    "bytes": 58046,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
-  },
-  {
-    "path": "ahboy/05-assistant-desktop.webp",
-    "sha256": "3d2142a0a991d029cbe2945de291ff59112a5206a7ef528f56dca1101a90dba2",
-    "bytes": 52598,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
-  },
-  {
-    "path": "ahboy/06-mobile-dashboard-navigation.webp",
-    "sha256": "73763b18fc38c3919ae99bd0e1c07bce559e52764133280879f04b1afd96b3fa",
-    "bytes": 40922,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
-  },
-  {
-    "path": "ahboy/07-assistant-mobile-states.webp",
-    "sha256": "1444cacc2e0b831ad504386bb87a77594e9d0e7a01aeee40ce2edc79bd61bab3",
-    "bytes": 43080,
-    "origin": "Original fictional Ahboy Studio V11 rendered demo; ahboy/PROVENANCE.md"
-  },
-  {
-    "path": "ahboy/08-button-shape-hierarchy.webp",
-    "sha256": "967738ea831cf549ca508aec3248ceaff4736515763cb78817febe2b90ca4207",
-    "bytes": 25698,
-    "origin": "Original fictional Ahboy Studio V11 actual screenshot details; ahboy/PROVENANCE.md"
+    "path": "premium-ui/datatable-filtering-05.webp",
+    "sha256": "bd9071682b3eeba731596e67bb0647cbadf1b8e76aee15c072e2af5fa1190c04",
+    "bytes": 30300,
+    "origin": "Actual Premium UI public gallery browser capture, 2027-01-02 ICT; unaltered screenshot converted losslessly to WebP",
+    "catalog_id": "datatable-filtering-05",
+    "preview_url": "https://premiumui.shop/#datatable-filtering-05",
+    "purpose": "Filter controls, table scanning and action grouping.",
+    "viewport": [
+      1280,
+      850
+    ]
   }
 ]

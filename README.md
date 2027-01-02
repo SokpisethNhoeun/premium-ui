@@ -84,7 +84,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Visual/motion focus | UX guidance | General guidance | Real interaction QA |
 | --- | --- | --- | --- |
-| [Design review and local WebPs](references/design-review.md): hierarchy, alignment, typography, neutral/secondary roles, light/dark composition; Ahboy is the primary app reference. | [Advanced UX patterns](references/advanced-ux-patterns.md): select patterns that solve a real user need; feedback, recovery, discoverability. | [Existing-project modes](references/existing-projects.md), [API discovery](references/api-discovery.md), and [libraries](references/libraries.md): clarify scope, preserve contracts and select maintained primitives. | [Interaction quality](references/interaction-quality.md): exercise actual rendered click, keyboard, touch where available, viewport, focus, state change, failure and recovery; log observed outcomes. |
+| [Design review and local WebPs](references/design-review.md): hierarchy, alignment, typography, neutral/secondary roles, light/dark composition; first-party Premium UI gallery only. | [Advanced UX patterns](references/advanced-ux-patterns.md): select patterns that solve a real user need; feedback, recovery, discoverability. | [Existing-project modes](references/existing-projects.md), [API discovery](references/api-discovery.md), and [libraries](references/libraries.md): clarify scope, preserve contracts and select maintained primitives. | [Interaction quality](references/interaction-quality.md): exercise actual rendered click, keyboard, touch where available, viewport, focus, state change, failure and recovery; log observed outcomes. |
 | [Motion feedback acceptance](references/interaction-quality.md): visible press, selection, reveal, close and feedback, with reduced-motion equivalents. | [Generative UI](references/generative-ui.md) and interaction quality: clear choice, next action, accessible labels, safe Undo and status. | One shared design system and rule precedence; selectively retrieve relevant references, not entire external skills. | Compare actual normal/reduced interaction states, stable bounding boxes and real outcomes; record pass/fail/not tested rather than infer from source. |
 
 ### Quality gates
@@ -115,7 +115,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 - [Interaction quality and layout stability](references/interaction-quality.md)
 - [Regression and Learning Catalog](references/regression-catalog.md) — first-pass failures, evidence, prevention and verification status
 - [Design review and repeatability](references/design-review.md)
-- [Ahboy Studio rendered WebP references](assets/visual-references/ahboy/) — eight primary fictional-demo references for neutral application design, including desktop/mobile layouts, real control states and rounded Ahboy button styling.
+- [Premium UI live gallery capture references](assets/visual-references/premium-ui/) — optional authentic first-party snapshots; compare live behavior and choose domain-fit variants.
 - [20 advanced UX patterns](references/advanced-ux-patterns.md)
 
 ## Update log
@@ -297,11 +297,11 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 - Museum and Residency validate material-edit decision invalidation; actual contextual tab navigation lost a draft, so all navigation origins must exercise the draft guard.
 
-- Added four original WebP visual reference boards for task-first responsive layout, controls, overlays and forms. Agents open only the relevant image; actual browser verification remains mandatory.
+- Historically added four original WebP visual reference boards (now retired) for task-first responsive layout, controls, overlays and forms. Agents open only the relevant image; actual browser verification remains mandatory.
 
 - Two independent agents viewed the selective WebP reference and produced distinct workflows. Scrolled decision feedback is now checked in the actual action viewport, including rejection, success, repeated no-op, and scope reset.
 
-- Curated two finished visual examples after inspecting the actual Unslop reference gallery; audited the folder architecture of five skills and added focused rule lookup plus an asset-integrity validator with tests.
+- Historically curated two finished visual examples (now retired) after inspecting the actual Unslop reference gallery; audited the folder architecture of five skills and added focused rule lookup plus an asset-integrity validator with tests.
 
 - Added observed duplicate-decision prevention: two separate confirmations of an unchanged scoped reviewed outcome must not append another business event unless intentional re-submission is part of the contract. Verified private model and browser retest; independent transfer pending.
 
@@ -313,18 +313,17 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 The diagram and update log are maintained alongside substantive skill changes. See [commit history](https://github.com/SokpisethNhoeun/premium-ui/commits/main/) for detailed revisions.
 
+## Independent ecosystem evaluation findings (2027-01-02)
+
+Two isolated frontend teams used the same frozen catalog-first skill. Relay AI used actual dashboard-sidebar-08 group owner inside a customized shell; Sentinel Lab adapted application-shell-02. Similar early visual identity showed why no historical screen or fixed core palette may become a template. Repeated clipping/diagram readability and discrete geometry changes motivated first-party visual-only reference replacement, explicit actual source ownership vs custom-gap inventory, product-specific design intent, position interpolation evidence, and exact label/diagram gates. Relay repaired QA: 21 selection, 16 navigation and 20 motion browser cases; Sentinel repaired topology: 25 route/viewport cases. These are scoped frontend observations, not exhaustive production or backend assurance.
+
 ## Visual reference library
 
-Illustrative, original visual examples (fictional data; not verified product screenshots). Open only the relevant board when a visual example helps.
+Only actual first-party Premium UI gallery screenshots are bundled, with exact live catalog IDs and capture provenance. Compare pertinent live variants by user requirement, role and behavior; do not copy the same look or structure into different products.
 
-| Reference | Preview |
-|---|---|
-| Responsive layout | [Open WebP](assets/visual-references/01-responsive-layout.webp) |
-| Action hierarchy and choices | [Open WebP](assets/visual-references/02-controls-and-choice.webp) |
-| Overlays, confirmations and feedback | [Open WebP](assets/visual-references/03-overlay-confirmation-feedback.webp) |
-| Forms and data surfaces | [Open WebP](assets/visual-references/04-forms-and-data.webp) |
+[Reference index and live links](references/design-review.md#visual-reference-boards-optional-selective) • [Manifest](assets/visual-references/manifest.json)
 
-[Visual reference guide](references/design-review.md#visual-reference-boards-optional-selective) explains the intent and limits of each board. They support the skill rather than prescribing identical layouts.
+The former external and fictional-app reference boards are retired (available only in repository history).
 
 ## Research provenance and curation
 
@@ -346,19 +345,19 @@ We reviewed the actual files and directories at pinned revisions, not only sourc
 
 | Source / reviewed revision | Relevant organization | Premium UI decision |
 | --- | --- | --- |
-| [Unslop](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop) | Focused reference modules, five finished WebP compositions, example HTML, snapshot/story scripts and corresponding tests. | Distinguish original control boards from finished-composition examples. Include two unchanged, credited visual references; exclude theatrical story frames, domain-specific visual art and external executable tooling. |
+| [Unslop](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop) | Focused reference modules, five finished WebP compositions, example HTML, snapshot/story scripts and corresponding tests. | Distinguish original control boards from finished-composition examples. Historical architecture research only; former external visual examples retired. Active visual references are first-party Premium UI only. |
 | [Anthropic frontend-design](https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/frontend-design) | Very compact SKILL.md plus license; direction, critique and purposeful product writing. | Keep the entrypoint actionable; avoid indiscriminate context loading and preserve product-specific direction. |
 | [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6/.claude/skills/ui-ux-pro-max) | Structured local data, stack-specific catalogs, search/design-system scripts, validation and fixture tests. | Keep local topic routing, one rule owner, source-aware asset manifest and dependency-free validation; retain the smaller curated library catalog rather than import a huge style/palette dataset or another search system. |
 | [OpenAI frontend-app-builder](https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/plugins/build-web-apps/skills/frontend-app-builder) | Focused entrypoint and separate concept-briefing reference; concepts at full-surface and legible detail levels. | Review full composition plus the highest-risk section/state; generate only necessary assets and preserve coded interactions. |
 | [OpenAI Design QA](https://github.com/openai/plugins/tree/e9ae26d8afef9899c8e7cf6b3d50b1755d337cf3/plugins/product-design/skills/design-qa) | Separate QA rubric with fidelity categories and evidence-based findings. | Preserve Premium UI's own rendered acceptance ledger, targeted rule routing, and proof from real interactions rather than screenshot-only quality claims. |
 
-Visual-reference packaging is checked with `python3 scripts/check_visual_references.py` (local paths, exact hashes, container signature, index consistency). This validates the bundle, not the appearance or accessibility of a generated UI. The two curated Unslop examples have explicit [attribution](assets/visual-references/curated/ATTRIBUTION.md); they are not production assets.
+Visual-reference packaging is checked with `python3 scripts/check_visual_references.py` (local paths, exact hashes, container signature, index consistency). This validates the bundle, not the appearance or accessibility of a generated UI. First-party gallery capture IDs and exact preview routes are also checked; no external visual boards remain.
 
 **Conflict policy:** authorized product behavior and accessible data integrity win over visual defaults; shared tokens prevail over per-page inventions except documented purposeful deviations. Keep the neutral foundation and optional secondary accent, library-first controls, visible but restrained motion, mobile comfort and actual interaction acceptance. External source attribution is documentation, not required agent context. When a gap remains, look up only the relevant official component/API detail instead of reading all linked skills.
 
 ## License and credits
 
-MIT license for the original skill text. Written guidance is independently synthesized; third-party materials retain their respective licenses. The two unchanged curated visual examples are CC BY 4.0, not MIT. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
+MIT license for the original skill text. Written guidance is independently synthesized; third-party materials retain their respective licenses. Historical third-party examples are no longer bundled; their original licenses remain in repository history. In particular, [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky is CC BY 4.0 and credited in [Design review](references/design-review.md). This repository contains no copied third-party skill code, private application source, or credentials.
 
 Contributions with reproducible UI failures, concrete before/after evidence, and improvements to the acceptance criteria are welcome.
 

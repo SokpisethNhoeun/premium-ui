@@ -64,5 +64,27 @@ class MotionTests(unittest.TestCase):
         x=case("reduced",[112]*39);x["samples"][1]["value"]=True
         with self.assertRaisesRegex(ValueError,"finite"):evaluate(x)
 
+    def test_position_transition_real_intermediate_frames(self):
+        x=case("normal",[10,30,58,82,102]+[112]*34)
+        x.update(expectation="position-transition",expected_initial=10)
+        self.assertTrue(evaluate(x)["demonstrates_motion"])
+    def test_position_transition_jump_fails(self):
+        x=case("normal",[10,11,12,112]+[112]*35)
+        x.update(expectation="position-transition",expected_initial=10)
+        self.assertFalse(evaluate(x)["pass"])
+    def test_position_transition_late_start_fails(self):
+        x=case("normal",[50,70,90,112]+[112]*35)
+        x.update(expectation="position-transition",expected_initial=10)
+        self.assertFalse(evaluate(x)["pass"])
+    def test_position_transition_reduced(self):
+        x=case("reduced",[10,112]+[112]*37)
+        x.update(expectation="position-transition",expected_initial=10)
+        self.assertTrue(evaluate(x)["pass"])
+        self.assertFalse(evaluate(x)["demonstrates_motion"])
+    def test_position_transition_requires_initial(self):
+        x=case("normal",[10,40,80]+[112]*36)
+        x["expectation"]="position-transition"
+        with self.assertRaisesRegex(ValueError,"expected_initial"):evaluate(x)
+
 if __name__=="__main__":
     unittest.main()
