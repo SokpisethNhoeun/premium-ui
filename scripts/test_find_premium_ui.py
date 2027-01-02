@@ -40,6 +40,35 @@ class CatalogLookupTests(unittest.TestCase):
                 self.assertTrue(row['preview'].startswith('#'))
             self.assertFalse({'code','rawCss','assets','source'} & row.keys())
 
+    def test_repaired_block_descriptors_and_confirmed_routes(self):
+        expected = {"kanban-app-07":"Feature board","kanban-app-08":"Workstreams",
+                    "kanban-app-09":"Release board","kanban-app-10":"Deal board",
+                    "blog-component-21":"Release log","timeline-component-07":"Stacks and experience",
+                    "bento-cards-09":"Sync themes with design"}
+        records = {row["id"]:row for row in self.items}
+        for id, title in expected.items():
+            row=records[id]
+            self.assertEqual(row["title"], title)
+            self.assertEqual(row["metadata"], "gallery")
+            self.assertEqual(row["kind"], "block-demo")
+            self.assertEqual(row["preview"], "#"+id)
+            self.assertTrue(row["description"])
+            self.assertTrue(row["metadata_source"].startswith("https://premiumui.shop/assets/"))
+        self.assertFalse(any(row["metadata"]=="identifier" for row in self.items))
+        self.assertEqual(sum(row["metadata"]=="gallery" for row in self.items),3078)
+        self.assertEqual(sum(bool(row.get("preview")) for row in self.items),3106)
+
+    def test_generator_discovers_abbreviated_chunks_and_layout_descriptors(self):
+        from build_premium_ui_index import abbreviated_block_module, parse_gallery_descriptors
+        stems={"kanban-app","blog-component","timeline-component","bento-cards"}
+        self.assertTrue(abbreviated_block_module("/assets/kanban07-10-vhqCWSde.js",stems))
+        self.assertTrue(abbreviated_block_module("/assets/blog21-timeline07-CgNrBjrj.js",stems))
+        self.assertFalse(abbreviated_block_module("/assets/unrelated12-example0.js",stems))
+        source = "{slug:`bento-cards-09`,defaultSize:`2×1`,title:`Sample title`,description:`Sample description`},{slug:`kanban-app-07`,title:`Feature board`,description:`Local board`}"
+        self.assertEqual(parse_gallery_descriptors(source),[
+            ("bento-cards-09","","Sample title","Sample description",True),
+            ("kanban-app-07","","Feature board","Local board",False)])
+
     def test_exact_id_precedes_text_search(self):
         for id in ['select-11','pricing-component-01','ai-generative-chart-area','statistics-component-01']:
             self.assertEqual(self.lookup(id,'--limit','1')[0]['id'], id)
