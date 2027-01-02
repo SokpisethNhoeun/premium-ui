@@ -142,5 +142,19 @@ class CatalogLookupTests(unittest.TestCase):
         self.assertIn('current public gallery',result)
         self.assertIn('fallback',result)
 
+    def test_group_partition_counts(self):
+        counts=json.loads(subprocess.check_output([sys.executable,str(LOOKUP),"--list-groups","--json"],text=True))
+        self.assertEqual(sum(counts.values()),3107)
+        self.assertEqual(counts["Action tools, lifecycle and approval"],30)
+    def test_group_lookup(self):
+        rows=self.lookup("tool approval","--group","Action tools, lifecycle and approval","--limit","8")
+        self.assertTrue(rows)
+        self.assertIn("ai-approval-card",[r["id"] for r in rows])
+        self.assertTrue(all(r["kind"]=="ai-demo" for r in rows))
+    def test_toast_cross_family(self):
+        rows=self.lookup("toast","--family","Sileo","--family","Sonner","--limit","40")
+        self.assertIn("sileo",[r["id"] for r in rows])
+        self.assertTrue(any(r["id"].startswith("sonner-") for r in rows))
+
 if __name__=='__main__':
     unittest.main()

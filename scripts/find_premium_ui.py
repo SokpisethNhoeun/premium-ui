@@ -129,7 +129,10 @@ def match_details(item, query, search):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('query', nargs='+')
+    p.add_argument('query', nargs='*')
+    p.add_argument('--group', action='append', help='Restrict to one or more exact capability-map task groups')
+    p.add_argument('--list-groups', action='store_true', help='List all capability-map groups with canonical counts')
+    p.add_argument('--map', type=Path, default=Path(__file__).resolve().parents[1]/'references'/'catalog-capability-map.json')
     p.add_argument('--limit', type=int, default=8)
     p.add_argument('--kind', action='append', help='Restrict to any selected catalog kind')
     p.add_argument('--family', action='append', help='Restrict to an exact normalized catalog family; repeat as needed')
@@ -140,6 +143,28 @@ def main():
     a = p.parse_args()
     query = ' '.join(a.query)
     doc = json.loads(a.index.read_text())
+    group_ids = None
+    if a.group or a.list_groups:
+        mapping = json.loads(a.map.read_text())
+        if mapping["version"] != doc["source"]["version"] or mapping["archive_sha256"] != doc["source"]["sha256"]:
+            p.error("capability map does not match the indexed release")
+        stats = Counter()
+        by_group = {}
+        for group in mapping["groups"]:
+            label = group["audit_group"]
+            stats[label] += group["count"]
+            by_group.setdefault(normalize(label), set()).update(group["install_ids"])
+        if a.list_groups:
+            print(json.dumps(dict(sorted(stats.items())), indent=2) if a.json else "\n".join(f"{label} ({count})" for label,count in sorted(stats.items())))
+            return 0
+        group_ids = set()
+        for group in a.group:
+            key = normalize(group)
+            if key not in by_group:
+                p.error("unknown capability group; use --list-groups")
+            group_ids.update(by_group[key])
+    if not query:
+        p.error("provide a requirement query or --list-groups")
     if a.limit < 1:
         p.error('--limit must be positive')
     families = {normalize(f) for f in a.family or []}
@@ -149,7 +174,8 @@ def main():
     ranked = search.rank(query)
     found = []
     for _, i in ranked:
-        if ((a.kind and i['kind'] not in a.kind)
+        if ((group_ids is not None and i['id'] not in group_ids)
+                or (a.kind and i['kind'] not in a.kind)
                 or (families and normalize(i.get('family', '')) not in families)
                 or not all(requirement_match(i, phrase) for phrase in a.require)
                 or any(requirement_match(i, phrase) for phrase in a.exclude)):

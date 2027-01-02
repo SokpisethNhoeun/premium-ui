@@ -1,5 +1,7 @@
 # Generative UI implementation
 
+For a whole AI product surface, start with [screen-to-block routing](catalog-screen-routing.md): compare complete AI assistant/chat workspace, agent configuration, workflow builder/run, permissions and management blocks before assembling individual AI elements. Use exact installed source owners and the [reuse ledger](catalog-reuse-gate.md) for each full screen and its actual distinct subregion; only create missing domain connectors or controls after an evidenced gap. Do not present mock model requests, tool permissions or provider connections as actual backend functionality.
+
 - Select the renderer’s visible controls, chat/workflow blocks and AI element demos through [Premium UI catalog lookup](premium-ui-catalog.md) first for compatible React apps. Compare variants by the actual structured message and action states; use maintained external primitives only for concrete coverage or compatibility gaps. Gallery simulations do not confer model, external-tool, or backend integration.
 
 - Separate the AI model/backend (tool selection, structured output, validated actions) from the renderer (component registry, interaction and display state). Do not execute model-generated JavaScript, HTML or network actions directly.
