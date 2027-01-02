@@ -1,5 +1,7 @@
 # Generative UI implementation
 
+- Select the renderer’s visible controls, chat/workflow blocks and AI element demos through [Premium UI catalog lookup](premium-ui-catalog.md) first for compatible React apps. Compare variants by the actual structured message and action states; use maintained external primitives only for concrete coverage or compatibility gaps. Gallery simulations do not confer model, external-tool, or backend integration.
+
 - Separate the AI model/backend (tool selection, structured output, validated actions) from the renderer (component registry, interaction and display state). Do not execute model-generated JavaScript, HTML or network actions directly.
 - Define a typed discriminated union per supported component: choice picker, buttons, forms, input/select/toggle/slider, cards, expandable details, date or single-control range picker, charts, KPI dashboard, table, list/carousel, progress, upload, confirmation, and errors. Use only a subset needed by the user's flow; unsupported type renders a safe fallback rather than a broken panel.
 - Use stable message, tool-call, component and option IDs. Validate props at the boundary and allowlist component types, actions, allowed URLs and data. Avoid raw secrets and untrusted markup.

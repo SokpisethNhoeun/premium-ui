@@ -34,6 +34,7 @@ For an existing app, provide the source and, when available, an authorized previ
 2. Search [the published Premium UI catalog](https://premiumui.shop/) or run `python scripts/find_premium_ui.py "select input"` from the skill folder to locate exact install IDs in the bundled snapshot.
 3. Shortlist the relevant variants and blocks by specific user needs; compare actual previews and Get Code before choosing. Adapt the best-fitting source to the product contract, then verify actual interactions.
 4. For a genuinely missing or incompatible capability, document the gap and choose a maintained compatible fallback.
+5. Treat user examples and corrections as patterns to investigate across the product: identify equivalent occurrences, preserve intentional differences and existing contracts, and fix/test every affected in-scope component, block and workflow. Do not make the user report the same recurring issue one route at a time.
 
 Illustrative candidates, not fixed defaults: bounded single Select `shared-select` vs multi-select with Clear `select-33`; orders register `datatable-example-03` vs orders export `datatable-export-02`; two-plan billing switch `pricing-component-01` vs four-plan comparison `pricing-component-05`. Choose based on actual requirements. See the [selection guide](references/premium-ui-catalog.md) for more.
 
@@ -121,6 +122,7 @@ The skill integrates four complementary quality dimensions. Each points to the a
 
 | Version | Changes |
 | --- | --- |
+| Requirement-specific catalog and recurring-pattern audit | All 3,107 pinned public installer IDs discoverable; compare matching component, block, AI and statistics variants using actual requirements, not a universal ID. Apply user examples/corrections across all equivalent in-scope callers and preserve intentional differences. Live preview observations: multi-select with Clear selected two values and cleared them; avatar Select, sales orders export, four-plan comparison and command approval detail pages inspected. These are scoped gallery checks, not proof of every example or fresh app transfer. |
 | Passive focus reveal and calendar header paint | Actual clipped exact target 1.6s→14–16ms controlled; true occlusion waits for paint; scoped HeroUI single Calendar header/nav contrast12/12. |
 | Clean loaded drafts and actual overlay focus | Reload/no-edit corruption0/12→12/12 controlled; same/alternate guard exact H1 controlled24/24; first phone menu4/8→8/8; passive expiry independently verified. |
 | Actual action discovery and focus/receipt lifecycle | Four new caller-audit tests; controlled rapid guard12/12, full narrow receipt bounds12/12 and same expanded Next→Undo12/12. Independent KPI/guard paths each12/12. |

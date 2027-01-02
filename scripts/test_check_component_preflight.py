@@ -251,7 +251,7 @@ class CatalogWorkspaceTests(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.catalog = {"source": {"version": "0.1.27"}, "items": [
-            {"id": "application-shell-02"}, {"id": "pricing-component-01"}
+            {"id": "application-shell-02", "family":"Application Shell"}, {"id": "pricing-component-01", "family":"Pricing Component"}, {"id":"sheet","family":"Sheet"}, {"id":"dropdown-menu","family":"Dropdown Menu"}, {"id":"dashboard-sidebar-01","family":"Dashboard Sidebar"}
         ]}
         owner = self.root / "components/premium-ui/application-shell-02/index.jsx"
         owner.parent.mkdir(parents=True)
@@ -312,6 +312,38 @@ class CatalogWorkspaceTests(unittest.TestCase):
         rows[0]["render_bindings"][0].update({"import":"./other", "tag":"Other"})
         rows[0]["required_imports"] = ["./other"]
         self.assertTrue(any("import named selected local owner" in e for e in self.errors(rows)))
+
+    def test_direct_family_ids_and_multiple_candidate_families(self):
+        rows = self.rows()
+        imports = []
+        for row, selected, tag in zip(rows, ("dashboard-sidebar-01","sheet","dropdown-menu"), ("Nav","Mobile","Account")):
+            source = f"components/premium-ui/{selected}/index.jsx"
+            owner = self.root / source
+            owner.parent.mkdir(parents=True, exist_ok=True)
+            owner.write_text("export default function Example(){return null}")
+            spec = "./components/premium-ui/" + selected
+            row.update({"catalog_id": selected, "sources":[source], "required_imports":[spec],
+                        "render_bindings":[{"source":"App.jsx","import":spec,"tag":tag}]})
+            imports.append(f'import {tag} from "{spec}";')
+        self.caller.write_text("\n".join(imports) + "<Nav/><Mobile/><Account/>")
+        self.assertEqual(self.errors(rows), [])
+
+    def test_wrong_value_import_is_not_a_render_binding(self):
+        self.caller.write_text(f'import {{Nav, Mobile, Account as Other}} from "{self.spec}"; <Nav/><Mobile/><Account/>')
+        self.assertTrue(any("directly bound" in e for e in self.errors(self.rows())))
+    def test_ambiguous_relative_import_cannot_pass_source_binding(self):
+        (self.root / "components/premium-ui/application-shell-02/index.tsx").write_text("export default function Other(){return null}")
+        self.assertTrue(any("unambiguously" in e for e in self.errors(self.rows())))
+
+    def test_type_only_and_side_effect_imports_are_not_value_bindings(self):
+        from check_component_preflight import direct_import_locals
+        self.assertEqual(direct_import_locals(f'import type {{ Nav }} from "{self.spec}"; import "{self.spec}";', self.spec), set())
+        self.assertEqual(direct_import_locals(f'import Example, {{ type Props, Nav as Sidebar, Mobile }} from "{self.spec}";', self.spec), {"Example","Sidebar","Mobile"})
+        self.assertEqual(direct_import_locals(f'import * as Shell from "{self.spec}";', self.spec), {"Shell"})
+
+    def test_catalog_source_malformed_blocks_instead_of_crashing(self):
+        self.catalog["source"] = []
+        self.assertTrue(any("version" in e for e in self.errors(self.rows())))
 
     def test_catalog_route_requires_actual_binding_pass(self):
         from check_component_preflight import workspace_shell_errors

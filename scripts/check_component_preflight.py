@@ -325,6 +325,37 @@ def inventory_coverage_errors(rows, required):
     return errors
 
 
+def direct_import_locals(text, specifier):
+    """Narrow lexical names actually bound by ordinary static value imports.
+
+    Do not credit a side-effect, type-only import, or separately rendered name
+    merely because the module's specifier appears in the caller. Dynamic and
+    ambiguous bindings require a manual trace.
+    """
+    names = set()
+    identifier = r"[A-Za-z_$][A-Za-z0-9_$]*"
+    text = without_comments(text)
+    pattern = r"""\bimport\s+(?!type\b)([^;\n'"]*?(?:\{[^}]*\}[^;\n'"]*)?)\s+from\s*(['"])""" + re.escape(specifier) + r"\2"
+    for match in re.finditer(pattern, text):
+        clause = match[1].strip()
+        default = re.match(r"^(" + identifier + r")(?:\s*,|$)", clause)
+        if default:
+            names.add(default[1])
+        namespace = re.search(r"\*\s+as\s+(" + identifier + r")", clause)
+        if namespace:
+            names.add(namespace[1])
+        named = re.search(r"\{([^}]*)\}", clause, re.S)
+        if named:
+            for item in named[1].split(","):
+                # Ignore TypeScript's inline type specifiers.
+                if re.match(r"\s*type\s+", item):
+                    continue
+                binding = re.fullmatch(r"\s*(" + identifier + r")(?:\s+as\s+(" + identifier + r"))?\s*", item)
+                if binding:
+                    names.add(binding[2] or binding[1])
+    return names
+
+
 def catalog_shell_errors(root, family, row, catalog, require_bindings):
     """Verify narrow first-party shell plan; this is not semantic browser evidence."""
     if root is None or not require_bindings:
@@ -332,15 +363,19 @@ def catalog_shell_errors(root, family, row, catalog, require_bindings):
     if not isinstance(catalog, dict) or not isinstance(catalog.get("items"), list):
         return ["catalog shell requires --catalog-index for the pinned public catalog"]
     selected = row.get("catalog_id")
-    prefixes = {
-        "workspace-sidebar": ("application-shell-", "dashboard-shell-", "dashboard-sidebar-"),
-        "mobile-navigation": ("application-shell-", "dashboard-shell-", "dashboard-sidebar-", "sheet-", "drawer-"),
-        "account-menu": ("application-shell-", "dashboard-shell-", "dashboard-dropdown-", "dropdown-menu-"),
+    families = {
+        "workspace-sidebar": {"application shell", "dashboard shell", "dashboard sidebar"},
+        "mobile-navigation": {"application shell", "dashboard shell", "dashboard sidebar", "sheet", "drawer"},
+        "account-menu": {"application shell", "dashboard shell", "dashboard dropdown", "dropdown menu"},
     }
     matches = [x for x in catalog["items"] if isinstance(x, dict) and x.get("id") == selected]
-    if not isinstance(selected, str) or len(matches) != 1 or not selected.startswith(prefixes[family]):
+    if not isinstance(selected, str) or len(matches) != 1:
         return ["catalog ID absent, ambiguous, or not a recognized shell-family candidate"]
-    if row.get("catalog_version") != catalog.get("source", {}).get("version") or not row.get("catalog_version"):
+    candidate = matches[0].get("family")
+    if not isinstance(candidate, str) or candidate.strip().casefold() not in families[family]:
+        return ["catalog family not a recognized static shell-family candidate; review actual alternate composition"]
+    index_source = catalog.get("source")
+    if not isinstance(index_source, dict) or row.get("catalog_version") != index_source.get("version") or not row.get("catalog_version"):
         return ["catalog version must match the pinned index"]
     root = Path(root).resolve()
     sources = row.get("sources", [])
@@ -365,8 +400,11 @@ def catalog_shell_errors(root, family, row, catalog, require_bindings):
             continue
         target = (caller.parent / specifier).resolve()
         candidates = {target} | {Path(str(target) + suffix) for suffix in CODE_SUFFIXES} | {target / ("index" + suffix) for suffix in CODE_SUFFIXES}
-        if not (owned & candidates):
-            errors.append("catalog shell caller must import named selected local owner source")
+        actual_candidates = {p for p in candidates if p.is_file()}
+        if len(actual_candidates) != 1 or not actual_candidates <= owned:
+            errors.append("catalog shell caller must import named selected local owner source unambiguously")
+        if caller.is_file() and binding["tag"].split(".")[0] not in direct_import_locals(caller.read_text(), specifier):
+            errors.append("catalog shell JSX tag must be directly bound by the selected owner's value import")
     return errors
 
 

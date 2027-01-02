@@ -47,6 +47,14 @@ class CatalogLookupTests(unittest.TestCase):
     def test_select_input_uses_reusable_primitive(self):
         self.assertEqual(self.lookup('select input','--limit','1')[0]['id'],'shared-select')
 
+    def test_generic_primitive_preference_not_tied_to_select_or_any_id(self):
+        from find_premium_ui import item_is_generic_primitive
+        new_owner = {"id": "future-reusable-button", "kind": "primitive", "family": "Button"}
+        self.assertTrue(item_is_generic_primitive(new_owner, {"button", "reusable"}))
+        self.assertFalse(item_is_generic_primitive(new_owner, {"button", "loading"}))
+        self.assertFalse(item_is_generic_primitive(new_owner, {"select", "input"}))
+        self.assertFalse(item_is_generic_primitive({**new_owner, "kind": "component-variant"}, {"button"}))
+
     def test_specific_requirements_change_candidate_ranking(self):
         cases = {
             "select multiple clear": "select-33",
@@ -84,6 +92,49 @@ class CatalogLookupTests(unittest.TestCase):
         self.assertTrue(all(i['kind']=='statistics-demo' for i in stats))
         self.assertTrue(self.lookup('select','--kind','primitive'))
         self.assertTrue(all(i['kind']=='primitive' for i in self.lookup('select','--kind','primitive')))
+
+    def test_broad_capability_retrieval(self):
+        # Independent requests cover actual families, not an ID-based exception table.
+        cases = {
+            "button loading state": ("button-",),
+            "password visibility toggle": ("field-", "input-"),
+            "drag and drop file uploads": ("file-upload-",),
+            "radio card choice": ("radio-group",),
+            "date range picker with time": ("date-picker-",),
+            "responsive sidebar collapsible": ("dashboard-sidebar-", "application-shell-"),
+            "table CSV export": ("data-table-", "datatable-export-"),
+            "login social account": ("login-page-",),
+            "hero landing page with image": ("hero-section-", "landing-page-"),
+            "chart stacked bars": ("chart-component-",),
+            "voice chat audio input": ("ai-voice-", "ai-composer-"),
+            "AI weather widget": ("ai-generative-weather-",),
+            "statistics inventory metrics": ("statistics-component-",),
+        }
+        for query, prefixes in cases.items():
+            with self.subTest(query=query):
+                first = self.lookup(query, "--limit", "1")[0]
+                self.assertTrue(first["id"].startswith(prefixes), first["id"])
+        date = self.lookup("date range picker with time", "--limit", "1")[0]
+        self.assertIn("time", date["match"]["matched"])
+        stats = self.lookup("statistics inventory metrics", "--limit", "1")[0]
+        self.assertIn("inventory", stats["match"]["matched"])
+
+    def test_partial_and_family_only_are_not_positive_specificity(self):
+        rows = self.lookup("select holographic dragons", "--limit", "3")
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(row["match"]["quality"], "partial-literal")
+            self.assertIn("holographic", row["match"]["unconfirmed"])
+            self.assertIn("dragons", row["match"]["unknown_to_catalog"])
+        text = subprocess.check_output([sys.executable, str(LOOKUP), "select holographic dragons", "--limit", "2"], text=True)
+        self.assertIn("Only incomplete metadata matches", text)
+        self.assertIn("absent from this pinned catalog metadata", text)
+        # Family label Date and Time Picker must not prove time support in a date-only item.
+        partial = self.lookup("date-picker-02", "--limit", "1")[0]
+        self.assertEqual(partial["match"]["quality"], "exact-id")
+        rejected = self.lookup("date-picker-02", "--family", "Date and Time Picker", "--require", "time")
+        self.assertNotIn("date-picker-02", [row["id"] for row in rejected])
+        self.assertEqual(self.lookup("holographic dragons"), [])
 
     def test_negative_and_fallback_wording(self):
         self.assertEqual(self.lookup('garbagezqxfoo'),[])

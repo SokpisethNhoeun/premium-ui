@@ -1,112 +1,191 @@
 #!/usr/bin/env python3
-"""Search the pinned metadata catalog by a required UI capability; never installs code."""
+"""Search pinned Premium UI metadata; candidates are not component selections."""
 import argparse
 import json
+import math
 import re
+from collections import Counter
 from pathlib import Path
-
-ALIASES = {
-    "dropdown select": ["select", "shared select"],
-    "select input": ["select", "shared select"],
-    "date input": ["date and time picker", "calendar"],
-    "date range": ["date and time picker", "calendar"],
-    "toast": ["sileo", "notification", "feedback"],
-    "dashboard": ["application shell", "dashboard shell", "statistics", "chart"],
-    "admin shell": ["application shell", "dashboard sidebar", "dashboard shell"],
-    "data grid": ["data table", "datatable"],
-    "table": ["data table", "datatable"],
-    "login": ["login page", "sign in"],
-    "signup": ["register", "create account"],
-    "sign up": ["register", "create account"],
-    "pricing": ["pricing component", "plan"],
-    "ai chat": ["ai assistant", "chat workspace", "message"],
-    "file upload": ["file upload", "attachment"],
-    "kpi": ["statistics", "metric"],
-    "modal": ["dialog", "alert dialog", "sheet"],
-    "notification": ["toast", "sileo", "alert"],
-}
-# Normalize only common catalog spelling differences; no invented semantic matches.
-STOPWORDS = {"a", "an", "the", "and", "or", "with", "for", "to", "of", "in", "on"}
-GENERIC_SELECT = {"select", "input", "dropdown", "single", "bounded", "reusable", "choice", "primitive", "shared"}
+STOPWORDS={"a","an","the","and","or","with","for","to","of","in","on","i","need","build","create","using","show","please","design","want","web","ui","component","block"}
+NORMALIZE={
+'choices':'choice','cards':'card','rows':'row','columns':'column','buttons':'button','options':'option','avatars':'avatar','inputs':'input','fields':'field','forms':'form','uploads':'upload','files':'file','tables':'table','charts':'chart','metrics':'metric','bars':'bar','sources':'source','stats':'statistics','groups':'group','grouped':'group','plans':'plan','orders':'order','sales':'sale','pages':'page','menus':'menu','submenus':'submenu','notifications':'notification','filters':'filter','errors':'error','images':'image','accounts':'account','widgets':'widget','products':'product','examples':'example','dates':'date','times':'time','actions':'action','tasks':'task','steps':'step','layouts':'layout','dialogs':'dialog','messages':'message','citations':'citation','ratings':'rating','tabs':'tab','links':'link','icons':'icon','sections':'section','tooltips':'tooltip','lists':'list','items':'item','tags':'tag','badges':'badge','events':'event','appointments':'appointment','screens':'screen','calendar':'calendar','sorting':'sort','sortable':'sort','draggable':'drag','dragging':'drag','validation':'validate','validating':'validate','verification':'verify','verifying':'verify','verified':'verify','collapsible':'collapse','collapsing':'collapse','loading':'load','uploading':'upload','editing':'edit','filtering':'filter','grouping':'group','paging':'page','pagination':'pagination','searchable':'search','searching':'search','registration':'register','signup':'register','login':'login','visibility':'visibility','annual':'yearly','year':'yearly','administration':'admin','administrative':'admin'}
 def normalize(s):
-    s = s.lower().replace('datatable', 'data table')
-    s = re.sub(r'\bmulti[- ]?select\b', 'multiple select', s)
-    s = re.sub(r'\b(grouped|groups)\b', 'group', s)
-    return ' '.join(re.findall(r'[a-z0-9]+',s))
+ s=s.lower().replace('datatable','data table');s=re.sub(r'\bmulti[- ]?select\b','multiple select',s)
+ return ' '.join(NORMALIZE.get(w,w) for w in re.findall(r'[a-z0-9]+',s))
+def words(s): return set(normalize(s).split())-STOPWORDS
+# Narrow phrase-level alternatives; alternatives suggest search directions only.
+ALIASES={
+ 'dropdown select':['select','shared select'],'select input':['select','shared select'],'date input':['date picker','calendar'],
+ 'date range':['range date picker','calendar'],'toast':['notification','sileo','sonner'],'login':['sign in'],'sign up':['register','create account'],
+ 'admin shell':['application shell','dashboard shell'],'dashboard':['application shell','dashboard shell'],'data grid':['data table'],
+ 'pricing':['pricing component','plan'],'ai chat':['ai assistant','chat workspace','message'],'file upload':['attachment','drop zone'],
+ 'kpi':['statistics','metric'],'modal':['dialog','sheet'],'notification':['toast','sileo','sonner'],'email verification':['verify email'],
+ 'voice chat':['voice conversation','composer voice'],'radio card':['radio group'],'loading state':['loading','busy','spinner'],
+ 'password visibility':['password','show password'],'hero landing page':['hero section','landing page'],'chart':['plot'],
+ 'csv':['export'],'user profile':['account settings'],'nested menu':['submenu','navigation menu'],
+ 'sso':['single sign on'],'otp':['verification code'],'faceted':['filter'], 'stacked bar':['stacked column'],'sidebar collapse':['collapsible rail']}
+GENERIC_PRIMITIVE_TERMS={"input","dropdown","single","bounded","reusable","choice","primitive","shared","basic","default","control"}
+class Search:
+ def __init__(self,items):
+  self.docs=[]; self.df=Counter(); self.items=items
+  for i in items:
+   fields=[words(i[k] if k in i else '') for k in ('title','family','id','description')]
+   terms=set().union(*fields);self.df.update(terms); self.docs.append(fields)
+  self.n=len(items)
+ def weight(self,t):
+  # bounded document frequency not overfitting out-of-vocabulary terms
+  return min(7.5,1+math.log((self.n+1)/(self.df[t]+1)))
+ def query(self,q):
+  qn=normalize(q);terms=words(q)
+  alternatives=[]
+  for trigger, aliases in ALIASES.items():
+   norm=normalize(trigger)
+   if re.search(r'(?<!\w)'+re.escape(norm)+r'(?!\w)',qn):
+    alternatives.extend(words(a) for a in aliases)
+  anchors=[]
+  for i,f in zip(self.items,self.docs):
+   if i['kind']=='component-family':
+    fam=f[1]
+    if fam and fam <= terms: anchors.append(fam)
+  anchors=[x for x in anchors if not any(x<z for z in anchors)]
+  return terms, alternatives, anchors
+ def rank(self,q):
+  terms,aliases,anchors=self.query(q)
+  first=next((w for w in normalize(q).split() if w in terms),None)
+  result=[]
+  for i,(title,fam,id,desc) in zip(self.items,self.docs):
+   if q.lower().strip()==i['id']:result.append((10000,i));continue
+   if not terms:continue
+   direct=title|id|desc;available=direct|fam;hit=terms&available
+   alias_hits=[a for a in aliases if a and a<=available]
+   if not hit and not alias_hits:continue
+   # Weights are the strongest field only; avoid repeated family labels winning.
+   p=sum(self.weight(t)*(1.18 if t in title else .95 if t in id else .78 if t in desc else .3) for t in hit)
+   # The leading capability term and complete title token coverage are navigation hints.
+   if first and normalize(i['id']).split()[0]==first:p+=1.25*self.weight(first)
+   if len(terms)>1 and terms <= title:p+=1.0
+   # Phrase alias evidence is additive and discounted, never a literal match.
+   if alias_hits:
+    p+=max(sum(self.weight(t)*.42 for t in a) for a in alias_hits)
+   if anchors and any(a<=fam|id for a in anchors):p+=1.6
+   # Exact phrase equality rewards family discovery. Avoid long overview text matching.
+   if terms==title or terms==fam:p+=2.0
+   if terms<=title:p+=1.4
+   weight=sum(self.weight(t) for t in terms)
+   covered=sum(self.weight(t)*(1 if t in direct else .35) for t in hit)
+   coverage=covered/weight
+   # Unmatched terms matter, but incomplete rows remain candidates for inspection.
+   p*=.5+.5*coverage
+   if item_is_generic_primitive(i,terms):p+=7
+   if i.get('metadata')=='gallery':p+=.08
+   result.append((p,i))
+  return sorted(result,key=lambda t:(-t[0],t[1]['id']))
+def item_is_generic_primitive(item, terms):
+    # Discovery preference only for generic requests naming this actual
+    # primitive's family. A specific feature must compete on metadata evidence.
+    family = words(item.get('family', ''))
+    return (item['kind'] == 'primitive' and bool(family) and family <= terms
+            and (terms - family) <= GENERIC_PRIMITIVE_TERMS)
 
-def words(value):
-    return set(normalize(value).split()) - STOPWORDS
 
-def evidence(item):
-    return words(' '.join([item['id'],item['title'],item.get('family',''),item.get('description','')]))
+def direct_evidence(item):
+    """Only individual item fields count as requirement evidence, not family labels."""
+    return words(' '.join(item.get(k, '') for k in ('title', 'id', 'description')))
+
 
 def requirement_match(item, phrase):
     needed = words(phrase)
-    return bool(needed) and needed.issubset(evidence(item))
+    return bool(needed) and needed.issubset(direct_evidence(item))
 
-def score(item,query):
-    if query.lower().strip()==item['id']:return 10000
-    q=normalize(query)
-    terms=words(query)
-    if not terms:return 0
-    expansions=[normalize(v) for k,vs in ALIASES.items() if normalize(k)==q for v in vs]
-    title=normalize(item['title']); fam=normalize(item.get('family','')); id=normalize(item['id']); desc=normalize(item.get('description',''))
-    weights=[(title,9),(fam,6),(id,5),(desc,2)]
-    points=sum(w*len(terms & set(s.split())) for s,w in weights)
-    if q==title or q==fam:points+=30
-    if q in title or q in fam:points+=16
-    for e in expansions:
-        if e==title or e==fam or e==id:points+=22
-        elif e in title or e in fam or e in id:points+=12
-    # A reusable single-choice primitive is a useful candidate for a generic
-    # select, not a proxy for multi-select, clear, avatar, search, or other needs.
-    if (points and item['kind']=='primitive' and terms <= GENERIC_SELECT
-            and terms & {'select','dropdown'}):
-        points+=35
-    # Specific requirements in an individual title deserve more weight than
-    # the same generic family name or a long overview's description.
-    specific=terms - words(fam) - {'input','component','block','ui','web'}
-    title_hits=words(title) & specific
-    if specific and specific <= words(title) and item['kind'] != 'component-family':
-        points+=18
-    elif item['kind'] != 'component-family':
-        points+=4*len(title_hits)
-    if not points:return 0
-    # No false exact match: unrelated individual matches should not outrank a complete concept.
-    available=set((title+' '+fam+' '+id+' '+desc).split())
-    if len(terms)>1 and not terms.issubset(available) and not expansions:points*=0.4
-    if item.get('metadata')=='gallery':points+=1
-    return points
+
+def match_details(item, query, search):
+    terms, aliases, _ = search.query(query)
+    direct = direct_evidence(item)
+    family = words(item.get('family', ''))
+    matched = terms & direct
+    family_only = (terms - direct) & family
+    alias_hits = [' '.join(sorted(alias)) for alias in aliases if alias and alias <= direct]
+    exact = query.lower().strip() == item['id']
+    if exact:
+        quality = 'exact-id'
+    elif terms and terms <= direct:
+        quality = 'complete-literal'
+    elif matched:
+        quality = 'partial-literal'
+    elif alias_hits:
+        quality = 'alias-only'
+    else:
+        quality = 'family-only'
+    return {
+        'quality': quality,
+        'matched': sorted(matched),
+        'family_only': sorted(family_only),
+        'unconfirmed': sorted(terms - matched),
+        'unknown_to_catalog': sorted(terms - search.df.keys()),
+        'alias_hints': sorted(set(alias_hits)),
+        'warning': 'Metadata evidence only; verify actual component code, APIs, and behavior.',
+    }
+
+
 def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('query',nargs='+');p.add_argument('--limit',type=int,default=8)
-    p.add_argument('--kind',action='append',help='Restrict to any selected catalog kind')
-    p.add_argument('--family',action='append',help='Restrict to any exact normalized catalog family; repeat as needed')
-    p.add_argument('--require',action='append',default=[],help='Require all words of this metadata phrase; repeat for multiple requirements (not behavior proof)')
-    p.add_argument('--exclude',action='append',default=[],help='Exclude items containing all words of this metadata phrase; repeat as needed')
-    p.add_argument('--index',type=Path,default=Path(__file__).resolve().parents[1]/'references'/'premium-ui-index.json')
-    p.add_argument('--json',action='store_true')
-    a=p.parse_args();query=' '.join(a.query); doc=json.loads(a.index.read_text())
-    if a.limit<1: p.error('--limit must be positive')
-    families={normalize(f) for f in a.family or []}
-    items=[i for i in doc['items'] if (not a.kind or i['kind'] in a.kind)
-           and (not families or normalize(i.get('family','')) in families)
-           and all(requirement_match(i, phrase) for phrase in a.require)
-           and not any(requirement_match(i, phrase) for phrase in a.exclude)]
-    matches=sorted(((score(i,query),i) for i in items),key=lambda t:(-t[0],t[1]['id']))
-    found=[i for s,i in matches if s>0][:a.limit]
-    if a.json:print(json.dumps(found,ensure_ascii=False,indent=2))
-    elif not found:print('No catalog match found with these metadata filters. Widen filters, try related families/synonyms and inspect the current public gallery before deciding a fallback is necessary.')
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('query', nargs='+')
+    p.add_argument('--limit', type=int, default=8)
+    p.add_argument('--kind', action='append', help='Restrict to any selected catalog kind')
+    p.add_argument('--family', action='append', help='Restrict to an exact normalized catalog family; repeat as needed')
+    p.add_argument('--require', action='append', default=[], help='Require words in individual item title, ID or description (not family labels or behavior proof)')
+    p.add_argument('--exclude', action='append', default=[], help='Exclude items containing all words of this metadata phrase; repeat as needed')
+    p.add_argument('--index', type=Path, default=Path(__file__).resolve().parents[1]/'references'/'premium-ui-index.json')
+    p.add_argument('--json', action='store_true')
+    a = p.parse_args()
+    query = ' '.join(a.query)
+    doc = json.loads(a.index.read_text())
+    if a.limit < 1:
+        p.error('--limit must be positive')
+    families = {normalize(f) for f in a.family or []}
+    # Frequency weights and unknown-term reporting use the whole catalog, so
+    # filters don't artificially change the meaning of a term.
+    search = Search(doc['items'])
+    ranked = search.rank(query)
+    found = []
+    for _, i in ranked:
+        if ((a.kind and i['kind'] not in a.kind)
+                or (families and normalize(i.get('family', '')) not in families)
+                or not all(requirement_match(i, phrase) for phrase in a.require)
+                or any(requirement_match(i, phrase) for phrase in a.exclude)):
+            continue
+        found.append({**i, 'match': match_details(i, query, search)})
+        if len(found) == a.limit:
+            break
+    if a.json:
+        print(json.dumps(found, ensure_ascii=False, indent=2))
+    elif not found:
+        print('No catalog match found with these metadata filters. Widen filters, try related families/synonyms and inspect the current public gallery before deciding a fallback is necessary.')
     else:
         print(f"Premium UI catalog {doc['source']['version']} (shortlist, not an automatic component choice or compatibility proof):")
+        if not any(i['match']['quality'] in {'exact-id', 'complete-literal'} for i in found):
+            print('Only incomplete metadata matches: no listed item confirms every query term. Inspect related families or the live catalog before concluding that a fallback is necessary.')
+        unknown = found[0]['match']['unknown_to_catalog']
+        if unknown:
+            print('Query terms absent from this pinned catalog metadata: '+', '.join(unknown))
         for i in found:
-            print(f"- {i['id']} [{i['kind']}] — {i['title']}")
-            if i.get('description'):print(f"  {i['description']}")
-            matched=words(query) & evidence(i)
-            unmatched=words(query) - matched
-            print("  Query terms matched: "+(", ".join(sorted(matched)) or "none (alias match)"))
-            if unmatched:print("  Inspect unconfirmed terms: "+", ".join(sorted(unmatched)))
-            if i.get('preview'):print(f"  {doc['source']['gallery'].rstrip('/')}/{i['preview']}")
-            if i.get('dependencies'): print('  Dependencies: '+', '.join(i['dependencies']))
+            m = i['match']
+            print(f"- {i['id']} [{i['kind']}; {m['quality']}; {i.get('metadata', 'unknown')} metadata] — {i['title']}")
+            if i.get('description'):
+                print(f"  {i['description']}")
+            print("  Query terms matched: "+(", ".join(m['matched']) or "none"))
+            if m['family_only']:
+                print("  Family-label hints only (not variant evidence): "+", ".join(m['family_only']))
+            if m['alias_hints']:
+                print("  Related search hints (not literal requirement evidence): "+", ".join(m['alias_hints']))
+            if m['unconfirmed']:
+                print("  Inspect unconfirmed terms: "+", ".join(m['unconfirmed']))
+            if i.get('preview'):
+                print(f"  {doc['source']['gallery'].rstrip('/')}/{i['preview']}")
+            if i.get('dependencies'):
+                print('  Registry dependency hints: '+', '.join(i['dependencies']))
     return 0
-if __name__=='__main__':main()
+
+
+if __name__ == '__main__':
+    main()
