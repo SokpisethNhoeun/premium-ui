@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 import tempfile
 import unittest
@@ -30,6 +31,24 @@ class ReuseGate(unittest.TestCase):
         self.ev["page_errors"] = []
         self.ev["route_mount"] = {"locator":"role=heading; name=Orders","expected_name":"Orders","observed_name":"Orders","visible":True}
         self.evidence()
+        self.fidelity_fixture()
+    def fidelity_fixture(self):
+        # Synthetic pristine files and artifacts exercise record integrity only.
+        original=self.root/"pristine.tsx"; original.write_text(self.owner.read_text())
+        before=self.root/"original-browser.json"; before.write_text("{}")
+        after=self.root/"product-browser.json"; after.write_text("{}")
+        digest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+        extent=self.row.get("reuse_extent",self.row["mode"])
+        self.row["source_fidelity"]={"catalog_id":self.row["catalog_id"],"catalog_version":"0.1.27",
+            "acquisition":"Pinned synthetic fixture extraction","original_owner_source":"pristine.tsx",
+            "original_files":[{"path":"pristine.tsx","sha256":digest(original)}],
+            "product_files":[{"path":"owner.tsx","sha256":digest(self.owner)}],
+            "regions":[{"region":"Card JSX","dimension":"structure","disposition":"retained","original_file":"pristine.tsx","product_file":"owner.tsx","original_excerpt":original.read_text(),"product_excerpt":self.owner.read_text(),"child_ids":["status-filter"]},
+                       {"region":"Behavior","dimension":"behavior","disposition":"not_applicable","reason":"Static synthetic fixture"},
+                       {"region":"Style","dimension":"style","disposition":"not_applicable","reason":"Static synthetic fixture without styling"}],
+            "browser_comparison":{"method":"browser","original":{"route":"/preview","viewport":"390x844","theme":"light","state":"initial","observation":"Synthetic original","artifact":"original-browser.json"},
+                "product":{"route":"/orders","viewport":"390x844","theme":"light","state":"initial","observation":"Synthetic product","artifact":"product-browser.json"},"differences":"None in synthetic fixture"},
+            "reviewer":{"name":"Independent fixture","independent":True,"disposition":extent,"observation":"Synthetic review record"}}
     def tearDown(self): self.tmp.cleanup()
     def evidence(self): (self.root / "browser.json").write_text(json.dumps(self.ev))
     def ok(self): self.assertEqual(verify(self.root,self.index,self.ledger),[])
@@ -38,7 +57,7 @@ class ReuseGate(unittest.TestCase):
     def test_default_import(self):
         self.owner.write_text("export default function Card() {return null;}")
         self.caller.write_text("import CatalogCard from './owner'; <CatalogCard/>")
-        self.binding["exported_symbol"]="default"; self.row["child_inventory"]["parent_symbol"]="default"; self.ok()
+        self.binding["exported_symbol"]="default"; self.row["child_inventory"]["parent_symbol"]="default"; self.fidelity_fixture(); self.ok()
     def test_unused_install(self):
         self.caller.write_text("import { Card as CatalogCard } from './owner'; <Other/>")
         self.fail("JSX invocation")
@@ -88,13 +107,13 @@ class ReuseGate(unittest.TestCase):
         self.row["provenance"].update(catalog_id="c1",changes="composed in register")
         self.row["child_inventory"]["parent_catalog_id"]="c1"
         self.ev["catalog_id"]="c1"; self.evidence()
-    def test_fragment(self): self.fragment(); self.ok()
+    def test_fragment(self): self.fragment(); self.fidelity_fixture(); self.ok()
     def test_no_fragment_reason(self):
         self.fragment(); self.row.pop("fragment_reason"); self.fail("fragment rather")
     def test_gap_without_proof(self):
         self.fragment(); self.s.pop("behavior_gap"); self.fail("specific behavior gap")
     def test_adapted(self):
-        self.row["mode"]="adapted"; self.row["provenance"]["changes"]="real data binding"; self.ok()
+        self.row["mode"]="adapted"; self.row["provenance"]["changes"]="real data binding"; self.fidelity_fixture(); self.ok()
     def test_adapted_no_change_trace(self):
         self.row["mode"]="adapted"; self.fail("adaptation")
     def test_fallback(self):
@@ -110,6 +129,7 @@ class ReuseGate(unittest.TestCase):
         self.row.update(mode="manual", reuse_extent="adapted"); self.row["provenance"]["changes"]="wrapper adaptation"
         self.binding["manual_trace"]="trace.json"
         (self.root/"trace.json").write_text(json.dumps({**self.binding,"chain":[{"source":"page.tsx","observation":"Actual consumer wrapper"},{"source":"owner.tsx","observation":"Confirmed selected owner"}]}))
+        self.fidelity_fixture()
         self.ok()
     def test_manual_irrelevant_trace(self):
         self.test_manual_trace()
@@ -286,6 +306,53 @@ class ReuseGate(unittest.TestCase):
     def test_release_distinguishes_unrelated_tooling_warning(self):
         self.ev["tooling_errors"]=["Observed browser extension devtools warning; no in-page uncaught error"]
         self.evidence()
+        self.ok()
+
+    def test_catalog_owner_without_original_source_fidelity(self):
+        self.row.pop("source_fidelity")
+        self.fail("source fidelity evidence")
+    def test_rewritten_catalog_file_fails_retained_excerpt(self):
+        self.row["mode"]="adapted"; self.row["provenance"]["changes"]="rewrote layout"
+        self.row["source_fidelity"]["reviewer"]["disposition"]="adapted"
+        self.owner.write_text("export function Card() { return <aside>Custom sidebar</aside>; }")
+        self.row["source_fidelity"]["product_files"][0]["sha256"]=hashlib.sha256(self.owner.read_bytes()).hexdigest()
+        self.fail("source excerpts must exist")
+    def test_declared_substantial_replacement_requires_fragment(self):
+        self.row["mode"]="adapted"; self.row["provenance"]["changes"]="replaced sidebar"
+        f=self.row["source_fidelity"]
+        f["reviewer"]["disposition"]="adapted"
+        f["regions"][0].update(disposition="replaced", reason="Whole custom owner")
+        self.fail("requires fragment/gap")
+    def test_fidelity_hash_and_same_state_required(self):
+        f=self.row["source_fidelity"]
+        f["original_files"][0]["sha256"]="0"*64
+        self.fail("SHA-256 mismatch")
+        f["original_files"][0]["sha256"]=hashlib.sha256((self.root/"pristine.tsx").read_bytes()).hexdigest()
+        f["browser_comparison"]["product"]["state"]="different sidebar state"
+        self.fail("same viewport/theme/state")
+    def test_fidelity_requires_independent_review_and_child_regions(self):
+        f=self.row["source_fidelity"]
+        f["reviewer"]["independent"]=False
+        self.fail("independent source fidelity")
+        f["reviewer"]["independent"]=True
+        f["regions"][0]["child_ids"]=[]
+        self.fail("misses parent-owned child regions")
+
+    def test_scoped_size_only_adaptation_preserves_sidebar_owner(self):
+        self.row["mode"]="adapted"
+        self.row["provenance"]["changes"]="Scoped sidebar width and row sizing to fit product; original owner retained"
+        self.fidelity_fixture()
+        f=self.row["source_fidelity"]
+        original=self.root/"pristine-sidebar.css"; product=self.root/"sidebar.css"
+        original.write_text(".sidebar { width: 240px; padding: 12px; background: var(--panel); }")
+        product.write_text(".sidebar { width: 216px; padding: 10px; background: var(--panel); }")
+        for manifest,path in (("original_files",original),("product_files",product)):
+            f[manifest].append({"path":path.name,"sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
+        f["regions"][-1]={"region":"Sidebar width and padding tokens","dimension":"style","disposition":"adapted",
+            "original_file":original.name,"product_file":product.name,"original_excerpt":original.read_text(),
+            "product_excerpt":product.read_text(),"reason":"Narrow workspace needs scoped width/padding; original background and anatomy preserved"}
+        f["browser_comparison"]["differences"]="Same sidebar state; only intended width/padding differ."
+        f["reviewer"]["observation"]="Inspected retained owner and scoped width/padding; original visual and behavior preserved."
         self.ok()
 
 if __name__ == "__main__":

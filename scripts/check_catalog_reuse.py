@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check catalog choice, local binding and recorded browser evidence, not actual rendering."""
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -347,6 +348,106 @@ def check_children(root, row, req, decision_by_id, planned, phase):
                 raise ValueError("browser evidence misses linked material children for QA: " + qa_id)
 
 
+def checked_fidelity_files(root, items, label):
+    result = {}
+    for entry in rows(items, label):
+        record(entry, label + " entry")
+        path = project_file(root, entry.get("path"), label + " path")
+        sha = need(entry.get("sha256"), label + " SHA-256")
+        if not re.fullmatch(r"[0-9a-f]{64}", sha) or hashlib.sha256(path.read_bytes()).hexdigest() != sha:
+            raise ValueError(label + " SHA-256 mismatch")
+        if path in result:
+            raise ValueError("duplicate " + label + " path")
+        result[path] = path.read_text()
+    if not result:
+        raise ValueError(label + " must be nonempty")
+    return result
+
+
+def check_source_fidelity(root, row, extent, version):
+    """Validate declared original/product evidence, not similarity or semantic fidelity."""
+    evidence = record(row.get("source_fidelity"), "source fidelity evidence")
+    if evidence.get("catalog_id") != row["catalog_id"] or evidence.get("catalog_version") != version:
+        raise ValueError("source fidelity catalog ID/version mismatch")
+    need(evidence.get("acquisition"), "reproducible pinned Get Code/CLI acquisition")
+    originals = checked_fidelity_files(root, evidence.get("original_files"), "pristine original files")
+    products = checked_fidelity_files(root, evidence.get("product_files"), "current product files")
+    if originals.keys() & products.keys():
+        raise ValueError("pristine original and actual product files must be distinct")
+    original_owner = project_file(root, evidence.get("original_owner_source"), "pristine original owner")
+    actual_owner = project_file(root, row["binding"]["owner_source"], "actual selected owner")
+    if original_owner not in originals or actual_owner not in products:
+        raise ValueError("source fidelity manifests must include both actual owner sources")
+    dimensions = {"structure", "behavior", "style"}
+    reviewed = set()
+    retained = set()
+    retained_core = False
+    children = {x["id"] for x in row.get("child_inventory", {}).get("controls", [])
+                if x.get("owner") == "parent-owned"}
+    reviewed_children = set()
+    for item in rows(evidence.get("regions"), "source fidelity regions"):
+        record(item, "source fidelity region")
+        need(item.get("region"), "named source region")
+        dimension = item.get("dimension")
+        if dimension not in dimensions:
+            raise ValueError("unknown fidelity dimension")
+        reviewed.add(dimension)
+        disposition = item.get("disposition")
+        if disposition not in {"retained", "adapted", "replaced", "not_applicable"}:
+            raise ValueError("unknown fidelity region disposition")
+        if disposition == "replaced" and extent in {"full", "adapted"}:
+            raise ValueError("substantially replaced source region requires fragment/gap, not full/adapted")
+        if disposition != "retained":
+            need(item.get("reason"), "specific change or non-applicability reason")
+        related = rows(item.get("child_ids", []), "fidelity child IDs")
+        if any(c not in children for c in related):
+            raise ValueError("fidelity region links unknown parent-owned child")
+        if disposition == "not_applicable":
+            if related:
+                raise ValueError("non-applicable fidelity region cannot cover a child owner")
+            continue
+        original = project_file(root, item.get("original_file"), "region original file")
+        product = project_file(root, item.get("product_file"), "region product file")
+        old = need(item.get("original_excerpt"), "original source excerpt")
+        new = need(item.get("product_excerpt"), "current product excerpt")
+        if original not in originals or product not in products or old not in originals[original] or new not in products[product]:
+            raise ValueError("fidelity source excerpts must exist in the hashed original/product files")
+        if disposition == "retained":
+            if old != new:
+                raise ValueError("retained region excerpts do not match")
+            retained.add(dimension)
+            if dimension == "structure" and original == original_owner and product == actual_owner:
+                retained_core = True
+        reviewed_children.update(related)
+    if reviewed != dimensions:
+        raise ValueError("source fidelity must account for structure, behavior and style")
+    if not retained or (extent in {"full", "adapted"} and not retained_core):
+        raise ValueError("source fidelity requires actual retained source/JSX regions, not an all-rewritten owner")
+    if reviewed_children != children:
+        raise ValueError("source fidelity misses parent-owned child regions")
+    comparison = record(evidence.get("browser_comparison"), "original/product browser comparison")
+    if comparison.get("method") != "browser":
+        raise ValueError("source fidelity requires actual browser comparison")
+    before = record(comparison.get("original"), "original browser state")
+    after = record(comparison.get("product"), "product browser state")
+    for state in (before, after):
+        for field in ("route", "viewport", "theme", "state", "observation"):
+            need(state.get(field), "comparison " + field)
+    for field in ("viewport", "theme", "state"):
+        if before[field] != after[field]:
+            raise ValueError("source fidelity comparison must use same viewport/theme/state")
+    if after["route"] != row["route"]:
+        raise ValueError("source fidelity product route mismatch")
+    if project_file(root, before.get("artifact"), "original browser artifact") == project_file(root, after.get("artifact"), "product browser artifact"):
+        raise ValueError("source fidelity needs distinct original/product browser artifacts")
+    need(comparison.get("differences"), "observed allowed differences and rationale")
+    reviewer = record(evidence.get("reviewer"), "independent fidelity reviewer")
+    need(reviewer.get("name"), "reviewer identity")
+    if reviewer.get("independent") is not True or reviewer.get("disposition") != extent:
+        raise ValueError("independent source fidelity disposition must match reuse extent")
+    need(reviewer.get("observation"), "independent review of source and same-state browser fidelity")
+
+
 def verify(root, index, ledger, phase="release"):
     root = Path(root).resolve()
     items = index.get("items", [])
@@ -462,6 +563,8 @@ def verify(root, index, ledger, phase="release"):
                 check_evidence(root, row, selected, planned)
             if req[rid]["scope"] == "block":
                 check_children(root, row, req, decision_by_id, planned, phase)
+            if phase == "release" and extent != "fallback":
+                check_source_fidelity(root, row, extent, ledger["catalog_version"])
         except (ValueError, KeyError, TypeError, OSError) as e:
             errors.append(f"{rid}: {e}")
     errors.extend(f"{rid}: missing reuse decision" for rid in sorted(req.keys() - seen))
