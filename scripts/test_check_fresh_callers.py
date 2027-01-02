@@ -59,6 +59,15 @@ class Callers(unittest.TestCase):
     def test_detect_named_alias_literal_success_button(self):
         s='import {sileo as notify,Toaster} from "sileo"; notify.success({title:"Saved", description: `Updated ${id}`, button: {title:"Undo",onClick:()=>restore(id)}}); <Toaster/>'
         r=self.check(s);self.assertTrue(r["actionable_feedback_detected"]);self.assertFalse(r["pass"])
+    def test_detect_quoted_literal_button_key(self):
+        s='import {sileo} from "sileo"; sileo.success({"button":{title:"Undo",onClick:undo}}); <Toaster/>'
+        r=self.check(s);self.assertTrue(r["actionable_feedback_detected"]);self.assertFalse(r["pass"])
+    def test_detect_namespace_imported_direct_action(self):
+        s='import * as notices from "sileo"; notices.sileo.action({button:{title:"Undo"}}); <Toaster/>'
+        r=self.check(s);self.assertTrue(r["actionable_feedback_detected"]);self.assertFalse(r["pass"])
+    def test_quoted_button_like_value_is_not_actionable(self):
+        s='import {sileo} from "sileo"; sileo.success({title:flag?"button":"text"}); <Toaster/>'
+        r=self.check(s);self.assertFalse(r["actionable_feedback_detected"]);self.assertTrue(r["pass"])
     def test_do_not_treat_passive_feedback_or_source_example_as_actionable(self):
         s='import {sileo,Toaster} from "sileo"; sileo.success({title:"Saved", description:"button: Undo"}); const example="sileo.action({button:{}})"; <Toaster/>'
         r=self.check(s);self.assertFalse(r["actionable_feedback_detected"]);self.assertTrue(r["pass"])

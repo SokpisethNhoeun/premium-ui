@@ -45,20 +45,28 @@ def direct_sileo_action(text):
         for name in group.split(","):
             alias=re.fullmatch(r"\s*sileo(?:\s+as\s+([\w$]+))?\s*",name)
             if alias:names.add(alias.group(1) or "sileo")
+    for match in re.finditer(r"\bimport\s+\*\s+as\s+([\w$]+)\s+from\s*['\"]sileo['\"]", text):
+        names.add(match[1] + ".sileo")
     if not names:return False
-    # Ignore literal text and templates while retaining source punctuation.
+    # Ignore literals and templates while retaining source punctuation. A
+    # directly quoted property name is still a static button key.
     masked=list(text)
     i=0
     while i<len(text):
         q=text[i]
         if q not in ("'",'"',chr(96)):
             i+=1;continue
+        start=i
         masked[i]=" ";i+=1
         while i<len(text):
             ch=text[i];masked[i]=" ";i+=1
             if ch=="\\" and i<len(text):
                 masked[i]=" ";i+=1
             elif ch==q:break
+        if (q in ("'", '"') and text[start+1:i-1]=="button"
+                and text[:start].rstrip().endswith(("{", ","))
+                and re.match(r"\s*:",text[i:])):
+            masked[start+1:i-1]=list("button")
     code="".join(masked)
     for name in names:
         for m in re.finditer(r"(?<![\w$.])"+re.escape(name)+r"\s*\.\s*(action|success|error|warning|info|show)\s*\(",code):

@@ -3,7 +3,7 @@
 
 Input JSON list: {label, owner, property, mode, expected_final, samples:
 [{time_ms, value}], tolerance?:0.5, measurement_grace_ms?:32,
-observation_min_ms?:650, expectation?:"transition"|"stable",
+observation_min_ms?:650, expectation?:"transition"|"position-transition"|"stable",
 expected_initial?:number, target_state?:string}. Optional strict state evidence
 requires each sample to record the same target_state. Optional per-frame
 expected_target values must agree with the declared final target. A stable normal property
@@ -31,16 +31,18 @@ def evaluate(case):
         raise ValueError("mode must be normal or reduced")
     expected = number(case["expected_final"])
     expectation = case.get("expectation", "transition")
-    if expectation not in ("transition", "stable"):
-        raise ValueError("expectation must be transition or stable")
-    if expectation == "stable" and "expected_initial" not in case:
-        raise ValueError("stable property requires predeclared expected_initial")
+    if expectation not in ("transition", "position-transition", "stable"):
+        raise ValueError("expectation must be transition, position-transition or stable")
+    if expectation in ("stable", "position-transition") and "expected_initial" not in case:
+        raise ValueError("stable/position property requires predeclared expected_initial")
     initial = number(case["expected_initial"]) if "expected_initial" in case else None
     tolerance = number(case.get("tolerance", 0.5))
     grace = number(case.get("measurement_grace_ms", 32))
     minimum = number(case.get("observation_min_ms", 650))
     if not 0 < tolerance <= 1 or not 0 <= grace <= 50 or minimum < 300:
         raise ValueError("invalid tolerance, measurement grace, or observation window")
+    if expectation == "position-transition" and abs(initial-expected) <= 3*tolerance:
+        raise ValueError("position transition needs measurable initial/final travel")
     samples = case["samples"]
     if not isinstance(samples, list) or len(samples) < 6:
         raise ValueError("at least six actual frame samples required")
@@ -90,7 +92,16 @@ def evaluate(case):
         settled = len(settled_tail) >= 2 and all(abs(v-expected) <= tolerance for v in settled_tail)
         passed = final and settled and len(levels) >= 3
         reason = f"{len(levels)} distinct measured levels; settled tail {settled}; expected {expected:g}"
-    return {"label":case["label"],"pass":passed,"reason":reason,"samples":len(samples),"expectation":expectation,"demonstrates_motion":mode=="normal" and expectation=="transition" and passed}
+        if expectation == "position-transition":
+            low, high = sorted((initial, expected))
+            interior = [v for v in levels if low+tolerance < v < high-tolerance]
+            travel = high-low
+            largest = max(abs(b-a) for a,b in zip(values,values[1:]))/travel
+            starts_at_initial = abs(values[0]-initial) <= tolerance
+            # Distinct real intermediate positions, not a late capture or one offscreen jump.
+            passed = passed and starts_at_initial and len(interior) >= 2 and largest <= 0.65
+            reason += f"; start captured {starts_at_initial}; {len(interior)} intermediate levels; max step fraction {largest:.3f}"
+    return {"label":case["label"],"pass":passed,"reason":reason,"samples":len(samples),"expectation":expectation,"demonstrates_motion":mode=="normal" and expectation in ("transition","position-transition") and passed}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
