@@ -142,6 +142,8 @@ def main():
     p.add_argument('--json', action='store_true')
     a = p.parse_args()
     query = ' '.join(a.query)
+    non_ascii_letters = any(c.isalpha() and not c.isascii() for c in query)
+    language_warning = 'Catalog lookup metadata is English; translate all non-English mandatory behavior into explicit English query and require terms before interpreting matches or gaps.'
     doc = json.loads(a.index.read_text())
     group_ids = None
     if a.group or a.list_groups:
@@ -180,10 +182,18 @@ def main():
                 or not all(requirement_match(i, phrase) for phrase in a.require)
                 or any(requirement_match(i, phrase) for phrase in a.exclude)):
             continue
-        found.append({**i, 'match': match_details(i, query, search)})
+        details = match_details(i, query, search)
+        if non_ascii_letters:
+            details['language_warning'] = language_warning
+        found.append({**i, 'match': details})
         if len(found) == a.limit:
             break
+    if non_ascii_letters and not a.json:
+        print(language_warning)
     if a.json:
+        if non_ascii_letters and not found:
+            import sys
+            print(language_warning, file=sys.stderr)
         print(json.dumps(found, ensure_ascii=False, indent=2))
     elif not found:
         print('No catalog match found with these metadata filters. Widen filters, try related families/synonyms and inspect the current public gallery before deciding a fallback is necessary.')

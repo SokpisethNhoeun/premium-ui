@@ -123,5 +123,29 @@ class ReuseGate(unittest.TestCase):
         self.row["full_block_screen"]["catalog_ids"]=["ai-leaf"]
         self.fail("block candidates")
 
+    def plan_data(self):
+        self.ledger["plan"]={"product":"Operations register","original_brief":"Review orders","scope":"Frontend review","data_contract":"local demo rows","design_direction":"monochrome","roles":["operator"],"screens":[{"route":"/orders","role":"operator","job":"filter orders","requirements":["r1"]}],"assumptions":[],"gaps_and_tradeoffs":[],"out_of_scope":["real payment"]}
+        self.row["planned_owner"]="installed selected block; adapt product data"
+        self.row["qa_plan"]=[{"action":"filter order status","expected":"only matching order rows"}]
+        self.row.pop("binding")
+        self.row.pop("browser_evidence")
+    def test_plan_before_source_exists(self):
+        self.plan_data()
+        self.owner.unlink(); self.caller.unlink()
+        self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
+    def test_plan_requires_inventory_mapping(self):
+        self.plan_data()
+        self.ledger["requirements"].append({"id":"r2","scope":"component","behavior":"select status"})
+        with self.assertRaisesRegex(ValueError,"misses requirements"):verify(self.root,self.index,self.ledger,phase="plan")
+    def test_plan_requires_observable_qa(self):
+        self.plan_data();self.row["qa_plan"]=[]
+        self.assertTrue(any("planned QA cases" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
+    def test_plan_rejects_route_mismatch(self):
+        self.plan_data();self.row["route"]="/different"
+        self.assertTrue(any("decision route" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
+    def test_plan_not_release(self):
+        self.plan_data()
+        self.assertTrue(verify(self.root,self.index,self.ledger,phase="release"))
+
 if __name__ == "__main__":
     unittest.main()

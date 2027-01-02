@@ -4,10 +4,13 @@ Before implementing a new complete workflow, page or block, enumerate the requir
 
 Inventory **all** required page/block workflows and important component owners; each inventory ID must have exactly one decision. Include all affected routes and interactions: split requirement IDs when the same control has different consumers/routes or behaviors. Screens, queries and evidence observations must reflect actual catalog inspection. A family name, asset count or guessed ID is not provenance. Record exact IDs from the pinned public index. If metadata is ambiguous, inspect actual previews, code and alternate family queries.
 
-Run after implementation and before marking reuse accepted:
+Before implementation, follow the [mandatory product and catalog plan](pre-implementation-plan.md) and use plan phase. Preserve the original brief; analyze missing behaviors, adjacent cases, data/roles, tradeoffs and safe in-scope improvements. Plan phase requires a top-level `plan` with `product`, `original_brief`, `scope`, `data_contract`, `design_direction`, `roles`, `screens` (each with route, role, job, requirements array of IDs), and explicit arrays `assumptions`, `gaps_and_tradeoffs`, `out_of_scope`. Each decision includes `planned_owner` and `qa_plan` array with action and expected observable outcome; full-block screening and source/behavior observations are still required. It does not require final files or runtime passes. Keep the same ledger and add real binding/evidence later.
+
+Run plan before scaffolding and release after implementation:
 
 ```sh
-python scripts/check_catalog_reuse.py /path/to/project /path/to/reuse-ledger.json
+python scripts/check_catalog_reuse.py /path/to/project /path/to/reuse-ledger.json --phase plan
+python scripts/check_catalog_reuse.py /path/to/project /path/to/reuse-ledger.json --phase release
 python -m unittest discover -s scripts -p 'test_check_catalog_reuse.py'
 ```
 

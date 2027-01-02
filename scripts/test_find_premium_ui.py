@@ -156,5 +156,13 @@ class CatalogLookupTests(unittest.TestCase):
         self.assertIn("sileo",[r["id"] for r in rows])
         self.assertTrue(any(r["id"].startswith("sonner-") for r in rows))
 
+    def test_mixed_language_does_not_silently_drop_requirement(self):
+        rows=self.lookup("ជ្រើសច្រើន clear Select","--limit","3")
+        self.assertTrue(rows)
+        self.assertTrue(all("translate" in r["match"]["language_warning"] for r in rows))
+        explicit=self.lookup("multiple clear Select","--family","Select","--require","multiple","--require","clear")
+        self.assertIn("select-33",[r["id"] for r in explicit])
+        self.assertNotIn("shared-select",[r["id"] for r in explicit])
+
 if __name__=='__main__':
     unittest.main()

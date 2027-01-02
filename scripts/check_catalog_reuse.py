@@ -144,7 +144,47 @@ def check_evidence(root, row, expected_catalog_id):
             raise ValueError("browser case has no recorded pass")
 
 
-def verify(root, index, ledger):
+def check_plan(ledger, requirements):
+    """Validate the pre-build screen/role inventory and mandatory acceptance plan."""
+    plan = record(ledger.get("plan"), "pre-implementation plan")
+    need(plan.get("product"), "product goal")
+    need(plan.get("original_brief"), "original user brief")
+    need(plan.get("scope"), "scope and boundary")
+    need(plan.get("data_contract"), "data/API or clearly simulated contract")
+    need(plan.get("design_direction"), "design direction and monochrome/brand decision")
+    roles = rows(plan.get("roles"), "roles")
+    if not roles:
+        raise ValueError("plan roles must be nonempty")
+    role_names = {need(r, "role") for r in roles}
+    if len(role_names) != len(roles):
+        raise ValueError("duplicate role")
+    screens = rows(plan.get("screens"), "screen inventory")
+    if not screens:
+        raise ValueError("plan needs at least one screen")
+    seen = {}
+    for screen in screens:
+        record(screen, "screen")
+        route = need(screen.get("route"), "planned route")
+        role = need(screen.get("role"), "screen role")
+        if role not in role_names:
+            raise ValueError("unknown planned screen role")
+        need(screen.get("job"), "screen user job")
+        ids = rows(screen.get("requirements"), "screen requirements")
+        if not ids:
+            raise ValueError("screen must enumerate requirements")
+        for rid in ids:
+            if rid in seen or rid not in requirements:
+                raise ValueError("duplicate/unknown screen requirement")
+            seen[rid] = route
+    if set(seen) != set(requirements):
+        raise ValueError("plan screen inventory misses requirements")
+    for key in ("assumptions", "gaps_and_tradeoffs", "out_of_scope"):
+        for entry in rows(plan.get(key), key):
+            need(entry, key+" item")
+    return seen
+
+
+def verify(root, index, ledger, phase="release"):
     root = Path(root).resolve()
     items = index.get("items", [])
     catalog = {i["id"]: i for i in items}
@@ -166,6 +206,9 @@ def verify(root, index, ledger):
         req[rid] = item
     if not req:
         raise ValueError("requirement list must not be empty")
+    if phase not in {"plan", "release"}:
+        raise ValueError("phase must be plan or release")
+    plan_routes = check_plan(ledger, req) if phase == "plan" or "plan" in ledger else None
     seen, errors = set(), []
     for row in decisions:
         record(row, "decision")
@@ -178,7 +221,18 @@ def verify(root, index, ledger):
             if mode not in MODES:
                 raise ValueError("unknown reuse mode")
             need(row.get("route"), "consumer route")
-            binding = record(row.get("binding"), "binding")
+            if plan_routes is not None and row["route"] != plan_routes[rid]:
+                raise ValueError("decision route does not match planned screen")
+            if phase == "plan":
+                need(row.get("planned_owner"), "planned installed source owner/adaptation")
+                cases = rows(row.get("qa_plan"), "planned QA cases")
+                if not cases:
+                    raise ValueError("planned QA cases must be nonempty")
+                for case in cases:
+                    record(case, "planned QA case")
+                    need(case.get("action"), "planned user action")
+                    need(case.get("expected"), "planned observable result")
+            binding = record(row.get("binding"), "binding") if phase == "release" else None
             screens = rows(row.get("screened"), "screened variants")
             candidates = {}
             for screen in screens:
@@ -218,7 +272,8 @@ def verify(root, index, ledger):
                 need(row.get("fallback_reason"), "fallback behavior gap or no-match reason")
                 need(row.get("fallback_owner"), "fallback owner")
                 # External/local fallback still has an actual recorded code consumer.
-                check_binding(root, binding, "manual" if binding.get("manual_trace") else "full")
+                if phase == "release":
+                    check_binding(root, binding, "manual" if binding.get("manual_trace") else "full")
             else:
                 if selected not in candidates or candidates[selected]["result"] != "fit":
                     raise ValueError("selected exact catalog ID must be screened and fit")
@@ -233,8 +288,10 @@ def verify(root, index, ledger):
                     need(provenance.get("changes"), "adaptation/fragment/manual changes")
                 if mode == "fragment":
                     need(row.get("fragment_reason"), "fragment rather than full block reason")
-                check_binding(root, binding, mode)
-            check_evidence(root, row, selected)
+                if phase == "release":
+                    check_binding(root, binding, mode)
+            if phase == "release":
+                check_evidence(root, row, selected)
         except (ValueError, KeyError, TypeError, OSError) as e:
             errors.append(f"{rid}: {e}")
     errors.extend(f"{rid}: missing reuse decision" for rid in sorted(req.keys() - seen))
@@ -245,17 +302,21 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("project", type=Path)
     p.add_argument("ledger", type=Path)
+    p.add_argument("--phase", choices=["plan", "release"], default="release", help="plan validates before coding; release requires actual local binding and browser evidence")
     p.add_argument("--index", type=Path, default=Path(__file__).resolve().parent.parent / "references/premium-ui-index.json")
     a = p.parse_args()
     try:
-        errors = verify(a.project, json.loads(a.index.read_text()), json.loads(a.ledger.read_text()))
+        errors = verify(a.project, json.loads(a.index.read_text()), json.loads(a.ledger.read_text()), phase=a.phase)
     except (ValueError, KeyError, TypeError, OSError) as e:
         errors = [str(e)]
     if errors:
         for error in errors:
             print("FAIL:", error)
         return 1
-    print("PASS: catalog ledger, apparent binding or manual trace, and browser evidence records present. Not proof of provenance or actual runtime rendering.")
+    if a.phase == "plan":
+        print("PASS: planned scope, screen inventory, catalog screening and observable QA cases present; not implementation or runtime evidence.")
+    else:
+        print("PASS: catalog ledger, apparent binding or manual trace, and browser evidence records present. Not proof of provenance or actual runtime rendering.")
     return 0
 
 
