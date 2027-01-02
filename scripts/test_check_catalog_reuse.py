@@ -27,6 +27,8 @@ class ReuseGate(unittest.TestCase):
             "controls":[{"id":"status-filter","family":"Select","behavior":"Filter actual orders by status","variant":"Bounded status selector",
                          "owner":"parent-owned","source_symbol":"Card status selector expression","source_observation":"Existing status selection owner retained","qa_ids":["filter"]}]}
         self.ev={"method":"browser","status":"pass","requirement_id":"r1","catalog_id":"b1","route":"/orders","consumer_source":"page.tsx","locator":"main","viewport":"390x844","observation":"Actual visible register","cases":[{"qa_id":"filter","action":"click filter","expected":"filtered rows","observed":"filtered rows","status":"pass","child_observations":[{"id":"status-filter","locator":"role=combobox","observed":"Status filter changed actual rows","status":"pass"}]}]}
+        self.ev["page_errors"] = []
+        self.ev["route_mount"] = {"locator":"role=heading; name=Orders","expected_name":"Orders","observed_name":"Orders","visible":True}
         self.evidence()
     def tearDown(self): self.tmp.cleanup()
     def evidence(self): (self.root / "browser.json").write_text(json.dumps(self.ev))
@@ -266,6 +268,25 @@ class ReuseGate(unittest.TestCase):
         self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
         child["catalog_id"]="b2"
         self.assertTrue(any("selected catalog ID mismatch" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
+
+    def test_release_requires_recorded_page_errors_list(self):
+        self.ev.pop("page_errors"); self.evidence()
+        self.fail("observed uncaught page_errors")
+    def test_release_rejects_uncaught_adapted_hook_error(self):
+        self.ev["page_errors"]=["ReferenceError: useStored is not defined"]
+        self.evidence()
+        self.fail("uncaught page errors")
+    def test_release_requires_visible_expected_route_mount(self):
+        self.ev.pop("route_mount"); self.evidence(); self.fail("observed route mount")
+        self.ev["route_mount"]={"locator":"role=heading; name=Orders","expected_name":"Orders","observed_name":"Orders","visible":False}
+        self.evidence(); self.fail("not visibly mounted")
+        self.ev["route_mount"]["visible"]=True
+        self.ev["route_mount"]["observed_name"]="Not found"
+        self.evidence(); self.fail("does not match expected route")
+    def test_release_distinguishes_unrelated_tooling_warning(self):
+        self.ev["tooling_errors"]=["Observed browser extension devtools warning; no in-page uncaught error"]
+        self.evidence()
+        self.ok()
 
 if __name__ == "__main__":
     unittest.main()

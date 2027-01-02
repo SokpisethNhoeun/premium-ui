@@ -149,6 +149,17 @@ def check_evidence(root, row, expected_catalog_id, planned):
         raise ValueError("browser evidence route mismatch")
     if need(ev.get("consumer_source"), "browser consumer") != row["binding"]["consumer_source"]:
         raise ValueError("browser evidence consumer mismatch")
+    page_errors = rows(ev.get("page_errors"), "observed uncaught page_errors")
+    if page_errors:
+        raise ValueError("browser release evidence contains uncaught page errors")
+    mount = record(ev.get("route_mount"), "observed route mount")
+    if mount.get("visible") is not True:
+        raise ValueError("expected route landmark/heading was not visibly mounted")
+    need(mount.get("locator"), "route landmark/heading locator")
+    expected = need(mount.get("expected_name"), "expected route landmark/heading name")
+    observed = need(mount.get("observed_name"), "observed route landmark/heading name")
+    if " ".join(expected.split()) != " ".join(observed.split()):
+        raise ValueError("visible route landmark/heading name does not match expected route")
     need(ev.get("locator"), "observed locator")
     need(ev.get("viewport"), "observed viewport")
     need(ev.get("observation"), "observed behavior")
