@@ -8,6 +8,8 @@ Skill name: `premium-ui`
 
 A catalog-first agent skill for building polished, responsive, interactive web products from scratch or improving existing apps. It uses [Premium UI Components](https://premiumui.shop/) as the first source for compatible components, blocks, AI demos and statistics, with narrow maintained fallbacks only for genuine gaps.
 
+**Looking for installable React components?** See the [Premium UI Components documentation and source sample](components/README.md) or explore [premiumui.shop](https://premiumui.shop/).
+
 Premium UI is an independent open-source skill with its own quality standards, designed to adapt to each product's identity and workflows.
 
 ## What it does

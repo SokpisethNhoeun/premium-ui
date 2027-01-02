@@ -7,6 +7,9 @@ from pathlib import Path
 
 BLOCK_KINDS = {"block-demo", "statistics-demo", "premium-original-demo"}
 MODES = {"full", "adapted", "fragment", "fallback", "manual"}
+REUSE_EXTENTS = {"full", "adapted", "fragment"}
+SCREEN_SCANS = {"shell_navigation", "content_data", "inputs_actions", "states_recovery",
+                "responsive_accessibility_motion", "domain_integrations"}
 IDENT = r"[A-Za-z_$][\w$]*"
 CODE_SUFFIXES = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
 
@@ -119,7 +122,23 @@ def check_binding(root, binding, mode):
         raise ValueError("recorded consumer lacks apparent JSX invocation of imported symbol")
 
 
-def check_evidence(root, row, expected_catalog_id):
+def planned_cases(row):
+    need(row.get("planned_owner"), "planned installed source owner/adaptation")
+    cases = rows(row.get("qa_plan"), "planned QA cases")
+    if not cases:
+        raise ValueError("planned QA cases must be nonempty")
+    result = {}
+    for case in cases:
+        record(case, "planned QA case")
+        cid = need(case.get("id"), "planned QA case ID")
+        if cid in result:
+            raise ValueError("duplicate planned QA case ID: " + cid)
+        result[cid] = (need(case.get("action"), "planned user action"),
+                       need(case.get("expected"), "planned observable result"))
+    return result
+
+
+def check_evidence(root, row, expected_catalog_id, planned):
     p = project_file(root, row.get("browser_evidence"), "browser_evidence")
     ev = record(json.loads(p.read_text()), "browser evidence")
     if ev.get("method") != "browser" or ev.get("status") != "pass":
@@ -136,12 +155,55 @@ def check_evidence(root, row, expected_catalog_id):
     cases = rows(ev.get("cases"), "browser cases")
     if not cases:
         raise ValueError("at least one relevant browser case required")
+    covered = set()
     for case in cases:
         record(case, "browser case")
-        need(case.get("action"), "browser action")
+        cid = need(case.get("qa_id"), "browser planned QA case ID")
+        if cid in covered or cid not in planned:
+            raise ValueError("duplicate/unknown browser QA case: " + cid)
+        if (need(case.get("action"), "browser action"),
+                need(case.get("expected"), "browser expected result")) != planned[cid]:
+            raise ValueError("browser case action/expected mismatch for planned QA: " + cid)
         need(case.get("observed"), "browser observed result")
         if case.get("status") != "pass":
             raise ValueError("browser case has no recorded pass")
+        covered.add(cid)
+    if covered != set(planned):
+        raise ValueError("browser evidence misses planned QA cases: " + ", ".join(sorted(set(planned)-covered)))
+
+
+def check_no_match(value, catalog, candidates, queries, *, block=False):
+    """Validate declared alternate search coverage, not whether observations are true."""
+    proof = record(value, "structured no-match evidence")
+    searches = rows(proof.get("searches"), "no-match searches")
+    methods, distinct, families = set(), set(), set()
+    known_families = {i.get("family") for i in catalog.values()
+                      if i.get("family") and (not block or i["kind"] in BLOCK_KINDS)}
+    for search in searches:
+        record(search, "no-match search")
+        method = search.get("method")
+        if method not in {"index", "gallery", "source"}:
+            raise ValueError("no-match search method must be index, gallery or source")
+        query = need(search.get("query"), "no-match query")
+        if query not in queries:
+            raise ValueError("no-match query not recorded in decision queries")
+        family = search.get("family")
+        if family is not None:
+            if family not in known_families:
+                raise ValueError("unknown no-match search family")
+            families.add(family)
+        need(search.get("observed"), "specific no-match search observation")
+        found = rows(search.get("catalog_ids"), "no-match observed IDs")
+        if len(found) != len(set(found)) or any(cid not in candidates or
+                (block and catalog[cid]["kind"] not in BLOCK_KINDS) for cid in found):
+            raise ValueError("no-match observed IDs must identify screened applicable candidates")
+        methods.add(method)
+        distinct.add(query.casefold().strip())
+    if len(distinct) < 2 or "index" not in methods or not (methods & {"gallery", "source"}) or not families:
+        raise ValueError("no-match evidence needs two distinct queries, known neighboring family, index and gallery/source observations")
+    if "gallery" not in methods:
+        need(proof.get("gallery_unavailable_reason"), "why live gallery could not be inspected")
+    need(proof.get("conclusion"), "specific no-match conclusion")
 
 
 def check_plan(ledger, requirements):
@@ -162,20 +224,41 @@ def check_plan(ledger, requirements):
     if not screens:
         raise ValueError("plan needs at least one screen")
     seen = {}
+    screen_keys, covered_roles = set(), set()
     for screen in screens:
         record(screen, "screen")
         route = need(screen.get("route"), "planned route")
         role = need(screen.get("role"), "screen role")
         if role not in role_names:
             raise ValueError("unknown planned screen role")
+        if (route, role) in screen_keys:
+            raise ValueError("duplicate planned screen route/role")
+        screen_keys.add((route, role))
+        covered_roles.add(role)
         need(screen.get("job"), "screen user job")
         ids = rows(screen.get("requirements"), "screen requirements")
         if not ids:
             raise ValueError("screen must enumerate requirements")
+        scan = record(screen.get("scan"), "screen capability scan")
+        if set(scan) != SCREEN_SCANS:
+            raise ValueError("screen scan must cover all named capability categories")
+        mapped = set()
+        for category, disposition in scan.items():
+            if isinstance(disposition, list):
+                if not disposition or any(rid not in ids for rid in disposition):
+                    raise ValueError("applicable scan category needs screen requirement IDs: " + category)
+                mapped.update(disposition)
+            else:
+                disposition = record(disposition, "scan exclusion")
+                need(disposition.get("not_applicable"), "why scan category is not applicable: " + category)
+        if mapped != set(ids):
+            raise ValueError("screen capability scan misses requirements")
         for rid in ids:
             if rid in seen or rid not in requirements:
                 raise ValueError("duplicate/unknown screen requirement")
             seen[rid] = route
+    if covered_roles != role_names:
+        raise ValueError("plan has in-scope roles without screens")
     if set(seen) != set(requirements):
         raise ValueError("plan screen inventory misses requirements")
     for key in ("assumptions", "gaps_and_tradeoffs", "out_of_scope"):
@@ -208,7 +291,7 @@ def verify(root, index, ledger, phase="release"):
         raise ValueError("requirement list must not be empty")
     if phase not in {"plan", "release"}:
         raise ValueError("phase must be plan or release")
-    plan_routes = check_plan(ledger, req) if phase == "plan" or "plan" in ledger else None
+    plan_routes = check_plan(ledger, req)
     seen, errors = set(), []
     for row in decisions:
         record(row, "decision")
@@ -220,18 +303,14 @@ def verify(root, index, ledger, phase="release"):
             mode = row.get("mode")
             if mode not in MODES:
                 raise ValueError("unknown reuse mode")
+            # Complex bindings do not grant a new reuse extent or waive block screening.
+            extent = row.get("reuse_extent") if mode == "manual" else mode
+            if mode == "manual" and extent not in REUSE_EXTENTS:
+                raise ValueError("manual binding requires explicit full/adapted/fragment reuse_extent")
             need(row.get("route"), "consumer route")
-            if plan_routes is not None and row["route"] != plan_routes[rid]:
+            if row["route"] != plan_routes[rid]:
                 raise ValueError("decision route does not match planned screen")
-            if phase == "plan":
-                need(row.get("planned_owner"), "planned installed source owner/adaptation")
-                cases = rows(row.get("qa_plan"), "planned QA cases")
-                if not cases:
-                    raise ValueError("planned QA cases must be nonempty")
-                for case in cases:
-                    record(case, "planned QA case")
-                    need(case.get("action"), "planned user action")
-                    need(case.get("expected"), "planned observable result")
+            planned = planned_cases(row)
             binding = record(row.get("binding"), "binding") if phase == "release" else None
             screens = rows(row.get("screened"), "screened variants")
             candidates = {}
@@ -259,39 +338,47 @@ def verify(root, index, ledger, phase="release"):
                 block_ids = rows(full.get("catalog_ids"), "full-block screened IDs")
                 if any(cid not in candidates or catalog[cid]["kind"] not in BLOCK_KINDS for cid in block_ids):
                     raise ValueError("full-block screening must refer to inspected catalog block candidates")
+                if len(block_ids) != len(set(block_ids)):
+                    raise ValueError("duplicate full-block candidate IDs")
+                if set(block_ids) != {cid for cid in candidates if catalog[cid]["kind"] in BLOCK_KINDS}:
+                    raise ValueError("full-block screening omits screened catalog block candidates")
                 if not block_ids:
                     need(full.get("no_match_reason"), "full-block no-match reason")
-                if mode != "full" and (mode == "fallback" or selected not in block_ids or mode == "fragment"):
+                    check_no_match(full.get("no_match_evidence"), catalog, candidates,
+                                   searched, block=True)
+                if extent in {"fallback", "fragment"}:
                     if any(candidates[cid]["result"] == "fit" for cid in block_ids):
                         raise ValueError("fitting complete block was bypassed")
-            if mode == "fallback":
+            if extent == "fallback":
                 if selected is not None:
                     raise ValueError("fallback must not claim catalog ID")
                 if any(c["result"] == "fit" for c in candidates.values()):
                     raise ValueError("fallback bypasses a screened compatible catalog item")
                 need(row.get("fallback_reason"), "fallback behavior gap or no-match reason")
                 need(row.get("fallback_owner"), "fallback owner")
+                if not candidates and req[rid]["scope"] != "block":
+                    check_no_match(row.get("no_match_evidence"), catalog, candidates, searched)
                 # External/local fallback still has an actual recorded code consumer.
                 if phase == "release":
                     check_binding(root, binding, "manual" if binding.get("manual_trace") else "full")
             else:
                 if selected not in candidates or candidates[selected]["result"] != "fit":
                     raise ValueError("selected exact catalog ID must be screened and fit")
-                if req[rid]["scope"] == "block" and mode in {"full", "adapted"} and (catalog[selected]["kind"] not in BLOCK_KINDS or selected not in block_ids):
+                if req[rid]["scope"] == "block" and extent in {"full", "adapted"} and (catalog[selected]["kind"] not in BLOCK_KINDS or selected not in block_ids):
                     raise ValueError("full or adapted block reuse needs selected full-block screening ID")
                 provenance = record(row.get("provenance"), "catalog provenance")
                 if provenance.get("catalog_id") != selected:
                     raise ValueError("provenance ID mismatch")
                 need(provenance.get("source"), "public Get Code/CLI source")
                 need(provenance.get("retained"), "retained source behavior/anatomy")
-                if mode in {"adapted", "fragment", "manual"}:
+                if extent in {"adapted", "fragment"} or mode == "manual":
                     need(provenance.get("changes"), "adaptation/fragment/manual changes")
-                if mode == "fragment":
+                if extent == "fragment":
                     need(row.get("fragment_reason"), "fragment rather than full block reason")
                 if phase == "release":
-                    check_binding(root, binding, mode)
+                    check_binding(root, binding, "manual" if binding.get("manual_trace") or mode == "manual" else extent)
             if phase == "release":
-                check_evidence(root, row, selected)
+                check_evidence(root, row, selected, planned)
         except (ValueError, KeyError, TypeError, OSError) as e:
             errors.append(f"{rid}: {e}")
     errors.extend(f"{rid}: missing reuse decision" for rid in sorted(req.keys() - seen))
