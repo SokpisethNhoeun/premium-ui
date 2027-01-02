@@ -53,6 +53,7 @@ def checks(cases):
             "feedback-clearance": ({"viewport", "target", "receipt", "expected_target", "feedback_active", "operation_scroll", "scripted_scroll", "hits"}, set()),
             "overlay-stability": ({"viewport", "overlay", "background_before", "background_open", "background_after", "anchor_max_top", "scroll_before", "scroll_after"}, {"tolerance"}),
             "overlay-scroll": ({"scroll_before", "scroll_open", "scroll_after", "layout_before", "layout_open", "layout_after"}, {"tolerance"}),
+            "scrollbar-stability": ({"axis", "before", "overflowing", "after", "offset_before", "offset_after", "affordance_visible"}, {"tolerance"}),
             "containment": ({"outer", "inner"}, {"tolerance"}),
             "interactive-clip": ({"viewport","clip","target","expected_target","hits","sample_mode"}, {"tolerance"}),
             "compound-control": ({"control","clip","value","indicator","expected_label","actual_label","client","scroll","direction","minimum_gap"}, {"tolerance"}),
@@ -132,6 +133,40 @@ def checks(cases):
             drift = abs(sa-sb)
             passed = max(escape,shift,drift) <= tol
             detail = f"overlay/anchor escape {escape:g}px; background shift {shift:g}px; final scroll drift {drift:g}px (allowed {tol:g}px)"
+        elif kind == "scrollbar-stability":
+            # Compare the same actual viewport and stable landmark at identical
+            # scroll origin. Cross available excludes borders, never scrollbar.
+            axis = case["axis"]
+            if tol > 1:
+                raise ValueError(f"{name}: scrollbar tolerance cannot exceed 1 CSS px")
+            if axis not in ("x", "y"):
+                raise ValueError(f"{name}: physical scroll axis x or y required")
+            if not isinstance(case["affordance_visible"], bool):
+                raise ValueError(f"{name}: observed affordance visibility must be boolean")
+            observations = []
+            for stage in ("before", "overflowing", "after"):
+                raw = case[stage]
+                if not isinstance(raw, dict) or set(raw) != {"client_axis", "scroll_axis", "client_cross", "available_cross", "landmark"}:
+                    raise ValueError(f"{name}.{stage}: actual viewport measurements and landmark required")
+                client, extent, cross, available = (number(raw[k], f"{name}.{stage}.{k}", 1)
+                    for k in ("client_axis", "scroll_axis", "client_cross", "available_cross"))
+                landmark = rect(raw["landmark"], f"{name}.{stage}.landmark")
+                if extent + tol < client or cross > available + tol:
+                    raise ValueError(f"{name}.{stage}: impossible scroll or content extent")
+                observations.append((client, extent, cross, available, landmark))
+            before, overflowing, after = observations
+            gutter = max(max(0, o[3]-o[2]) for o in observations)
+            cross_drift = max(abs(o[i]-before[i]) for o in (overflowing,after) for i in (2,3))
+            axis_drift = max(abs(o[0]-before[0]) for o in (overflowing,after))
+            landmark_drift = max(abs(a-b) for o in (overflowing,after) for a,b in zip(o[4],before[4]))
+            toggled = before[1]-before[0] <= tol and overflowing[1]-overflowing[0] > tol and after[1]-after[0] <= tol
+            start, end = (number(case[k], f"{name}.{k}", 0) for k in ("offset_before", "offset_after"))
+            real_scroll = end-start > tol and end <= overflowing[1]-overflowing[0]+tol
+            passed = (toggled and real_scroll and case["affordance_visible"]
+                      and max(gutter,cross_drift,axis_drift,landmark_drift) <= tol)
+            detail = (f"overflow toggled={toggled}; max scrollbar gutter {gutter:g}px; cross drift {cross_drift:g}px; "
+                      f"axis drift {axis_drift:g}px; landmark drift {landmark_drift:g}px; "
+                      f"observed scroll movement {end-start:g}px; affordance visible={case['affordance_visible']} (allowed {tol:g}px)")
         elif kind == "overlay-scroll":
             # Genuine input from visible opener while scrolled. Measure same rendered layout box,
             # not documentElement.clientWidth (which can change despite stable reserved gutter).
@@ -310,6 +345,7 @@ def main(argv=None):
         "containment(outer,inner[,tolerance]), compound-control(control,clip,value,indicator,expected_label,actual_label,client,scroll,direction,minimum_gap[,tolerance]), multiline-compound-action(control,value_ranges,indicator,action_before,action_after,expected_label,actual_label,direction,minimum_gap[,tolerance]), alignment(positions,tolerance), target(rect,minimum), "
         "overlap(a,b[,tolerance]), gap(end,next_start,minimum), capsule-peers(peers,minimum[,tolerance]) with actual direct/composed names, rects and four equal circular computed px radii. Rect objects have left,top,right,bottom. All numbers are CSS pixels. "
         "overlay-stability requires viewport, overlay, background_before/open/after rects, anchor_max_top, scroll_before/after[,tolerance]. For scrolled menus additionally use overlay-scroll(scroll_before/open/after,layout_before/open/after[,tolerance]), with positive initial scroll and actual settled open/close measurements of the same rendered background layout box, not clientWidth. scroll-boundary requires actual LTR page/region client and scroll widths, before/after offsets, expected/focused target and expected/observed result (see interaction-quality.md). Exit 0=all supplied checks passed; 1=one or more failed; 2=invalid input. "
+        "scrollbar-stability(axis x/y, before/overflowing/after with client_axis,scroll_axis,client_cross,available_cross,landmark; offset_before/after,affordance_visible[,tolerance]) proves zero gutter and stable geometry across an actual content-overflow transition, not accessibility alone. "
         "feedback-clearance requires viewport, target, receipt rects, expected_target, feedback_active, operation_scroll, scripted_scroll and five actual hit objects (point,x,y,target) at center/axis flanks. See acceptance workflow; this does not execute or replace real pointer tests. Use target and overlap for simple rectangular geometry only; exceptions and actual pointer tests require review."))
     parser.add_argument("input", help="JSON measurement file")
     args = parser.parse_args(argv)

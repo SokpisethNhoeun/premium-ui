@@ -18,6 +18,31 @@ class GeometryTests(unittest.TestCase):
         self.assertEqual(self.cases(dict(name="escaped grid",kind="width",client=345,scroll=503),
                                     dict(name="contained grid",kind="width",client=345,scroll=345)), [False, True])
 
+    def scrollbar_case(self):
+        before=dict(client_axis=178,scroll_axis=178,client_cross=278,available_cross=278,landmark=box(12,80,92,104))
+        return dict(name="overlay vertical",kind="scrollbar-stability",axis="y",before=before,
+                    overflowing=dict(before,scroll_axis=560),after=dict(before),
+                    offset_before=0,offset_after=110,affordance_visible=True,tolerance=1)
+
+    def test_scrollbar_stability_rejects_classic_and_reserved_gutters(self):
+        base=self.scrollbar_case()
+        classic=dict(base,name="classic",overflowing=dict(base["overflowing"],client_cross=263))
+        stable=dict(base,name="reserved classic",**{k:dict(base[k],client_cross=263) for k in ("before","overflowing","after")})
+        self.assertEqual(self.cases(base,classic,stable),[True,False,False])
+
+    def test_scrollbar_stability_rejects_layout_shift_or_hidden_no_scroll(self):
+        base=self.scrollbar_case()
+        self.assertEqual(self.cases(base,dict(base,name="horizontal",axis="x"),dict(base,name="moved",overflowing=dict(base["overflowing"],landmark=box(14,80,94,104))),
+                                    dict(base,name="not scrolled",offset_after=0),dict(base,name="no track",affordance_visible=False),
+                                    dict(base,name="not overflowing",overflowing=base["before"])),[True,True,False,False,False,False])
+
+    def test_scrollbar_stability_rejects_invalid_measurements(self):
+        base=self.scrollbar_case()
+        for bad in [dict(base,axis="auto"),dict(base,affordance_visible="yes"),dict(base,tolerance=10),
+                    dict(base,overflowing=dict(base["overflowing"],client_cross=300)),
+                    dict(base,overflowing=dict(base["overflowing"],landmark=box(0,0,0,0)))]:
+            with self.assertRaises(ValueError):checks([bad])
+
     def test_component_escape_despite_document_pass(self):
         self.assertEqual(self.cases(dict(name="page",kind="width",client=305,scroll=305),
                                     dict(name="row icon",kind="containment",outer=box(31,20,274,100),inner=box(259,45,279,65))), [True, False])
