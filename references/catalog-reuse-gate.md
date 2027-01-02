@@ -61,6 +61,20 @@ Example (IDs are placeholders; use real exact IDs and observations):
           "expected":"Matching order IDs only; clear resets filter and keeps focus"
         }
       ],
+      "child_inventory":{
+        "parent_catalog_id":"actual-block-id",
+        "parent_symbol":"Orders",
+        "source_review":"Exact selected source reviewed; status filter is retained; no duplicate Select owner installed",
+        "controls":[
+          {
+            "id":"status-filter","family":"Select","variant":"Bounded status selector",
+            "behavior":"Select one status and clear without losing unrelated row state",
+            "owner":"parent-owned","source_symbol":"Orders status select expression",
+            "source_observation":"Existing selected block status control and controlled value/clear retained",
+            "qa_ids":["filter-clear"]
+          }
+        ]
+      },
       "mode":"adapted",
       "catalog_id":"actual-block-id",
       "queries":["orders table","register filtering"],
@@ -126,6 +140,16 @@ When an applicable catalog search returns no screenable complete block, add `no_
 
 All observed IDs must be among screened candidates (and block kinds for a full-block no-match). Uninspected, inaccessible or ambiguous metadata is not proof a capability is absent; disclose limitations and do not claim a gate passed without required inspection. The checker validates structured records; it cannot prove their truth or discover every omitted alternative.
 
+## Material child census within blocks and shells
+
+A whole fitted catalog block does not replace the requirement to analyze each distinct material child owner. Review each selected parent block's real source and preview, then fill `child_inventory` before implementation and retain it through release. Required: exact `parent_catalog_id` matching the parent decision, `parent_symbol` (the planned owner export, checked against release binding), `source_review`, and `controls` with a stable ID per meaningful distinct behavior/variant. An inline child can give a descriptive exact source expression instead of an invented exported symbol. A control can be repeated with the same owner/semantics, but different interaction or state results require different child entries. Include significant navigation, inputs, selectors, date/temporal controls, actions, table/selection/sort/filter, dialogs, feedback and recovery as applicable; do not inject every catalog family or list every repeated button instance.
+
+- `owner:"parent-owned"`: the real selected catalog source already supplies the variant. Its exact distribution identity is the **parent** catalog ID; record the child family, variant/anatomy, mandatory behavior, source symbol/expression and observed source role rather than guessing an independent install ID. No redundant import or duplicate component decision.
+- `owner:"separate-decision"`: the actual selected parent does not supply a matching child; record `child_requirement_id` for a same-route component requirement and its exact selected `catalog_id` (null only for its separately justified fallback), with the planned actual source/export symbol. It must pass its own component decision/binding/evidence; the parent census also proves it participates in the whole workflow.
+- `qa_ids`: nonempty parent QA IDs linking each material child to observable workflow behavior. A single scenario may test several controls. In release, each linked case has `child_observations` for its exact child IDs, each containing an actual locator, observed state/interaction and pass status; no screenshot or generic parent pass stands in for child QA.
+- A block with genuinely no distinct material child (e.g. standalone static informative section) can use `controls:[]` plus a specific `no_material_children_reason`; this is not appropriate for an interactive register, shell or form. A local fallback block cannot claim parent-owned catalog child source; link its separately inspected component decisions.
+- This gate checks the declared census and links, not whether every relevant control was discovered or whether source/interaction observations are true. Inspect actual source and rendered route against the plan; report omitted owners and missing acceptance, do not invent evidence or add irrelevant features.
+
 ## Recorded browser evidence
 
 Store one actual browser observation record per decision (path must be inside project). Example schema:
@@ -142,7 +166,8 @@ Store one actual browser observation record per decision (path must be inside pr
   "viewport":"390x844 and 1440x900",
   "observation":"Rendered actual chosen caller; checked owner connection during instrumented browser run",
   "cases":[
-    {"qa_id":"filter-clear","action":"Apply an order filter and clear it with keyboard","expected":"Matching order IDs only; clear resets filter and keeps focus","observed":"Matching order IDs only; clear resets filter and kept focus","status":"pass"}
+    {"qa_id":"filter-clear","action":"Apply an order filter and clear it with keyboard","expected":"Matching order IDs only; clear resets filter and keeps focus","observed":"Matching order IDs only; clear resets filter and kept focus","status":"pass",
+      "child_observations":[{"id":"status-filter","locator":"role=combobox; accessible name=Status","observed":"Selected a status and cleared it; exact row IDs and focus updated","status":"pass"}]}
   ]
 }
 ```

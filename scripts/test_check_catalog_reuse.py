@@ -23,7 +23,10 @@ class ReuseGate(unittest.TestCase):
         self.ledger["plan"] = self.make_plan()
         self.row["planned_owner"] = "installed selected block; adapt product data"
         self.row["qa_plan"] = [{"id":"filter", "action":"click filter", "expected":"filtered rows"}]
-        self.ev={"method":"browser","status":"pass","requirement_id":"r1","catalog_id":"b1","route":"/orders","consumer_source":"page.tsx","locator":"main","viewport":"390x844","observation":"Actual visible register","cases":[{"qa_id":"filter","action":"click filter","expected":"filtered rows","observed":"filtered rows","status":"pass"}]}
+        self.row["child_inventory"]={"parent_catalog_id":"b1","parent_symbol":"Card","source_review":"Reviewed selected source filter controls",
+            "controls":[{"id":"status-filter","family":"Select","behavior":"Filter actual orders by status","variant":"Bounded status selector",
+                         "owner":"parent-owned","source_symbol":"Card status selector expression","source_observation":"Existing status selection owner retained","qa_ids":["filter"]}]}
+        self.ev={"method":"browser","status":"pass","requirement_id":"r1","catalog_id":"b1","route":"/orders","consumer_source":"page.tsx","locator":"main","viewport":"390x844","observation":"Actual visible register","cases":[{"qa_id":"filter","action":"click filter","expected":"filtered rows","observed":"filtered rows","status":"pass","child_observations":[{"id":"status-filter","locator":"role=combobox","observed":"Status filter changed actual rows","status":"pass"}]}]}
         self.evidence()
     def tearDown(self): self.tmp.cleanup()
     def evidence(self): (self.root / "browser.json").write_text(json.dumps(self.ev))
@@ -33,7 +36,7 @@ class ReuseGate(unittest.TestCase):
     def test_default_import(self):
         self.owner.write_text("export default function Card() {return null;}")
         self.caller.write_text("import CatalogCard from './owner'; <CatalogCard/>")
-        self.binding["exported_symbol"]="default"; self.ok()
+        self.binding["exported_symbol"]="default"; self.row["child_inventory"]["parent_symbol"]="default"; self.ok()
     def test_unused_install(self):
         self.caller.write_text("import { Card as CatalogCard } from './owner'; <Other/>")
         self.fail("JSX invocation")
@@ -81,6 +84,7 @@ class ReuseGate(unittest.TestCase):
         self.row.update(mode="fragment",catalog_id="c1",fragment_reason="No full block supports required editing")
         self.row["screened"].append({"catalog_id":"c1","result":"fit","source_observation":"checked source","behavior_observation":"supports edit component"})
         self.row["provenance"].update(catalog_id="c1",changes="composed in register")
+        self.row["child_inventory"]["parent_catalog_id"]="c1"
         self.ev["catalog_id"]="c1"; self.evidence()
     def test_fragment(self): self.fragment(); self.ok()
     def test_no_fragment_reason(self):
@@ -94,7 +98,9 @@ class ReuseGate(unittest.TestCase):
     def test_fallback(self):
         self.s.update(result="gap",behavior_gap="no scoped editing")
         self.row.update(mode="fallback",catalog_id=None,fallback_reason="missing editing",fallback_owner="local maintained editor")
-        self.ev["catalog_id"]=None; self.evidence(); self.ok()
+        self.ev["catalog_id"]=None
+        self.row["child_inventory"]={"parent_catalog_id":None,"parent_symbol":"Card","source_review":"Read-only fallback fixture inspected","controls":[],"no_material_children_reason":"This synthetic fallback exercises a single indivisible output owner only."}
+        self.evidence(); self.ok()
     def test_fallback_bypasses_fit(self):
         self.row.update(mode="fallback",catalog_id=None,fallback_reason="preferred style",fallback_owner="local")
         self.fail("fitting complete block")
@@ -208,6 +214,7 @@ class ReuseGate(unittest.TestCase):
                         full_block_screen={"query":"orders register","catalog_ids":[],"no_match_reason":"no matching whole screen",
                                            "no_match_evidence":self.no_match_proof()},
                         fallback_reason="unsupported workflow",fallback_owner="local special editor")
+        self.row["child_inventory"]={"parent_catalog_id":None,"parent_symbol":"Card","source_review":"Read-only synthetic fallback","controls":[],"no_material_children_reason":"No distinct child owner in this isolated test fixture."}
         self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
     def test_full_block_list_cannot_hide_screened_fit(self):
         self.fragment()
@@ -221,6 +228,44 @@ class ReuseGate(unittest.TestCase):
         self.assertTrue(any("structured no-match evidence" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
         self.row["no_match_evidence"]=self.no_match_proof("Select")
         self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
+
+    def test_block_only_plan_census_missing(self):
+        self.plan_data()
+        self.row.pop("child_inventory")
+        self.assertTrue(any("material child inventory" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
+    def test_child_parent_owned_plan_and_release(self):
+        self.ok()
+        self.plan_data()
+        self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
+    def test_child_missing_qa_and_browser_observation(self):
+        child=self.row["child_inventory"]["controls"][0]
+        child["qa_ids"]=["unknown"]
+        self.fail("child QA IDs")
+        child["qa_ids"]=["filter"]
+        self.ev["cases"][0]["child_observations"]=[]
+        self.evidence()
+        self.fail("misses linked material children")
+    def test_child_catalog_parent_id_and_symbol(self):
+        self.row["child_inventory"]["parent_catalog_id"]="b2"
+        self.fail("parent catalog ID mismatch")
+        self.row["child_inventory"]["parent_catalog_id"]="b1"
+        self.row["child_inventory"]["parent_symbol"]="Unrelated"
+        self.fail("parent symbol mismatch")
+    def test_separate_component_child_plan(self):
+        self.plan_data()
+        child=self.row["child_inventory"]["controls"][0]
+        child.update(owner="separate-decision",child_requirement_id="r2",catalog_id="c1",source_symbol="Select")
+        self.ledger["requirements"].append({"id":"r2","scope":"component","behavior":"Status selector"})
+        screen=self.ledger["plan"]["screens"][0]
+        screen["requirements"].append("r2")
+        screen["scan"]["inputs_actions"].append("r2")
+        self.ledger["decisions"].append({"requirement_id":"r2","route":"/orders","mode":"full","catalog_id":"c1",
+            "planned_owner":"Standalone select","qa_plan":[{"id":"select-status","action":"Select status","expected":"Chosen status"}],
+            "queries":["select status"],"screened":[{"catalog_id":"c1","source_observation":"Source inspected","behavior_observation":"Selection works","result":"fit"}],
+            "provenance":{"catalog_id":"c1","source":"Pinned CLI","retained":"Status selection"}})
+        self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
+        child["catalog_id"]="b2"
+        self.assertTrue(any("selected catalog ID mismatch" in e for e in verify(self.root,self.index,self.ledger,phase="plan")))
 
 if __name__ == "__main__":
     unittest.main()

@@ -267,6 +267,75 @@ def check_plan(ledger, requirements):
     return seen
 
 
+def check_children(root, row, req, decision_by_id, planned, phase):
+    """Check the declared material child census, not semantic discovery of omitted controls."""
+    census = record(row.get("child_inventory"), "material child inventory")
+    if "parent_catalog_id" not in census or census["parent_catalog_id"] != row.get("catalog_id"):
+        raise ValueError("child inventory parent catalog ID mismatch")
+    parent_symbol = need(census.get("parent_symbol"), "planned parent source symbol")
+    need(census.get("source_review"), "actual parent source/control review")
+    controls = rows(census.get("controls"), "material child controls")
+    if not controls:
+        need(census.get("no_material_children_reason"), "why this block has no material child owner")
+    if phase == "release" and parent_symbol != row["binding"]["exported_symbol"]:
+        raise ValueError("child inventory parent symbol mismatch with actual binding")
+    seen, linked = set(), {}
+    # A single real scenario may exercise multiple controls; each needs explicit evidence.
+    for child in controls:
+        record(child, "material child")
+        cid = need(child.get("id"), "child control ID")
+        if cid in seen:
+            raise ValueError("duplicate material child control ID: " + cid)
+        seen.add(cid)
+        need(child.get("family"), "child capability family")
+        need(child.get("behavior"), "distinct required child behavior/state")
+        need(child.get("variant"), "actual child variant/anatomy")
+        symbol = need(child.get("source_symbol"), "child source symbol or inline expression")
+        need(child.get("source_observation"), "actual child source observation")
+        case_ids = rows(child.get("qa_ids"), "child QA case IDs")
+        if not case_ids or len(case_ids) != len(set(case_ids)) or any(q not in planned for q in case_ids):
+            raise ValueError("child QA IDs must be distinct and link to planned parent cases")
+        for q in case_ids:
+            linked.setdefault(q, set()).add(cid)
+        owner = child.get("owner")
+        if owner == "parent-owned":
+            if row.get("catalog_id") is None:
+                raise ValueError("local fallback block cannot claim a catalog-owned child")
+            if child.get("child_requirement_id") is not None:
+                raise ValueError("parent-owned child must not claim a separate component decision")
+        elif owner == "separate-decision":
+            target = child.get("child_requirement_id")
+            chosen = decision_by_id.get(target)
+            if (target not in req or req[target]["scope"] != "component" or not chosen
+                    or chosen.get("route") != row.get("route")):
+                raise ValueError("separate child must link to same-route component requirement and decision")
+            if "catalog_id" not in child or child["catalog_id"] != chosen.get("catalog_id"):
+                raise ValueError("separate child exact selected catalog ID mismatch")
+            if phase == "release" and symbol != chosen.get("binding", {}).get("exported_symbol"):
+                raise ValueError("separate child source symbol mismatch")
+        else:
+            raise ValueError("child owner must be parent-owned or separate-decision")
+    if phase == "release" and linked:
+        ev = record(json.loads(project_file(root, row.get("browser_evidence"), "browser_evidence").read_text()),
+                    "browser evidence")
+        cases = {c["qa_id"]: c for c in ev["cases"]}
+        for qa_id, expected_children in linked.items():
+            observations = rows(cases[qa_id].get("child_observations"), "child browser observations")
+            observed = set()
+            for obs in observations:
+                record(obs, "child observation")
+                cid = need(obs.get("id"), "observed child ID")
+                if cid in observed or cid not in expected_children:
+                    raise ValueError("duplicate or unlinked observed child ID")
+                observed.add(cid)
+                need(obs.get("locator"), "actual child browser locator")
+                need(obs.get("observed"), "observed child state/interaction")
+                if obs.get("status") != "pass":
+                    raise ValueError("child interaction has no recorded pass")
+            if observed != expected_children:
+                raise ValueError("browser evidence misses linked material children for QA: " + qa_id)
+
+
 def verify(root, index, ledger, phase="release"):
     root = Path(root).resolve()
     items = index.get("items", [])
@@ -293,6 +362,7 @@ def verify(root, index, ledger, phase="release"):
         raise ValueError("phase must be plan or release")
     plan_routes = check_plan(ledger, req)
     seen, errors = set(), []
+    decision_by_id = {r.get("requirement_id"): r for r in decisions if isinstance(r, dict)}
     for row in decisions:
         record(row, "decision")
         rid = row.get("requirement_id")
@@ -379,6 +449,8 @@ def verify(root, index, ledger, phase="release"):
                     check_binding(root, binding, "manual" if binding.get("manual_trace") or mode == "manual" else extent)
             if phase == "release":
                 check_evidence(root, row, selected, planned)
+            if req[rid]["scope"] == "block":
+                check_children(root, row, req, decision_by_id, planned, phase)
         except (ValueError, KeyError, TypeError, OSError) as e:
             errors.append(f"{rid}: {e}")
     errors.extend(f"{rid}: missing reuse decision" for rid in sorted(req.keys() - seen))
