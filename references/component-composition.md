@@ -175,7 +175,7 @@ The reviewed [block index](https://shadcnstudio.com/blocks) covers marketing, da
 
 Choose the actual requirement from Datatable Example, Advanced, Columns, Drag and Drop, Editing, Expansion, Filtering, Grouping, Export, Infinite Scroll. Use a shared table component with explicit capability configuration instead of incompatible table widgets. Basic register: real search, relevant filter/status, sort and pagination if needed, meaningful empty/error. For advanced features plan these acceptance criteria:
 
-- Column visibility/density/resizing/pinning and order: preserve row identity, required meaningful columns, readable keyboard focus and local width; restore preferences only for intended user/scope.
+- Column visibility/density/resizing/pinning and order: preserve distinct immutable row occurrence identity (not repeated business/correlation ID), required meaningful columns, readable keyboard focus and local width; restore preferences only for intended user/scope.
 - Drag/drop and row expansion: keyboard and pointer alternatives; correct parent record, accessible expanded state and no offscreen closed targets.
 - Inline edits: validate exact field and permission, show draft and confirmed state, saving/rejected retry, no unintended row remount or focus loss. Bulk selection always shows scope/count; hidden rows do not unexpectedly participate.
 - Grouping/filtering/sorting: typed domain operators and exact query semantics; stable ordering, clear all, no results, zero pages; test overlapping requests and page reset.
