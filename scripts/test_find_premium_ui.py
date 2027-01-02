@@ -47,6 +47,32 @@ class CatalogLookupTests(unittest.TestCase):
     def test_select_input_uses_reusable_primitive(self):
         self.assertEqual(self.lookup('select input','--limit','1')[0]['id'],'shared-select')
 
+    def test_specific_requirements_change_candidate_ranking(self):
+        cases = {
+            "select multiple clear": "select-33",
+            "select avatar": "select-31",
+            "select disabled options": "select-20",
+            "sales orders export": "datatable-export-02",
+            "four plan comparison pricing": "pricing-component-05",
+            "AI tool command approval": "ai-approval-card--command",
+            "three pane mail navigation": "application-shell-30",
+        }
+        for query, expected in cases.items():
+            with self.subTest(query=query):
+                self.assertEqual(self.lookup(query,'--limit','1')[0]['id'], expected)
+
+    def test_family_and_requirement_filters(self):
+        rows=self.lookup("multiple clear","--family","Select","--require","multiple","--require","clear","--exclude","native")
+        self.assertEqual([row['id'] for row in rows],["select-33"])
+        self.assertEqual(self.lookup("avatar","--family","Select","--require","animated flame"),[])
+        self.assertTrue(all(row["family"]=="Pricing Component" for row in self.lookup("pricing","--family","Pricing Component")))
+
+    def test_explains_metadata_without_claiming_selection(self):
+        result=subprocess.check_output([sys.executable,str(LOOKUP),'select multiple clear','--limit','2'],text=True)
+        self.assertIn('not an automatic component choice',result)
+        self.assertIn('Query terms matched',result)
+        self.assertIn('Inspect unconfirmed terms',result)
+
     def test_pricing_and_admin_shell(self):
         self.assertTrue(any(i['id'].startswith('pricing-component-') for i in self.lookup('pricing')))
         self.assertTrue(any(i['id'].startswith('application-shell-') for i in self.lookup('admin shell')))

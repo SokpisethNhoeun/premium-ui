@@ -32,10 +32,10 @@ For an existing app, provide the source and, when available, an authorized previ
 
 1. Identify the needed components and blocks from the product workflows.
 2. Search [the published Premium UI catalog](https://premiumui.shop/) or run `python scripts/find_premium_ui.py "select input"` from the skill folder to locate exact install IDs in the bundled snapshot.
-3. Inspect the selected preview and Get Code (CLI or editable manual source). Adapt it to the product contract, then verify actual interactions.
+3. Shortlist the relevant variants and blocks by specific user needs; compare actual previews and Get Code before choosing. Adapt the best-fitting source to the product contract, then verify actual interactions.
 4. For a genuinely missing or incompatible capability, document the gap and choose a maintained compatible fallback.
 
-Examples: a bounded single Select → `shared-select`; a sales orders register → `datatable-example-03`; subscription plans → `pricing-component-01`. See the [selection guide](references/premium-ui-catalog.md) for more.
+Illustrative candidates, not fixed defaults: bounded single Select `shared-select` vs multi-select with Clear `select-33`; orders register `datatable-example-03` vs orders export `datatable-export-02`; two-plan billing switch `pricing-component-01` vs four-plan comparison `pricing-component-05`. Choose based on actual requirements. See the [selection guide](references/premium-ui-catalog.md) for more.
 
 ## Automatic project modes
 
