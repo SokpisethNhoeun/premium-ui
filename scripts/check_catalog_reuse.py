@@ -501,12 +501,16 @@ def verify(root, index, ledger, phase="release"):
                 cid = need(screen.get("catalog_id"), "screened catalog ID")
                 if cid not in catalog or cid in candidates:
                     raise ValueError("unknown/duplicate screened catalog ID: " + cid)
-                if screen.get("result") not in {"fit", "gap"}:
-                    raise ValueError("screened candidate must have fit/gap result")
+                if screen.get("result") not in {"fit", "fragment-fit", "gap"}:
+                    raise ValueError("screened candidate must have fit/fragment-fit/gap result")
                 need(screen.get("source_observation"), "source observation")
                 need(screen.get("behavior_observation"), "behavior observation")
-                if screen["result"] == "gap":
+                if screen["result"] in {"gap", "fragment-fit"}:
                     need(screen.get("behavior_gap"), "specific behavior gap")
+                if screen["result"] == "fragment-fit":
+                    if catalog[cid]["kind"] not in BLOCK_KINDS:
+                        raise ValueError("fragment-fit is for partially fitting catalog blocks; screen a standalone leaf for its actual behavior")
+                    need(screen.get("fragment_source"), "specific retained fragment source")
                 candidates[cid] = screen
             searched = rows(row.get("queries"), "catalog search queries")
             if not searched:
@@ -544,8 +548,14 @@ def verify(root, index, ledger, phase="release"):
                 if phase == "release":
                     check_binding(root, binding, "manual" if binding.get("manual_trace") else "full")
             else:
-                if selected not in candidates or candidates[selected]["result"] != "fit":
+                if selected not in candidates:
                     raise ValueError("selected exact catalog ID must be screened and fit")
+                result = candidates[selected]["result"]
+                if extent == "fragment" and catalog[selected]["kind"] in BLOCK_KINDS:
+                    if result != "fragment-fit":
+                        raise ValueError("selected catalog block fragment must be screened as fragment-fit")
+                elif result != "fit":
+                    raise ValueError("selected exact catalog ID must be screened and fit; fragment-fit cannot claim full/adapted reuse")
                 if req[rid]["scope"] == "block" and extent in {"full", "adapted"} and (catalog[selected]["kind"] not in BLOCK_KINDS or selected not in block_ids):
                     raise ValueError("full or adapted block reuse needs selected full-block screening ID")
                 provenance = record(row.get("provenance"), "catalog provenance")

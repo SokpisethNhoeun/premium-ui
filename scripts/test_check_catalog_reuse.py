@@ -355,5 +355,40 @@ class ReuseGate(unittest.TestCase):
         f["reviewer"]["observation"]="Inspected retained owner and scoped width/padding; original visual and behavior preserved."
         self.ok()
 
+    def block_fragment(self):
+        self.row.update(mode="fragment",fragment_reason="Whole block misses weekly/agenda editing, retained month calendar only")
+        self.s.update(result="fragment-fit",behavior_gap="Whole event calendar lacks requested agenda workflow",
+                      fragment_source="Month-grid JSX and day selection event handlers")
+        self.row["provenance"].update(changes="Compose retained month grid with separately selected agenda owners")
+    def test_selected_partial_block_fragment_can_pass_plan_and_release(self):
+        self.block_fragment()
+        self.fidelity_fixture()
+        self.ok()
+        self.plan_data()
+        self.assertEqual(verify(self.root,self.index,self.ledger,phase="plan"),[])
+    def test_block_fragment_cannot_bypass_complete_fit(self):
+        self.block_fragment()
+        self.row["screened"].append({"catalog_id":"b2","result":"fit","source_observation":"Full source inspected","behavior_observation":"Supports entire workflow"})
+        self.row["full_block_screen"]["catalog_ids"].append("b2")
+        self.fail("fitting complete block was bypassed")
+    def test_partial_block_cannot_claim_full_or_adapted(self):
+        self.block_fragment()
+        for extent in ("full","adapted"):
+            self.row["mode"]=extent
+            self.fail("fragment-fit cannot claim full/adapted")
+    def test_partial_block_requires_concrete_gap_and_fragment_source(self):
+        self.block_fragment()
+        self.s.pop("behavior_gap")
+        self.fail("specific behavior gap")
+        self.s["behavior_gap"]="Required agenda absent"
+        self.s.pop("fragment_source")
+        self.fail("specific retained fragment source")
+    def test_fallback_still_cannot_bypass_complete_fit_with_partial_candidate(self):
+        self.block_fragment()
+        self.row.update(mode="fallback",catalog_id=None,fallback_reason="Local custom",fallback_owner="local")
+        self.row["screened"].append({"catalog_id":"b2","result":"fit","source_observation":"Inspected alternative","behavior_observation":"Complete workflow fits"})
+        self.row["full_block_screen"]["catalog_ids"].append("b2")
+        self.fail("fitting complete block was bypassed")
+
 if __name__ == "__main__":
     unittest.main()
